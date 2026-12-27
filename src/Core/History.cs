@@ -12,6 +12,9 @@ public sealed class History
 
     public float End { get { lock (series) return end; } }
 
+    /// <summary>Everything that was read at least once.</summary>
+    public List<string> Names { get { lock (series) return [.. series.Keys]; } }
+
     public void Add(string name, double at, double value)
     {
         lock (series)

@@ -10,6 +10,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- The Windows application cannot be referenced from here; what it keeps on the disk can still be tested. -->
+    <Compile Include="../src/Desktop/Library.cs" />
     <ProjectReference Include="../src/Core/Core.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>

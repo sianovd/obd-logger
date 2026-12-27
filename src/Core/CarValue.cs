@@ -57,16 +57,29 @@ public sealed record CarValue(string Id, string Group, string Name, string Unit,
     }
 }
 
-/// <summary>What the owner wants recorded. Nothing has to be chosen: without a choice the defaults hold.</summary>
+/// <summary>What the owner wants recorded. Nothing has to be chosen: without a choice everything the car gives is.</summary>
 public sealed record Choice(IReadOnlySet<string> Skipped, IReadOnlyList<CarValue> Extra)
 {
+    /// <summary>The rest of what the car can give. It changes seldom or says little, so it is read seldom.</summary>
+    public IReadOnlyList<CarValue> Rare { get; init; } = [];
+
     public static readonly Choice Nothing = new(new HashSet<string>(), []);
 
     public static bool Wanted(CarValue value, IReadOnlyDictionary<string, bool> decisions) =>
-        value.Id == CarProfile.EngineSpeed || value.Safe && value.HasNumber && decisions.GetValueOrDefault(value.Id, value.ReadByDefault || value.IsMain);
+        value.Id == CarProfile.EngineSpeed || value.Safe && value.HasNumber && decisions.GetValueOrDefault(value.Id, true);
+
+    /// <summary>Bytes nobody can translate yet; they are kept so that they can be once somebody knows how.</summary>
+    static bool OnlyRaw(CarValue v, IReadOnlyDictionary<string, bool> decisions) => v is { Safe: true, HasNumber: false, IsMakers: true } && decisions.GetValueOrDefault(v.Id, true);
 
     /// <param name="able">Whether the last check found the value; null when it was not tried.</param>
     public static Choice From(CarProfile car, IReadOnlyDictionary<string, bool> decisions, Func<string, bool?> able) => new(
         car.Values.Where(v => v.IsMain && !Wanted(v, decisions)).Select(v => v.Id).ToHashSet(),
-        [.. car.Values.Where(v => !v.IsMain && Wanted(v, decisions) && able(v.Id) != false)]);
+        [.. Others(car, decisions, able).Where(v => Often(v, decisions))])
+    {
+        Rare = [.. Others(car, decisions, able).Where(v => !Often(v, decisions))],
+    };
+
+    static bool Often(CarValue v, IReadOnlyDictionary<string, bool> decisions) => v.ReadByDefault || decisions.ContainsKey(v.Id);
+    static IEnumerable<CarValue> Others(CarProfile car, IReadOnlyDictionary<string, bool> decisions, Func<string, bool?> able) =>
+        car.Values.Where(v => !v.IsMain && (Wanted(v, decisions) || OnlyRaw(v, decisions)) && able(v.Id) != false);
 }

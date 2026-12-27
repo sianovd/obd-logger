@@ -5,7 +5,7 @@ namespace ObdLogger.App;
 
 /// <summary>
 /// Finds and pairs the adapter where the owner cannot do it himself: a car radio hides the pairing
-/// or answers the adapter with its own code. Only up to Android 11; phones pair in their settings.
+/// or answers the adapter with its own code. By itself only up to Android 11; elsewhere from the page of adapters.
 /// </summary>
 static class AdapterFinder
 {
@@ -15,7 +15,8 @@ static class AdapterFinder
     public static bool Needed => !OperatingSystem.IsAndroidVersionAtLeast(31);
 
     /// <summary>Named Bluetooth devices around, for as long as one search lasts.</summary>
-    public static async Task<List<PairedDevice>> SearchAsync(Context context, BluetoothAdapter bluetooth, CancellationToken ct)
+    /// <param name="each">Told about every one; without it the search ends with the first adapter.</param>
+    public static async Task<List<PairedDevice>> SearchAsync(Context context, BluetoothAdapter bluetooth, CancellationToken ct, Action<PairedDevice>? each = null)
     {
         var found = new Dictionary<string, PairedDevice>();
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -25,7 +26,8 @@ static class AdapterFinder
             else if (Device(intent) is { Address: { } address } device && (intent.GetStringExtra(BluetoothDevice.ExtraName) ?? device.Name) is { } name)
             {
                 lock (found) found[address] = new(name, address);
-                if (AdapterChoice.Candidates([new(name, address)], null).Count > 0) done.TrySetResult();
+                if (each is not null) each(new(name, address));
+                else if (AdapterChoice.Candidates([new(name, address)], null).Count > 0) done.TrySetResult();
             }
             return false;
         });

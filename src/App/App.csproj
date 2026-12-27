@@ -6,8 +6,8 @@
     <RootNamespace>ObdLogger.App</RootNamespace>
     <AssemblyName>DaciaObd</AssemblyName>
     <ApplicationId>cz.osobni.daciaobd</ApplicationId>
-    <ApplicationVersion>8</ApplicationVersion>
-    <ApplicationDisplayVersion>1.7</ApplicationDisplayVersion>
+    <ApplicationVersion>11</ApplicationVersion>
+    <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AndroidPackageFormat>apk</AndroidPackageFormat>

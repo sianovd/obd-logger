@@ -6,6 +6,10 @@ namespace ObdLogger;
 /// <param name="ChoiceFor">What to record from a car.</param>
 public sealed record Garage(IReadOnlyList<CarProfile> Cars, CarProfile Expected, IReadOnlyDictionary<string, string> Prints, Func<CarProfile, Choice> ChoiceFor)
 {
+    /// <summary>Codes and failed tests a car had at the end of its last drive; null when nobody has looked yet.</summary>
+    public Func<CarProfile, IReadOnlyCollection<string>?> KnownTroubles { get; init; } = _ => null;
+    public Func<CarProfile, VacuumHistory> Vacuum { get; init; } = _ => VacuumHistory.None;
+
     public static Garage Of(CarProfile car, Choice? choice = null) => new([car], car, new Dictionary<string, string>(), _ => choice ?? Choice.Nothing);
 
     /// <summary>Protocols of the other cars; an unknown one would hold everybody up with its search.</summary>

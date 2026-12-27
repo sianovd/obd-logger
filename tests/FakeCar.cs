@@ -39,6 +39,38 @@ sealed class FakeCar
         ["0E"] = [0x8E], ["0D"] = [0], ["43"] = [0x00, 0x50], ["11"] = [0x20], ["07"] = [0x7E], ["05"] = [68], ["0F"] = [50], ["03"] = [2, 0],
     };
 
+    /// <summary>Made-up values that move, only for trying the screens.</summary>
+    public static FakeCar Moving()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        byte[] Two(double v) => [(byte)((int)v >> 8), (byte)(int)v];
+        return new FakeCar
+        {
+            Volts = 13.8,
+            Live = c =>
+            {
+                var t = clock.Elapsed.TotalSeconds;
+                var push = Math.Max(0, Math.Sin(t / 4));
+                return c switch
+                {
+                    "010C" => Two((900 + 2200 * push) * 4),
+                    "010B" => [(byte)(32 + 55 * push)],
+                    "010D" => [(byte)(20 + 40 * push)],
+                    "0114" => [(byte)(90 + 80 * Math.Sin(t * 5)), 0x80],
+                    "0115" => [(byte)(120 + 12 * Math.Sin(t / 2)), 0xFF],
+                    "0106" => [(byte)(128 + 6 * Math.Sin(t))],
+                    "0105" => [(byte)Math.Min(130, 60 + t / 2)],
+                    "222841" or "222842" or "222844" or "222874" => Two(2),
+                    "222843" => Two(2 + (int)(t / 25)),
+                    "222006" => [3, (byte)(0x30 + (int)(t / 12)), 0x59],
+                    "222007" => Two((60 + 273 + t / 10) * 10),
+                    "222005" => Two(1385),
+                    _ => null,
+                };
+            },
+        };
+    }
+
     public string? Answer(string c)
     {
         Received.Enqueue(c);
@@ -70,7 +102,7 @@ sealed class FakeCar
         {
             var ids = Enumerable.Range(1, c.Length / 2 - 1).Select(i => c.Substring(i * 2, 2)).ToList();
             if (ids.Count > 1 && (KLine || !JoinsRequests)) return "NO DATA\r\r";
-            if (ids.Any(i => !Values.ContainsKey(i))) return "NO DATA\r\r";
+            if (ids.Any(i => !Values.ContainsKey(i) && Live?.Invoke("01" + i) is null)) return "NO DATA\r\r";
             return Frames([0x41, .. ids.SelectMany(i => (byte[])[Convert.ToByte(i, 16), .. i == "0C" && !EngineRuns ? [0, 0] : i == "00" ? Supports : Live?.Invoke("01" + i) ?? Values[i]])]);
         }
         if (KLine) return c switch

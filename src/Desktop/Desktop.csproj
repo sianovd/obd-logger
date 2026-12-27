@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ObdLogger.Desktop</RootNamespace>
+    <AssemblyName>DaciaZaznam</AssemblyName>
+    <Version>2.0</Version>
+    <DebugType>embedded</DebugType>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <SatelliteResourceLanguages>cs</SatelliteResourceLanguages>
+    <!-- The dark look of the system controls is still marked as experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- One file that needs nothing installed, for a notebook in the car. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <ProjectReference Include="../Core/Core.csproj" />
+    <!-- Debug builds can record from the simulated car, to try the application without one. -->
+    <Compile Include="../../tests/FakeCar.cs" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+</Project>

@@ -14,7 +14,7 @@ static class BluetoothLinks
     public static async Task<ILink> OpenAsync(Context context, BluetoothDevice device, CancellationToken ct)
     {
         Exception? problem = null;
-        if (AdapterFinder.Needed && device.BondState != Bond.Bonded) return await OpenUnpairedAsync(context, device, ct);
+        if (device.BondState != Bond.Bonded && device.Type != BluetoothDeviceType.Le) return await OpenUnpairedAsync(context, device, ct);
         if (device.Type != BluetoothDeviceType.Le)
             try { return await ClassicLink.OpenAsync(device, ConnectTimeout, ct); }
             catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested) { problem = e; }

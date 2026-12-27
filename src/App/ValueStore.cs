@@ -41,6 +41,6 @@ static class ValueStore
     public static Choice Choice(Context c, CarProfile car)
     {
         var known = Results(c, car);
-        return ObdLogger.Choice.From(car, Decisions(c, car), id => known.GetValueOrDefault(id)?.Ability is { } a ? a == Ability.Yes : null);
+        return ObdLogger.Choice.From(car, Decisions(c, car), id => known.GetValueOrDefault(id)?.Ability is { } a ? a is Ability.Yes or Ability.RawOnly : null);
     }
 }

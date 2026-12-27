@@ -11,6 +11,9 @@ sealed class PhonePlace : Java.Lang.Object, ILocationListener
     readonly LocationManager manager;
     volatile Place? last;
 
+    /// <summary>Speed and height at each reading; the exact place is written down only once a kilometre.</summary>
+    public Action<string, double, string, string>? Tell;
+
     public static bool Allowed(Context context) => context.CheckSelfPermission(Android.Manifest.Permission.AccessFineLocation) == Permission.Granted;
 
     public PhonePlace(Context context)
@@ -26,8 +29,12 @@ sealed class PhonePlace : Java.Lang.Object, ILocationListener
 
     public void Stop() => manager.RemoveUpdates(this);
 
-    public void OnLocationChanged(Location location) =>
+    public void OnLocationChanged(Location location)
+    {
+        if (location.HasSpeed) Tell?.Invoke("rychlost_gps", location.Speed * 3.6, "km/h", "");
+        if (location.HasAltitude) Tell?.Invoke("vyska_gps", location.Altitude, "m", "");
         last = new(location.Latitude, location.Longitude, location.Accuracy, DateTimeOffset.FromUnixTimeMilliseconds(location.Time));
+    }
     public void OnProviderDisabled(string provider) { }
     public void OnProviderEnabled(string provider) { }
     public void OnStatusChanged(string? provider, Availability status, Bundle? extras) { }

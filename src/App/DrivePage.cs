@@ -11,9 +11,9 @@ sealed class DrivePage : IPage
     static readonly string[] Steps = ["Adaptér", "Auto", "Hodnoty", "Zápis"];
 
     readonly MainActivity activity;
-    readonly TextView status, detail, steps, summary;
-    readonly Button button, saveNote, car;
-    readonly LinearLayout tiles, last;
+    readonly TextView status, detail, steps, summary, warnings, warmth;
+    readonly Button button, saveNote, car, auto, adapter;
+    readonly LinearLayout tiles, last, strange;
     readonly Dictionary<string, (View Tile, TextView Value)> numbers = [];
     readonly EditText note;
 
@@ -27,12 +27,18 @@ sealed class DrivePage : IPage
         var (scroll, body) = Ui.Scrolled(activity);
         View = scroll;
         car = Ui.Button(body, "", 16, Ui.Raised, 48, () => CarStore.Ask(activity));
+        adapter = Ui.Button(body, "", 16, Ui.Raised, 48, activity.ShowAdapters);
         status = Ui.Text(body, 26, Ui.Ink, bold: true);
         detail = Ui.Text(body, 16, Ui.Soft);
         steps = Ui.Text(body, 16, Ui.Ink);
         steps.SetPadding(0, activity.Dp(8), 0, 0);
         Space(body, 14);
         button = Ui.Button(body, "START", 28, Ui.Go, 96, () => { if (RecordingService.Running) activity.Stop(); else activity.Start(false); });
+        strange = Ui.CardIn(body);
+        Ui.Text(strange, 20, Ui.Mark, "⚠ Něco je divné", true);
+        warnings = Ui.Text(strange, 17, Ui.Ink);
+        warnings.SetLineSpacing(0, 1.2f);
+        auto = Ui.Button(body, "", 16, Ui.Raised, 52, () => activity.SwitchAuto(!RecordingService.Auto(activity)));
         var notes = Ui.CardIn(body);
         note = new EditText(activity) { Hint = "Co se děje? Napiš cokoliv", TextSize = 17 };
         note.SetTextColor(Ui.Ink);
@@ -43,6 +49,8 @@ sealed class DrivePage : IPage
         saveNote = Ui.Button(notes, "Uložit poznámku", 17, Ui.Blue, 52, activity.SaveNote);
         ((LinearLayout.LayoutParams)saveNote.LayoutParameters!).BottomMargin = 0;
 
+        warmth = Ui.Text(body, 16, Ui.Ink);
+        warmth.SetPadding(0, 0, 0, activity.Dp(10));
         tiles = Ui.Column(activity);
         body.AddView(tiles);
         (string Key, string Label)[] shown = [("otacky", "Otáčky"), ("rychlost", "Rychlost"), ("chladivo", "Teplota motoru"), ("napeti_adapteru", "Baterie"), ("vynechani", "Vynechání motoru"), ("jede_na_lpg", "Palivo")];
@@ -110,7 +118,16 @@ sealed class DrivePage : IPage
             : known.Foreign && !shown.Foreign ? "Auto nepoznávám, zapisuji jen jízdu. Pak ho tu vyber." : $"Auto: {known.Name}";
         car.Alpha = running ? 0.7f : 1;
 
-        status.Text = checking ? "Zjišťuji, co auto umí" : !running ? "Připraveno" : state switch
+        adapter.Text = $"Adaptér: {RecordingService.Settings(activity).GetString(RecordingService.LastName, null) ?? "vybrat"}  ▾";
+        adapter.Visibility = Shown(!running);
+        var byItself = RecordingService.Auto(activity);
+        var waiting = !running && RecordingService.Waiting;
+        auto.Text = byItself ? "✓ Nahrávám každou jízdu sám" : "Nahrávat každou jízdu samo: vypnuto";
+        button.Visibility = Shown(running || !byItself);
+        strange.Visibility = Shown(!checking && p?.Alerts?.Count > 0);
+        if (p?.Alerts is { Count: > 0 } told) warnings.Text = string.Join("\n\n", told.Reverse().Select(a => $"{a.Title}\n{a.Text}"));
+
+        status.Text = waiting ? "Čekám na auto" : checking ? "Zjišťuji, co auto umí" : !running ? "Připraveno" : state switch
         {
             RecordingState.Connecting => "Hledám adaptér",
             RecordingState.Preparing => "Adaptér odpovídá",
@@ -119,7 +136,9 @@ sealed class DrivePage : IPage
             RecordingState.Recording => "Zapisuji",
             _ => "Ukládám záznam",
         };
-        detail.Text = checking ? "Průběh uvidíš v Hodnotách." : !running ? problem.Length > 0 ? problem : "Zastrč adaptér a zmáčkni Start. Motor zatím nestartuj." : state switch
+        detail.Text = waiting ? RecordingService.AdapterAnswers ? "Adaptér je v pořádku. Zapni zapalování, nahrávat začnu sám."
+                : $"Nemusíš nic mačkat. Až auto odpoví, začnu nahrávat sám.{(problem.Length > 0 ? $"\n{problem}" : "")}"
+            : checking ? "Průběh uvidíš v Hodnotách." : !running ? problem.Length > 0 ? problem : "Zastrč adaptér a zmáčkni Start. Motor zatím nestartuj." : state switch
         {
             RecordingState.Connecting => $"{RecordingService.Trying}{(problem.Length > 0 ? $"\n{problem}" : "")}".Trim(),
             RecordingState.Preparing => "Nastavuji ho.",
@@ -139,6 +158,8 @@ sealed class DrivePage : IPage
         if (!Equals(button.Tag?.ToString(), button.Text)) { button.Tag = button.Text; button.Background = Ui.Fill(activity, running ? Ui.Halt : Ui.Go); }
         var recording = state == RecordingState.Recording;
         tiles.Visibility = Shown(recording);
+        warmth.Visibility = Shown(recording && p?.Warmth is not null);
+        warmth.Text = p?.Warmth;
         if (recording)
         {
             Show("otacky", v => v.ToString("0", Czech));

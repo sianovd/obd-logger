@@ -55,6 +55,9 @@ public class CatalogueTests
         Assert.Equal(["010B"], c.Skipped);
         Assert.Contains(c.Extra, v => v.Id == "222422");
         Assert.DoesNotContain(c.Extra, v => v.Id is "222005" or "222007");
+        // Everything else the car may give is read too, only seldom.
+        Assert.Contains(c.Rare, v => v.Id == "222001");
+        Assert.DoesNotContain(c.Rare, v => c.Extra.Contains(v) || !v.Safe);
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 namespace ObdLogger;
 
-/// <summary>Extra values share a fixed part of the time, one after another.</summary>
-public enum Speed { Fast, Medium, Slow, Extra }
+/// <summary>Extra and rare values share a fixed part of the time, one after another; the rare ones are many, so each comes once in a few minutes.</summary>
+public enum Speed { Fast, Medium, Slow, Extra, Rare }
 
 /// <param name="Id">Hexadecimal identifier as sent: two digits for mode 01, six for the maker's own.</param>
 /// <param name="Length">Data bytes in the reply.</param>
@@ -68,6 +68,19 @@ public static class Signals
         for (var i = 0; i < 32 && i / 8 < bits.Length; i++)
             if ((bits[i / 8] & 0x80 >> i % 8) != 0) found.Add(start + 1 + i);
         return found;
+    }
+
+    public const string Done = "hotovo", Waits = "ceka";
+
+    /// <summary>Which of its slow self-tests the unit has already finished since the ignition came on.</summary>
+    /// <param name="has">Tests this car has.</param>
+    /// <param name="waits">Those of them that are not finished.</param>
+    public static System.Text.Json.Nodes.JsonObject TestsOfDrive(byte has, byte waits)
+    {
+        var tests = new System.Text.Json.Nodes.JsonObject();
+        foreach (var (bit, name) in new[] { (0, "katalyzator"), (5, "sondy"), (6, "topeni_sond") })
+            if ((has >> bit & 1) == 1) tests[name] = (waits >> bit & 1) == 0 ? Done : Waits;
+        return tests;
     }
 
     public static string FaultCode(byte high, byte low) => $"{"PCBU"[high >> 6]}{high >> 4 & 3}{high & 15:X}{low:X2}";

@@ -18,7 +18,8 @@ public sealed class MainActivity : Activity
     DrivePage drive = null!;
     RecordingsPage recordings = null!;
     CarePage care = null!;
-    const int Care = 3;
+    AdapterPage adapters = null!;
+    const int Care = 3, Adapters = 5;
     FrameLayout place = null!;
     int shown;
     bool wasRunning, visible;
@@ -29,7 +30,8 @@ public sealed class MainActivity : Activity
         drive = new DrivePage(this);
         recordings = new RecordingsPage(this);
         care = new CarePage(this);
-        pages = [drive, new ChartsPage(this), new ValuesPage(this), care, recordings];
+        adapters = new AdapterPage(this);
+        pages = [drive, new ChartsPage(this), new ValuesPage(this), care, recordings, adapters];
 
         var root = Ui.Column(this);
         root.SetFitsSystemWindows(true);
@@ -98,6 +100,7 @@ public sealed class MainActivity : Activity
 
     void Open(int page)
     {
+        if (page != Adapters) adapters.Leave();
         shown = page;
         place.RemoveAllViews();
         place.AddView(pages[page].View);
@@ -124,7 +127,16 @@ public sealed class MainActivity : Activity
         visible = true;
         Changed();
         MarkCare();
+        // Opened by the owner it may follow the place too, which it may not after the device was switched on.
+        if (RecordingService.Auto(this))
+            if (Allowed) RecordingService.StartAuto(this);
+            else if (!RecordingService.Settings(this).GetBoolean("asked_auto", false))
+            {
+                RecordingService.Settings(this).Edit()!.PutBoolean("asked_auto", true)!.Apply();
+                SwitchAuto(true);
+            }
         if (RecordingService.Running) return;
+        _ = Flash.CopyAsync(ApplicationContext!);
         _ = Task.Run(async () => { try { await new Downloads(ApplicationContext!).CompleteWeatherAsync(); } catch (Exception) { } });
         _ = Task.Run(async () => { try { await ServiceBook.CheckAsync(ApplicationContext!); } catch (Exception) { } });
     }
@@ -161,7 +173,21 @@ public sealed class MainActivity : Activity
         : OperatingSystem.IsAndroidVersionAtLeast(29) ? [Android.Manifest.Permission.AccessFineLocation]
         : [Android.Manifest.Permission.WriteExternalStorage, Android.Manifest.Permission.AccessCoarseLocation];
 
-    bool Allowed => Needed.All(p => CheckSelfPermission(p) == Permission.Granted);
+    public static bool MayRecord(Context c) => Needed.All(p => c.CheckSelfPermission(p) == Permission.Granted);
+    bool Allowed => MayRecord(this);
+
+    /// <summary>Switches the recording without Start on or off; what it needs is asked for first.</summary>
+    public void SwitchAuto(bool on)
+    {
+        if (on && !Allowed)
+        {
+            RequestPermissions([Android.Manifest.Permission.AccessFineLocation, Android.Manifest.Permission.AccessCoarseLocation, .. Needed,
+                .. OperatingSystem.IsAndroidVersionAtLeast(33) ? [Android.Manifest.Permission.PostNotifications] : Array.Empty<string>()], 4);
+            return;
+        }
+        RecordingService.SetAuto(this, on);
+        drive.Refresh();
+    }
 
     public void Start(bool simulated, bool check = false)
     {
@@ -177,7 +203,7 @@ public sealed class MainActivity : Activity
             RequestPermissions(missing, (simulated ? 2 : 1) + (check ? 10 : 0));
             return;
         }
-        if (!simulated && !AdapterFinder.Needed && RecordingService.Adapters(this).Count == 0) { AskForAdapter(check); return; }
+        if (!simulated && !AdapterFinder.Needed && RecordingService.Adapters(this).Count == 0) { Open(Adapters); return; }
         StartForegroundService(new Intent(this, typeof(RecordingService)).PutExtra(RecordingService.SimulatedExtra, simulated)
             .PutExtra(RecordingService.CheckExtra, check));
         Changed();
@@ -216,34 +242,108 @@ public sealed class MainActivity : Activity
 
     public override void OnRequestPermissionsResult(int code, string[] permissions, Permission[] results)
     {
+        if (code == 5)
+        {
+            if (results.Length > 0 && results.All(r => r == Permission.Granted)) adapters.Search(); else Message("Bez toho povolení nemůžu hledat v okolí.");
+            return;
+        }
+        if (code == 6) { if (Allowed) ChooseFlash(); else Message("Bez toho povolení nemůžu na flashku zapisovat."); return; }
         if (code == 3) { SaveNote(); return; }
+        if (code == 4 && Allowed) { SwitchAuto(true); return; }
         if (Allowed) Start(code % 10 == 2, code > 10);
         else Message("Bez toho povolení nemůžu zapisovat. Povol ho v nastavení Androidu u aplikace Dacia záznam.");
     }
 
-    /// <summary>Only when no paired device looks like an adapter; the answer is remembered.</summary>
-    void AskForAdapter(bool check)
+    public void SearchAdapters()
     {
-        var paired = RecordingService.Paired(this);
-        if (paired.Count == 0) { Message("V tomhle zařízení není spárovaný žádný adaptér, nebo je vypnuté Bluetooth."); return; }
-        new AlertDialog.Builder(this).SetTitle("Adaptér jsem nepoznal. Který to je?")!
-            .SetItems(paired.Select(p => p.Name).ToArray(), (_, e) =>
-            {
-                RecordingService.RememberAdapter(this, paired[e.Which].Address);
-                Start(false, check);
-            })!.Show();
+        string[] wanted = OperatingSystem.IsAndroidVersionAtLeast(31) ? [Android.Manifest.Permission.BluetoothScan, Android.Manifest.Permission.BluetoothConnect]
+            : [Android.Manifest.Permission.AccessFineLocation, Android.Manifest.Permission.AccessCoarseLocation];
+        if (wanted.Any(p => CheckSelfPermission(p) != Permission.Granted)) { RequestPermissions(wanted, 5); return; }
+        adapters.Search();
     }
+
+    /// <summary>The flash drive that is plugged in; the system asks for consent only where it cannot be written to directly.</summary>
+    public void ChooseFlash()
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(29) && CheckSelfPermission(Android.Manifest.Permission.WriteExternalStorage) != Permission.Granted)
+        {
+            RequestPermissions([Android.Manifest.Permission.WriteExternalStorage], 6);
+            return;
+        }
+        if (Flash.Open(this) is { } open) { UseFlash(open.Folder, open.Name); return; }
+        if (Flash.Volumes(this).FirstOrDefault() is not { } volume)
+        {
+            new AlertDialog.Builder(this).SetMessage("Nevidím žádnou flashku. Zastrč ji do USB, chvíli počkej a zkus to znovu. Musí být naformátovaná jako FAT32.")!
+                .SetPositiveButton("Rozumím", (_, _) => { })!.SetNeutralButton("Vybrat složku ručně", (_, _) => AskFolder(new Intent(Intent.ActionOpenDocumentTree)))!.Show();
+            return;
+        }
+        if (!OperatingSystem.IsAndroidVersionAtLeast(29))
+        {
+            // A plain question with yes and no, which works even on a radio without a file manager.
+            AskFolder(volume.CreateAccessIntent(null) ?? new Intent(Intent.ActionOpenDocumentTree));
+            return;
+        }
+        if (Flash.Own(this) is { } own) { UseFlash(own.Folder, own.Name); return; }
+        // Newer systems refuse the drive as a whole.
+        var window = volume.CreateOpenDocumentTreeIntent();
+        new AlertDialog.Builder(this).SetMessage("Otevře se flashka. Vytvoř na ní složku Dacia, otevři ji a potvrď Použít tuto složku.")!
+            .SetPositiveButton("Otevřít", (_, _) => AskFolder(window))!.Show();
+    }
+
+    void AskFolder(Intent window)
+    {
+        try { StartActivityForResult(window, 7); }
+        catch (ActivityNotFoundException) { OwnFolder(); }
+    }
+
+    void OwnFolder()
+    {
+        if (Flash.Own(this) is { } own) UseFlash(own.Folder, own.Name);
+        else Message("Na flashku mi systém zapisovat nedovolil. Jízdy dál zůstávají v paměti.");
+    }
+
+    protected override void OnActivityResult(int code, Result result, Intent? data)
+    {
+        base.OnActivityResult(code, result, data);
+        if (code != 7) return;
+        if (result != Result.Ok || data?.Data is not { } tree) { if (!OperatingSystem.IsAndroidVersionAtLeast(29)) OwnFolder(); return; }
+        ContentResolver!.TakePersistableUriPermission(tree, ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission);
+        UseFlash(tree.ToString()!, Flash.Volumes(this).FirstOrDefault()?.GetDescription(this) ?? "flashka");
+    }
+
+    void UseFlash(string place, string name)
+    {
+        Flash.Choose(this, place, name);
+        recordings.Reload();
+        _ = Flash.CopyAsync(ApplicationContext!);
+    }
+
+    public void Back() => OnBackPressed();
+    public void ShowAdapters() => Open(Adapters);
 
     public void Message(string text) => new AlertDialog.Builder(this).SetMessage(text)!.SetPositiveButton("Rozumím", (_, _) => { })!.Show();
 
     public void Stop() => StartService(new Intent(this, typeof(RecordingService)).SetAction(RecordingService.StopAction));
 
     /// <summary>Offers all files of one name to other applications.</summary>
-    public async void Send(string name)
+    public void Send(string name) => Offer(() => new Downloads(ApplicationContext!).Pack(name));
+
+    public void SendAll(string? after, string newest)
+    {
+        Toast.MakeText(this, "Balím jízdy, chvilku to trvá", ToastLength.Long)!.Show();
+        Offer(() =>
+        {
+            var file = new Downloads(ApplicationContext!).PackAll(after);
+            RecordingService.Settings(ApplicationContext!).Edit()!.PutString(RecordingsPage.LastSent, newest)!.Apply();
+            return file;
+        });
+    }
+
+    async void Offer(Func<Android.Net.Uri> pack)
     {
         try
         {
-            var file = await Task.Run(() => new Downloads(ApplicationContext!).Pack(name));
+            var file = await Task.Run(pack);
             var send = new Intent(Intent.ActionSend).SetType("application/zip")!.PutExtra(Intent.ExtraStream, file)!
                 .AddFlags(ActivityFlags.GrantReadUriPermission)!;
             send.ClipData = ClipData.NewRawUri("", file);

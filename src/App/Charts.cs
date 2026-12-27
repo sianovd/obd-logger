@@ -5,25 +5,6 @@ using Android.Views;
 
 namespace ObdLogger.App;
 
-sealed record Line(string Name, string Label, Color Color);
-
-/// <param name="Least">The smallest height of the scale, so noise of a steady value does not look like a storm.</param>
-sealed record Chart(string Title, string Unit, string Format, double Least, Line[] Lines)
-{
-    public static readonly Chart[] All =
-    [
-        new("Otáčky", "ot./min", "0", 500, [new("otacky", "Otáčky", Ui.Blue)]),
-        new("Rychlost", "km/h", "0", 20, [new("rychlost", "Rychlost", Ui.Blue)]),
-        new("Tlak v sání (zatížení motoru)", "kPa", "0", 20, [new("tlak_sani", "Tlak v sání", Ui.Blue)]),
-        new("Průtok vzduchu (zatížení motoru)", "g/s", "0.0", 5, [new("prutok_vzduchu", "Průtok vzduchu", Ui.Blue)]),
-        new("Kyslíkové sondy", "V", "0.00", 0.5, [new("sonda_predni", "Přední", Ui.Blue), new("sonda_zadni", "Zadní", Ui.Orange)]),
-        new("Oprava směsi", "%", "0.0", 10, [new("korekce_kratka", "Okamžitá", Ui.Blue), new("korekce_dlouha", "Naučená", Ui.Orange)]),
-        new("Předstih zapalování", "°", "0.0", 10, [new("predstih", "Předstih", Ui.Blue)]),
-        new("Teplota", "°C", "0", 10, [new("chladivo", "Motor", Ui.Blue), new("nasavany_vzduch", "Nasávaný vzduch", Ui.Orange)]),
-        new("Napětí baterie", "V", "0.0", 1, [new("napeti_adapteru", "Napětí", Ui.Blue)]),
-    ];
-}
-
 /// <summary>A stack of charts over one time axis; a touch shows the values of that moment in all of them.</summary>
 sealed class ChartStack
 {
@@ -76,6 +57,7 @@ sealed class ChartStack
     {
         public readonly Chart Chart;
         readonly ChartStack stack;
+        static Color ColorOf(int line) => line == 0 ? Ui.Blue : Ui.Orange;
         readonly Paint paint = new(PaintFlags.AntiAlias);
         float downX;
         bool sliding;
@@ -129,18 +111,18 @@ sealed class ChartStack
             Write(canvas, Chart.Title, D(14), D(22), 14, Ui.Soft, Paint.Align.Left!);
             var (from, to, history) = (stack.from, stack.to, stack.history);
             var slots = Math.Max(1, (int)((PlotRight - PlotLeft) / 3));
-            var lines = Chart.Lines.Select(l => (Line: l, Points: history?.Window(l.Name, from, to, slots) ?? [])).ToList();
+            var lines = Chart.Lines.Select((l, i) => (Line: l, Color: ColorOf(i), Points: history?.Window(l.Name, from, to, slots) ?? [])).ToList();
 
             // The value now, or at the touched moment, beside the name of its line.
             var at = stack.touched ?? to;
             var x = D(14);
-            foreach (var (line, _) in lines)
+            foreach (var (line, color, _) in lines)
             {
                 var value = history?.At(line.Name, at);
                 var text = value is { } v ? $"{v.ToString(Chart.Format, Czech)} {Chart.Unit}" : "–";
                 if (lines.Count > 1)
                 {
-                    paint.Color = line.Color;
+                    paint.Color = color;
                     paint.SetStyle(Paint.Style.Fill);
                     canvas.DrawCircle(x + D(5), D(39), D(5), paint);
                     x += D(15);
@@ -153,7 +135,7 @@ sealed class ChartStack
 
             var all = lines.SelectMany(l => l.Points).Select(p => (double)p.Value).ToList();
             if (all.Count == 0) { Write(canvas, "Zatím žádné hodnoty", (PlotLeft + PlotRight) / 2, (PlotTop + PlotBottom) / 2, 14, Ui.Soft, Paint.Align.Center!); return; }
-            var (low, high, step) = Scale(all.Min(), all.Max(), Chart.Least);
+            var (low, high, step) = Chart.Scale(all.Min(), all.Max(), Chart.Least);
             float Y(double v) => (float)(PlotBottom - (v - low) / (high - low) * (PlotBottom - PlotTop));
             float X(float t) => PlotLeft + (t - from) / (to - from) * (PlotRight - PlotLeft);
 
@@ -179,13 +161,13 @@ sealed class ChartStack
             paint.StrokeJoin = Paint.Join.Round;
             // A longer pause than usual is a gap in the data, not a straight line.
             var pause = Math.Max(15, (to - from) / slots * 3);
-            foreach (var (line, points) in lines)
+            foreach (var (_, color, points) in lines)
             {
                 using var path = new Android.Graphics.Path();
                 for (var i = 0; i < points.Count; i++)
                     if (i == 0 || points[i].At - points[i - 1].At > pause) path.MoveTo(X(points[i].At), Y(points[i].Value));
                     else path.LineTo(X(points[i].At), Y(points[i].Value));
-                paint.Color = line.Color;
+                paint.Color = color;
                 canvas.DrawPath(path, paint);
             }
             paint.SetStyle(Paint.Style.Fill);
@@ -195,25 +177,15 @@ sealed class ChartStack
                 paint.Color = Ui.Soft;
                 paint.StrokeWidth = D(1);
                 canvas.DrawLine(X(t), PlotTop, X(t), PlotBottom, paint);
-                foreach (var (line, _) in lines)
+                foreach (var (line, color, _) in lines)
                     if (history.At(line.Name, t) is { } v)
                     {
                         paint.Color = Ui.Card;
                         canvas.DrawCircle(X(t), Y(Math.Clamp(v, low, high)), D(6), paint);
-                        paint.Color = line.Color;
+                        paint.Color = color;
                         canvas.DrawCircle(X(t), Y(Math.Clamp(v, low, high)), D(4), paint);
                     }
             }
-        }
-
-        /// <summary>Round numbers around the values.</summary>
-        static (double Low, double High, double Step) Scale(double low, double high, double least)
-        {
-            if (high - low < least) { var middle = (low + high) / 2; (low, high) = (Math.Min(low, middle - least / 2), Math.Max(high, middle + least / 2)); }
-            var raw = (high - low) / 3;
-            var power = Math.Pow(10, Math.Floor(Math.Log10(raw)));
-            var step = new[] { 1, 2, 5, 10 }.Select(n => n * power).First(n => n >= raw * 0.999);
-            return (Math.Floor(low / step) * step, Math.Ceiling(high / step) * step, step);
         }
     }
 }

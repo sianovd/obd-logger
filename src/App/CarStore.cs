@@ -5,7 +5,7 @@ namespace ObdLogger.App;
 /// <summary>Which car the screens show, how each is recognized, and where its data are.</summary>
 static class CarStore
 {
-    const string Chosen = "auto", Print = "otisk_", Drive = "auto_jizdy_";
+    const string Chosen = "auto", Print = "otisk_", Drive = "auto_jizdy_", Troubles = "potize_", Vacuum = "podtlak_";
     /// <summary>The application began with this one, so its files keep their old names.</summary>
     const string First = "auto-dacia";
 
@@ -34,8 +34,19 @@ static class CarStore
     {
         var settings = Settings(c);
         var prints = Profiles.Cars.Select(car => (car.Id, Print: settings.GetString(Print + car.Id, null))).Where(p => p.Print is not null).ToDictionary(p => p.Id, p => p.Print!);
-        return new(Profiles.Cars, Current(c), prints, car => ValueStore.Choice(c, car));
+        return new(Profiles.Cars, Current(c), prints, car => ValueStore.Choice(c, car)) { KnownTroubles = car => settings.GetString(Troubles + car.Id, null)?.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+            Vacuum = car => new(IdleVacuum.Read(settings.GetString(Vacuum + "benzin_" + car.Id, null)), IdleVacuum.Read(settings.GetString(Vacuum + "lpg_" + car.Id, null))) };
     }
+
+    public static void RememberVacuum(Context c, CarProfile car, DriveSummary drive)
+    {
+        foreach (var (fuel, now) in new[] { ("benzin_", drive.Vacuum.Petrol), ("lpg_", drive.Vacuum.Gas) })
+            if (now is { } value)
+                Settings(c).Edit()!.PutString(Vacuum + fuel + car.Id, IdleVacuum.Write(IdleVacuum.Read(Settings(c).GetString(Vacuum + fuel + car.Id, null)), value))!.Apply();
+    }
+
+    public static void RememberTroubles(Context c, CarProfile car, IReadOnlyCollection<string> troubles) =>
+        Settings(c).Edit()!.PutString(Troubles + car.Id, string.Join(' ', troubles))!.Apply();
 
     /// <summary>The list of recordings says whose they are without opening each of them.</summary>
     public static void RememberDrive(Context c, string recording, CarProfile car) => Settings(c).Edit()!.PutString(Drive + recording, car.Name)!.Apply();

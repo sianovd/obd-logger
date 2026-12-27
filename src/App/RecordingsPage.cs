@@ -11,6 +11,8 @@ sealed class RecordingsPage : IPage
     readonly LinearLayout body;
     readonly ScrollView scroll;
     string? open;
+    TextView? copied;
+    public const string LastSent = "posledni_poslana";
 
     public View View => scroll;
 
@@ -20,7 +22,7 @@ sealed class RecordingsPage : IPage
         (scroll, body) = Ui.Scrolled(activity);
     }
 
-    public void Refresh() { }
+    public void Refresh() { if (open is null && copied is { } c && c.Text != Flash.State) c.Text = Flash.State; }
 
     public void Reload() { if (open is null) List(); }
 
@@ -38,10 +40,31 @@ sealed class RecordingsPage : IPage
         body.RemoveAllViews();
         Ui.Text(body, 24, Ui.Ink, "Záznamy", true);
         Ui.Text(body, 15, Ui.Soft, "Jsou uložené ve složce Stažené (Download)/Dacia.").SetPadding(0, 0, 0, activity.Dp(12));
+        var place = Ui.CardIn(body);
+        if (Flash.Chosen(activity))
+        {
+            Ui.Text(place, 18, Ui.Ink, $"Kopíruji i na flashku: {Flash.Name(activity)}", true);
+            copied = Ui.Text(place, 15, Ui.Soft, Flash.State);
+            copied.SetPadding(0, 0, 0, activity.Dp(10));
+            Ui.Button(place, "Vybrat jinou flashku", 16, Ui.Raised, 48, activity.ChooseFlash);
+            Ui.Button(place, "Přestat kopírovat", 16, Ui.Raised, 48, () => { Flash.Choose(activity, null, null); Reload(); });
+        }
+        else
+        {
+            copied = null;
+            Ui.Text(place, 15, Ui.Soft, "Zastrč flashku do USB a každá jízda se na ni sama zkopíruje. V počítači ji pak jen připojíš.").SetPadding(0, 0, 0, activity.Dp(10));
+            Ui.Button(place, "Ukládat i na flashku", 17, Ui.Blue, 52, activity.ChooseFlash);
+        }
         var files = new Downloads(activity);
         var recordings = files.List().Where(r => r.Name != RecordingService.Current).ToList();
         var notes = files.LooseNotes();
         if (recordings.Count + notes.Count == 0) Ui.Text(body, 16, Ui.Soft, "Zatím žádný nemáš. Vznikne po první jízdě.");
+        if (recordings.Count > 0)
+        {
+            Ui.Button(body, $"Poslat všechny jízdy ({recordings.Count})", 18, Ui.Blue, 56, () => activity.SendAll(null, recordings[0].Name));
+            var sent = RecordingService.Settings(activity).GetString(LastSent, null);
+            if (recordings.FindIndex(r => r.Name == sent) is > 0 and var fresh) Ui.Button(body, $"Poslat jen nové ({fresh})", 16, Ui.Raised, 48, () => activity.SendAll(sent, recordings[0].Name));
+        }
         foreach (var r in recordings) Item($"{TimeOf(r.Name)}", $"{(CarStore.CarOf(activity, r.Name) is { } car ? $"{car}, " : "")}{(r.Bytes / 1e6).ToString("0.0", Czech)} MB. Klepnutím otevřeš shrnutí a grafy.", () => Show(r.Name));
         foreach (var n in notes) Item(n.Text.Length > 60 ? n.Text[..60] + "…" : n.Text, "Poznámka mimo jízdu. Klepnutím ji pošleš.", () => activity.Send(n.Name));
     }

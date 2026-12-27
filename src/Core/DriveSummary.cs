@@ -28,8 +28,21 @@ public sealed class DriveSummary
     bool codesCompared;
     (double From, double To)? mileage;
 
+    /// <summary>What was strange about the drive.</summary>
+    public DriveAlerts Alerts { get; } = new();
+    public SensorPair Sensors { get; } = new();
+    public Warmth Warmth { get; } = new();
+    public IdleVacuum Vacuum { get; } = new();
+    /// <summary>Numbers of the earlier drives; without them the vacuum is only measured, not judged.</summary>
+    public VacuumHistory VacuumBefore { get; set; } = VacuumHistory.None;
     public IReadOnlyList<Misfire> Misfires => misfires;
     public IReadOnlyList<TimeSpan> Marks => marks;
+    public TimeSpan Running => running;
+    public double? TopCoolant => topCoolant;
+    public double? Charging => charging;
+    /// <summary>Misfires that a closing throttle does not explain.</summary>
+    public int Unexplained => misfires.Where(m => m.Situation != Situation.ThrottleReleased).Sum(m => m.Count);
+    public (double From, double To)? Kilometres => mileage;
     public double? LowestAtStart => lowestAtStart;
     public int Total => misfires.Sum(m => m.Count);
 
@@ -43,12 +56,17 @@ public sealed class DriveSummary
 
     public void Value(string name, TimeSpan at, double value)
     {
+        Alerts.Value(name, at, value);
+        Sensors.Value(name, at, value);
+        Vacuum.Value(name, at, value);
+        if (name == "tlak_sani") Alerts.Vacuum(at, Vacuum, VacuumBefore);
         switch (name)
         {
             case "otacky":
                 if (value > 0 && ran is { } last && at - last < TimeSpan.FromSeconds(3))
                 {
                     running += at - last;
+                    Warmth.Ran(at - last);
                     if (gas) onGas += at - last;
                 }
                 ran = value > 0 ? at : null;
@@ -56,7 +74,7 @@ public sealed class DriveSummary
                 rpm = value;
                 break;
             case "rychlost": speed = value; topSpeed = Math.Max(topSpeed, value); break;
-            case "chladivo": firstCoolant ??= value; topCoolant = Math.Max(topCoolant ?? value, value); break;
+            case "chladivo": firstCoolant ??= value; topCoolant = Math.Max(topCoolant ?? value, value); Warmth.Coolant(value); break;
             case "jede_na_lpg": (gas, fuelKnown) = (value == 1, true); break;
             case "tlak_sani":
                 pressure.Enqueue((at, value));
@@ -66,7 +84,11 @@ public sealed class DriveSummary
                 var cylinder = name[^1] - '0';
                 counterReadings++;
                 // The unit counts since some earlier moment and may start again from zero.
-                if (counters[cylinder] is { } before && value > before) misfires.Add(new(at, cylinder, (int)(value - before), Now(at)));
+                if (counters[cylinder] is { } before && value > before)
+                {
+                    misfires.Add(new(at, cylinder, (int)(value - before), Now(at)));
+                    Alerts.Misfired(misfires[^1]);
+                }
                 counters[cylinder] = value;
                 break;
         }
@@ -108,6 +130,7 @@ public sealed class DriveSummary
         lines.Add($"Motor běžel {Math.Max(1, Math.Round(running.TotalMinutes)):0} min, nejvyšší rychlost {topSpeed:0} km/h.");
         if (mileage is { } km) lines.Add(km.From == km.To ? $"Stav kilometrů: {km.From.ToString("N0", Czech)} km."
             : $"Stav kilometrů: na začátku {km.From.ToString("N0", Czech)} km, na konci {km.To.ToString("N0", Czech)} km.");
+        foreach (var a in Alerts.All) lines.Add($"⚠ {a.Title} ({(int)a.At.TotalMinutes}:{a.At.Seconds:00} od začátku). {a.Text}");
         if (counterReadings == 0) lines.Add("Vynechávání jsem nepřečetl.");
         else if (Total == 0) lines.Add("Motor nevynechal ani jednou.");
         else
@@ -118,6 +141,8 @@ public sealed class DriveSummary
         if (marks.Count > 0) lines.Add($"Poznámky: {marks.Count}. " + (marks.Count(NearMisfire) is > 0 and var near
             ? $"Ve stejné chvíli motor vynechal: {near}×." : "Motor v tu chvíli nevynechal."));
         if (topCoolant is { } top) lines.Add($"Teplota motoru: na začátku {firstCoolant:0} °C, nejvíc {top:0} °C.");
+        if (Warmth.Told(topCoolant) is { } warmth) lines.Add(warmth);
+        if (Vacuum.Told() is { } vacuum) lines.Add(vacuum);
         if (fuelKnown && running > TimeSpan.Zero) lines.Add(onGas == TimeSpan.Zero ? "Celou dobu na benzín." : $"Na LPG {onGas / running * 100:0} % času.");
         var battery = new List<string>();
         if (resting is { } r) battery.Add($"v klidu {r.ToString("0.0", Czech)} V");
