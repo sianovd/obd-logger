@@ -1,0 +1,44 @@
+id	skupina	nazev	jednotka	bit	bitu	znamenko	nasobek	posun	rozhodnuti	stavy	klic	delka	cteni
+0103	Běžná diagnostika	Stav řízení směsi		0	8	0	1	0	vynechat		stav_regulace	2	pomalu 14
+0105	Běžná diagnostika	Teplota chladicí kapaliny	°C	0	8	0	1	-40	cist		chladivo	1	pomalu 12
+0106	Běžná diagnostika	Krátkodobá oprava směsi	%	0	8	0	0.78125	-100	cist		korekce_kratka	1	rychle 4
+0107	Běžná diagnostika	Dlouhodobá oprava směsi	%	0	8	0	0.78125	-100	cist		korekce_dlouha	1	pomalu 11
+010B	Běžná diagnostika	Tlak v sání	kPa	0	8	0	1	0	cist		tlak_sani	1	rychle 2
+010C	Běžná diagnostika	Otáčky motoru	ot./min	0	16	0	0.25	0	cist		otacky	2	rychle 1
+010D	Běžná diagnostika	Rychlost auta	km/h	0	8	0	1	0	cist		rychlost	1	stredne 8
+010E	Běžná diagnostika	Předstih zapalování	°	0	8	0	0.5	-64	cist		predstih	1	stredne 7
+010F	Běžná diagnostika	Teplota nasávaného vzduchu	°C	0	8	0	1	-40	cist		nasavany_vzduch	1	pomalu 13
+0111	Běžná diagnostika	Poloha klapky	%	0	8	0	0.392156863	0	cist		klapka	1	stredne 10
+0114	Běžná diagnostika	Přední sonda	V	0	8	0	0.005	0	cist		sonda_predni	2	rychle 6
+0115	Běžná diagnostika	Zadní sonda	V	0	8	0	0.005	0	cist		sonda_zadni	2	rychle 5
+0142	Běžná diagnostika	Napětí řídicí jednotky	V	0	16	0	0.001	0	cist		napeti_jednotky	2	rychle 3
+0143	Běžná diagnostika	Absolutní zatížení motoru	%	0	16	0	0.392156863	0	cist		zatizeni_absolutni	2	stredne 9
+0104	Běžná diagnostika	Vypočtené zatížení motoru	%	0	8	0	0.392156863	0	vynechat				
+0101	Běžná diagnostika	Počet uložených chyb		1	7	0	1	0	cist				
+010A	Běžná diagnostika	Tlak paliva	kPa	0	8	0	3	0	vynechat				
+0110	Běžná diagnostika	Průtok vzduchu	g/s	0	16	0	0.01	0	vynechat				
+0113	Běžná diagnostika	Umístění sond		0	8	0	1	0	vynechat				
+011C	Běžná diagnostika	Norma OBD		0	8	0	1	0	vynechat				
+011F	Běžná diagnostika	Doba od nastartování	s	0	16	0	1	0	vynechat				
+0121	Běžná diagnostika	Km s rozsvícenou kontrolkou	km	0	16	0	1	0	cist				
+0123	Běžná diagnostika	Tlak paliva ve vstřikování	kPa	0	16	0	10	0	vynechat				
+012C	Běžná diagnostika	Zpětné vedení spalin	%	0	8	0	0.392156863	0	vynechat				
+012E	Běžná diagnostika	Odvětrání nádrže	%	0	8	0	0.392156863	0	cist				
+012F	Běžná diagnostika	Hladina paliva	%	0	8	0	0.392156863	0	vynechat				
+0130	Běžná diagnostika	Počet zahřátí od smazání chyb		0	8	0	1	0	cist				
+0131	Běžná diagnostika	Km od smazání chyb	km	0	16	0	1	0	cist				
+0133	Běžná diagnostika	Atmosférický tlak	kPa	0	8	0	1	0	vynechat				
+013C	Běžná diagnostika	Teplota katalyzátoru	°C	0	16	0	0.1	-40	cist				
+013E	Běžná diagnostika	Teplota za katalyzátorem	°C	0	16	0	0.1	-40	cist				
+0141	Běžná diagnostika	Testy v této jízdě		0	0	0	1	0	vynechat				
+0144	Běžná diagnostika	Požadovaná směs		0	16	0	0.000030517578	0	cist				
+0145	Běžná diagnostika	Relativní poloha klapky	%	0	8	0	0.392156863	0	vynechat				
+0146	Běžná diagnostika	Venkovní teplota	°C	0	8	0	1	-40	vynechat				
+0149	Běžná diagnostika	Poloha plynového pedálu	%	0	8	0	0.392156863	0	vynechat				
+014C	Běžná diagnostika	Požadovaná poloha klapky	%	0	8	0	0.392156863	0	vynechat				
+014D	Běžná diagnostika	Minuty s rozsvícenou kontrolkou	min	0	16	0	1	0	vynechat				
+014E	Běžná diagnostika	Minuty od smazání chyb	min	0	16	0	1	0	vynechat				
+0151	Běžná diagnostika	Druh paliva		0	8	0	1	0	vynechat				
+0152	Běžná diagnostika	Podíl lihu v palivu	%	0	8	0	0.392156863	0	vynechat				
+015C	Běžná diagnostika	Teplota oleje	°C	0	8	0	1	-40	cist				
+015E	Běžná diagnostika	Spotřeba paliva	l/h	0	16	0	0.05	0	vynechat				

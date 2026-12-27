@@ -1,0 +1,7 @@
+{
+  "druh": "vybava",
+  "nazev": "Klíč s ovladačem",
+  "udrzba": [
+    { "id": "baterie_klice", "nazev": "Baterie v klíči", "misto": "Elektrika", "po_mesicich": 48 }
+  ]
+}

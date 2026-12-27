@@ -1,0 +1,56 @@
+using Android.Content;
+
+namespace ObdLogger.App;
+
+/// <summary>Which car the screens show, how each is recognized, and where its data are.</summary>
+static class CarStore
+{
+    const string Chosen = "auto", Print = "otisk_", Drive = "auto_jizdy_";
+    /// <summary>The application began with this one, so its files keep their old names.</summary>
+    const string First = "auto-dacia";
+
+    static ISharedPreferences Settings(Context c) => RecordingService.Settings(c);
+
+    public static CarProfile Current(Context c) => Profiles.Find(Settings(c).GetString(Chosen, null)) ?? Profiles.Find(First)!;
+
+    /// <summary>What a file or a setting of this car has at the end of its name.</summary>
+    public static string Suffix(CarProfile car) => car.Id == First ? "" : "-" + car.Id;
+
+    /// <summary>Chosen by hand: the next control unit that talks this car's way is taken for it.</summary>
+    public static void Choose(Context c, CarProfile car) =>
+        Settings(c).Edit()!.PutString(Chosen, car.Id)!.Remove(Print + car.Id)!.Apply();
+
+    public static void Show(Context c, CarProfile car) => Settings(c).Edit()!.PutString(Chosen, car.Id)!.Apply();
+
+    public static void Met(Context c, CarProfile car, string print)
+    {
+        var edit = Settings(c).Edit()!;
+        // A strange car does not become the one that is expected tomorrow.
+        if (!car.Foreign) edit.PutString(Chosen, car.Id)!.PutString(Print + car.Id, print);
+        edit.Apply();
+    }
+
+    public static Garage Garage(Context c)
+    {
+        var settings = Settings(c);
+        var prints = Profiles.Cars.Select(car => (car.Id, Print: settings.GetString(Print + car.Id, null))).Where(p => p.Print is not null).ToDictionary(p => p.Id, p => p.Print!);
+        return new(Profiles.Cars, Current(c), prints, car => ValueStore.Choice(c, car));
+    }
+
+    /// <summary>The list of recordings says whose they are without opening each of them.</summary>
+    public static void RememberDrive(Context c, string recording, CarProfile car) => Settings(c).Edit()!.PutString(Drive + recording, car.Name)!.Apply();
+    public static string? CarOf(Context c, string recording) =>
+        Settings(c).GetString(Drive + recording, null) ?? (recording.StartsWith("dacia-") ? "Dacia Logan" : null);
+
+    /// <summary>Lets the owner say which car it is.</summary>
+    public static void Ask(MainActivity activity)
+    {
+        if (RecordingService.Running) { activity.Message("Auto jde změnit, až záznam skončí."); return; }
+        new AlertDialog.Builder(activity).SetTitle("Které auto?")!
+            .SetItems(Profiles.Cars.Select(car => car.Foreign ? $"{car.Name} (jen záznam jízdy)" : car.Name).ToArray(), (_, e) =>
+            {
+                Choose(activity, Profiles.Cars[e.Which]);
+                activity.CarChanged();
+            })!.Show();
+    }
+}

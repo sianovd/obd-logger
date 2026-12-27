@@ -1,0 +1,19 @@
+{
+  "druh": "motor",
+  "nazev": "Renault D4F 1.2 16V, jednotka Valeo V42",
+  "hodnoty": "jednotka-renault-v42.tsv",
+  "vysvetlivky": {
+    "poznamka_predstih": "Vzorec Renaultu (x-63)/2.666, x je v raw; na tomto aute neovereno primym merenim."
+  },
+  "zdroje": ["Hodnoty: DDT4All, definice V42_2A_56_V05. Že auto má přesně tuhle jednotku, není potvrzené.", "Haynes pro D4F-734: svíčky a rozvody.", "auto-abc.eu pro 1.2 16V: olej, vzduchový filtr, chladicí kapalina, řemen."],
+  "udrzba": [
+    { "id": "rozvody", "nazev": "Rozvodový řemen s kladkou", "po_km": 120000, "po_mesicich": 72, "poznamka": "Když praskne, zničí motor. Dokud nevíš, kdy se měnil, ber ho jako nevyměněný. Zeptej se, jestli se s ním má měnit i vodní pumpa.", "bez_zapisu_hned": true },
+    { "id": "vule_ventilu", "nazev": "Zkontrolovat vůli ventilů", "po_km": 30000, "poznamka": "Tenhle motor ji nemá samočinnou. Měří se za studena: sání 0,10 mm, výfuk 0,15 mm.", "bez_zapisu_hned": true },
+    { "id": "remen", "nazev": "Řemen alternátoru a klimatizace", "po_km": 60000, "poznamka": "Nech ho zkontrolovat i s napínákem." },
+    { "id": "svicky", "nazev": "Zapalovací svíčky", "po_km": 40000 },
+    { "id": "chladici_kapalina", "nazev": "Chladicí kapalina", "po_km": 100000, "po_mesicich": 60 },
+    { "id": "snimace", "k_tomu": "Otáčky, teplota, tlak v sání." },
+    { "id": "civka", "nazev": "Zapalovací cívka", "misto": "Zapalování a výfuk" },
+    { "id": "kabely", "nazev": "Kabely ke svíčkám", "misto": "Zapalování a výfuk" }
+  ]
+}

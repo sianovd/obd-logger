@@ -1,0 +1,7 @@
+{
+  "druh": "vybava",
+  "nazev": "Posilovač řízení",
+  "udrzba": [
+    { "id": "posilovac", "nazev": "Kapalina a hadice posilovače řízení", "misto": "Podvozek a řízení", "poznamka": "Kontroluje se hladina a úniky." }
+  ]
+}

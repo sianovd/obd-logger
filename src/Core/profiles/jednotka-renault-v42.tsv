@@ -1,0 +1,384 @@
+id	skupina	nazev	jednotka	bit	bitu	znamenko	nasobek	posun	rozhodnuti	stavy	klic	delka	cteni
+010E	Běžná diagnostika	Předstih zapalování	°	0	8	0	0.375093773	-23.63090773	cist		predstih	1	stredne 7
+222001	Jízda a motor	Teplota chladicí kapaliny	°C	0	16	0	0.1	-273	vynechat				
+222002	Jízda a motor	Otáčky motoru	ot./min	0	16	0	0.25	0	vynechat				
+222003	Jízda a motor	Rychlost auta	km/h	0	16	0	0.01	0	vynechat				
+222006	Jízda a motor	Celkový počet km	km	0	24	0	1	0	cist				
+222009	Jízda a motor	Atmosférický tlak	mbar	0	16	0	1	0	cist				
+222010	Jízda a motor	Stav motoru		0	8	0	1	0	vynechat				
+222024	Jízda a motor	Požadované volnoběžné otáčky	ot./min	0	16	0	0.25	0	cist				
+22205A	Jízda a motor	Stav řízení volnoběhu		0	8	0	1	0	vynechat				
+22205B	Jízda a motor	Nouzový režim		7	1	0	1	0	cist				
+222028	Jízda a motor	Kontrolka motoru		6	2	0	1	0	cist	0=vypnuto;1=zapnuto;2=bliká			
+22205F	Jízda a motor	Volnoběh požadovaný příslušenstvím	ot./min	0	16	0	0.25	0	vynechat				
+22206F	Jízda a motor	Důvody žádosti o vypnutí motoru		0	8	0	1	0	vynechat				
+22209A	Jízda a motor	Naučená oprava volnoběhu	Nm	0	16	0	0.03125	-1024	cist				
+222246	Jízda a motor	Oprava volnoběhu regulátorem	Nm	0	16	0	0.03125	-1024	cist				
+222231	Jízda a motor	Počet zhasnutí motoru		0	16	0	1	0	cist				
+222230	Jízda a motor	Počítání zhasnutí povoleno		7	1	0	1	0	vynechat				
+222237	Jízda a motor	Počet selhání řízení volnoběhu		0	16	0	1	0	vynechat				
+222181	Jízda a motor	Zapsaný stav km		0	32	0	1	0	vynechat				
+22EF05	Jízda a motor	Teplota motoru při uložené chybě	°C	0	8	0	1	-40	vynechat				
+22EF0C	Jízda a motor	Otáčky při uložené chybě	ot./min	0	16	0	0.25	0	vynechat				
+22EF0D	Jízda a motor	Rychlost při uložené chybě	km/h	0	8	0	1	0	vynechat				
+22F405	Jízda a motor	Teplota motoru (OBD)	°C	0	16	0	0.1	-273	vynechat				
+22F40C	Jízda a motor	Otáčky (OBD)	ot./min	0	16	0	0.25	0	vynechat				
+22F40D	Jízda a motor	Rychlost (OBD)	km/h	0	16	0	0.01	0	vynechat				
+22FD8B	Jízda a motor	Napětí snímače teploty motoru	V	0	16	0	0.001220703125	0	vynechat				
+222807	Zapalování a vynechávání	Předstih zapalování	°	0	8	0	0.3750937734	-23.63090773	vynechat				
+22F40E	Zapalování a vynechávání	Předstih zapalování (OBD)	°	0	8	0	0.3750093752	-23.62559064	vynechat				
+22285E	Zapalování a vynechávání	Největší oprava předstihu kvůli klepání	°	0	8	0	0.3749999953	0	cist				
+22284D	Zapalování a vynechávání	Průměrný hluk klepání		0	8	0	1	0	cist				
+222874	Zapalování a vynechávání	Vynechání celkem		0	16	0	1	0	cist		vynechani_celkem	2	stredne 19
+222157	Zapalování a vynechávání	Nejvyšší otáčky pro hlídání vynechávání	ot./min	0	16	0	0.25	0	vynechat				
+22F6A1	Zapalování a vynechávání	Test vynechávání		0	0	0	1	0	vynechat				
+222841	Zapalování a vynechávání	Vynechání, válec 1		0	16	0	1	0	cist		vynechani_valec_1	2	stredne 15
+222847	Zapalování a vynechávání	Klepání, válec 1		0	16	0	1	0	cist				
+222842	Zapalování a vynechávání	Vynechání, válec 2		0	16	0	1	0	cist		vynechani_valec_2	2	stredne 16
+222848	Zapalování a vynechávání	Klepání, válec 2		0	16	0	1	0	cist				
+222843	Zapalování a vynechávání	Vynechání, válec 3		0	16	0	1	0	cist		vynechani_valec_3	2	stredne 17
+222849	Zapalování a vynechávání	Klepání, válec 3		0	16	0	1	0	cist				
+222844	Zapalování a vynechávání	Vynechání, válec 4		0	16	0	1	0	cist		vynechani_valec_4	2	stredne 18
+22284A	Zapalování a vynechávání	Klepání, válec 4		0	16	0	1	0	cist				
+222854	Palivo a směs	Doba vstřiku, válec 1	µs	7	17	0	4	0	cist				
+22285A	Palivo a směs	Úhel vstřiku, válec 1	°	0	8	0	3	0	vynechat				
+222869	Palivo a směs	Doba druhého vstřiku, válec 1	µs	7	17	0	4	0	vynechat				
+22286D	Palivo a směs	Úhel druhého vstřiku, válec 1	°	0	8	0	3	0	vynechat				
+2228A3	Palivo a směs	Množství paliva, válec 1, 1. vstřik	mg	0	24	0	0.00256	0	vynechat				
+2228A4	Palivo a směs	Množství paliva, válec 1, 2. vstřik	mg	0	24	0	0.00256	0	vynechat				
+222855	Palivo a směs	Doba vstřiku, válec 2	µs	7	17	0	4	0	cist				
+22285B	Palivo a směs	Úhel vstřiku, válec 2	°	0	8	0	3	0	vynechat				
+22286A	Palivo a směs	Doba druhého vstřiku, válec 2	µs	7	17	0	4	0	vynechat				
+22286E	Palivo a směs	Úhel druhého vstřiku, válec 2	°	0	8	0	3	0	vynechat				
+2228A5	Palivo a směs	Množství paliva, válec 2, 1. vstřik	mg	0	24	0	0.00256	0	vynechat				
+2228A6	Palivo a směs	Množství paliva, válec 2, 2. vstřik	mg	0	24	0	0.00256	0	vynechat				
+222856	Palivo a směs	Doba vstřiku, válec 3	µs	7	17	0	4	0	cist				
+22285C	Palivo a směs	Úhel vstřiku, válec 3	°	0	8	0	3	0	vynechat				
+22286B	Palivo a směs	Doba druhého vstřiku, válec 3	µs	7	17	0	4	0	vynechat				
+22286F	Palivo a směs	Úhel druhého vstřiku, válec 3	°	0	8	0	3	0	vynechat				
+2228A7	Palivo a směs	Množství paliva, válec 3, 1. vstřik	mg	0	24	0	0.00256	0	vynechat				
+2228A8	Palivo a směs	Množství paliva, válec 3, 2. vstřik	mg	0	24	0	0.00256	0	vynechat				
+222857	Palivo a směs	Doba vstřiku, válec 4	µs	7	17	0	4	0	cist				
+22285D	Palivo a směs	Úhel vstřiku, válec 4	°	0	8	0	3	0	vynechat				
+22286C	Palivo a směs	Doba druhého vstřiku, válec 4	µs	7	17	0	4	0	vynechat				
+222870	Palivo a směs	Úhel druhého vstřiku, válec 4	°	0	8	0	3	0	vynechat				
+2228A9	Palivo a směs	Množství paliva, válec 4, 1. vstřik	mg	0	24	0	0.00256	0	vynechat				
+2228AA	Palivo a směs	Množství paliva, válec 4, 2. vstřik	mg	0	24	0	0.00256	0	vynechat				
+222804	Palivo a směs	Hlavní doba vstřiku	µs	7	17	0	4	0	vynechat				
+222850	Palivo a směs	Okamžitá oprava směsi	%	0	16	0	1.017250007e-05	0.6666564908	vynechat				
+222851	Palivo a směs	Naučená oprava směsi, násobek		0	8	0	0.002604166667	0.6666666667	cist				
+222852	Palivo a směs	Naučená oprava směsi, posun	µs	0	8	0	4	-512	cist				
+22284E	Palivo a směs	Stav řízení směsi		0	8	0	1	0	vynechat				
+222863	Palivo a směs	Nejmenší odchylka směsi od základu		0	0	0	1	0	vynechat				
+222864	Palivo a směs	Největší odchylka směsi od základu		0	0	0	1	0	vynechat				
+222865	Palivo a směs	Pásma, kde se směs naučila		0	0	0	1	0	vynechat				
+222866	Palivo a směs	Směs naučená ve 4 z 5 pásem		7	1	0	1	0	vynechat	0=ne;1=ano			
+222867	Palivo a směs	Počítadlo učení směsi		0	16	0	1	0	vynechat				
+222872	Palivo a směs	Oprava vstřiku pro neobvyklé palivo		0	16	0	0.001	0	vynechat				
+222873	Palivo a směs	Průměrná oprava směsi pro test		0	16	0	1.017250007e-05	0.6666564908	vynechat				
+22287B	Palivo a směs	Naučený podíl lihu	%	0	16	0	0.00152590219	0	vynechat				
+22287C	Palivo a směs	Počítadlo učení podílu lihu		0	8	0	1	0	vynechat				
+22287D	Palivo a směs	Dolní mez podílu lihu	%	0	16	0	0.00152590219	0	vynechat				
+22287E	Palivo a směs	Horní mez podílu lihu	%	0	16	0	0.00152590219	0	vynechat				
+222881	Palivo a směs	Podíl lihu v palivu	%	0	16	0	0.001525999988	0	vynechat				
+22281B	Palivo a směs	Málo benzínu		7	1	0	1	0	vynechat				
+22287F	Palivo a směs	Zapamatovaná hladina benzínu	l	0	8	0	1	0	vynechat				
+22281C	Palivo a směs	Zapnutí palivového čerpadla		7	1	0	1	0	vynechat	0=vypnuto;1=zapnuto			
+222861	Palivo a směs	Natlakování paliva po zapnutí klíčku		7	1	0	1	0	vynechat				
+222862	Palivo a směs	Natlakování paliva hotové		7	1	0	1	0	vynechat	0=ne;1=ano			
+222822	Palivo a směs	Ventil odvětrání nádrže	%	0	16	0	0.00152590219	0	cist				
+222815	Palivo a směs	Řízení průtoku vysokotlakého čerpadla	%	0	16	0	0.01	-327.68	vynechat				
+222816	Palivo a směs	Požadovaný proud regulátoru průtoku	mA	0	16	0	1	-32768	vynechat				
+222817	Palivo a směs	Skutečný proud regulátoru průtoku	mA	0	16	0	1	-32768	vynechat				
+222818	Palivo a směs	Řízení regulátoru tlaku paliva	%	0	16	0	0.01	-327.68	vynechat				
+222819	Palivo a směs	Požadovaný proud regulátoru tlaku	mA	0	16	0	1	-32768	vynechat				
+22281A	Palivo a směs	Skutečný proud regulátoru tlaku	mA	0	16	0	1	-32768	vynechat				
+222262	Palivo a směs	Ventil přídavné nádrže		7	1	0	1	0	vynechat				
+222263	Palivo a směs	Čerpadlo přídavné nádrže	%	0	8	0	0.3923107101	0	vynechat				
+22EF03	Palivo a směs	Stav směsi při uložené chybě		0	0	0	1	0	vynechat				
+22EF06	Palivo a směs	Krátkodobá oprava směsi při uložené chybě	%	0	8	0	0.78125	-100	vynechat				
+22EF07	Palivo a směs	Dlouhodobá oprava směsi při uložené chybě	%	0	8	0	0.78125	-100	vynechat				
+22EF32	Palivo a směs	Tlak v nádrži při uložené chybě	Pa	0	16	0	1	-8192	vynechat				
+22F403	Palivo a směs	Stav řízení směsi (OBD)		0	0	0	1	0	vynechat				
+22F406	Palivo a směs	Krátkodobá oprava směsi (OBD)		0	16	0	1.020000059e-05	0.6666564327	vynechat				
+22F407	Palivo a směs	Dlouhodobá oprava směsi (OBD)	%	0	8	0	0.002604166667	0.66666667	vynechat				
+22F639	Palivo a směs	Test víčka nádrže		0	0	0	1	0	vynechat				
+22F63A	Palivo a směs	Test velkého úniku par paliva		0	0	0	1	0	vynechat				
+22F63B	Palivo a směs	Test malého úniku par paliva		0	0	0	1	0	vynechat				
+22F681	Palivo a směs	Test palivové soustavy		0	0	0	1	0	vynechat				
+2228AE	LPG	Jede na LPG		7	1	0	1	0	cist	0=benzín;1=LPG	jede_na_lpg	1	stredne 20
+2228AC	LPG	Jede na benzín		0	8	0	1	0	vynechat				
+2228AB	LPG	Přechod z benzínu na LPG		7	1	0	1	0	cist				
+2228AD	LPG	Přechod z LPG na benzín		7	1	0	1	0	cist				
+2228B0	LPG	Přepínač LPG		7	1	0	1	0	cist	0=benzín;1=LPG	prepinac_lpg	1	pomalu 21
+2228AF	LPG	Málo LPG		7	1	0	1	0	cist				
+2228B1	LPG	Teplota plynu	°C	0	16	0	0.1	-273	cist				
+22F423	LPG	Tlak plynu	kPa	0	16	0	10	0	vynechat				
+222086	LPG	Auto má jednotku LPG		7	1	0	1	0	vynechat	0=není;1=je			
+222449	Sondy a katalyzátor	Napětí přední sondy	mV	0	16	0	1	0	vynechat				
+22244A	Sondy a katalyzátor	Napětí zadní sondy	mV	0	16	0	1	0	vynechat				
+22244B	Sondy a katalyzátor	Topení přední sondy	%	0	8	0	0.392172242	0	cist				
+22244C	Sondy a katalyzátor	Topení zadní sondy	%	0	8	0	0.392172242	0	cist				
+2224C4	Sondy a katalyzátor	Čas do zapnutí topení přední sondy	TDC	0	16	0	1	0	vynechat				
+2224C1	Sondy a katalyzátor	Čas do zapnutí topení zadní sondy	TDC	0	16	0	1	0	vynechat				
+222506	Sondy a katalyzátor	Průběh topení sond		6	2	0	1	0	vynechat				
+222507	Sondy a katalyzátor	Stav topení sond		6	2	0	1	0	vynechat				
+222493	Sondy a katalyzátor	Výsledek servisního testu katalyzátoru		6	2	0	1	0	cist				
+222494	Sondy a katalyzátor	Výsledek servisního testu přední sondy		6	2	0	1	0	cist				
+22F413	Sondy a katalyzátor	Umístění sond		0	8	0	1	0	vynechat				
+22F414	Sondy a katalyzátor	Přední sonda (OBD)		0	16	0	1	0	vynechat				
+22F415	Sondy a katalyzátor	Zadní sonda (OBD)		0	16	0	1	0	vynechat				
+22F601	Sondy a katalyzátor	Test přední sondy		0	0	0	1	0	vynechat				
+22F621	Sondy a katalyzátor	Test katalyzátoru		0	0	0	1	0	vynechat				
+22F641	Sondy a katalyzátor	Test topení zadní sondy		0	0	0	1	0	vynechat				
+22F642	Sondy a katalyzátor	Test topení přední sondy		0	0	0	1	0	vynechat				
+22FD02	Sondy a katalyzátor	Přední širokopásmová sonda	V	0	16	0	0.000244140625	0	vynechat				
+22FD03	Sondy a katalyzátor	Zadní širokopásmová sonda	V	0	16	0	0.000244140625	0	vynechat				
+222448	Sondy a katalyzátor	Tlak před turbem	mbar	0	16	0	1	0	vynechat				
+22F6B2	Sondy a katalyzátor	Test filtru pevných částic		0	0	0	1	0	vynechat				
+22F6E3	Sondy a katalyzátor	Test zpětného vedení spalin		0	8	0	1	0	vynechat				
+22257F	Sondy a katalyzátor	Teplota spalin za chladičem	mV	0	16	0	1	0	vynechat				
+22240B	Vzduch a klapka	Tlak v sání	mbar	0	16	0	1	0	vynechat				
+2224E1	Vzduch a klapka	Tlak v sání ze snímače	hPa	0	16	0	1	0	vynechat				
+2224D7	Vzduch a klapka	Tlak v sání podle výpočtu	hPa	0	16	0	1	0	cist				
+22240D	Vzduch a klapka	Teplota nasávaného vzduchu	°C	0	16	0	0.1	-273	vynechat				
+22243F	Vzduch a klapka	Teplota vzduchu v sání	°C	0	16	0	0.1	-273	vynechat				
+22244D	Vzduch a klapka	Teplota vzduchu před klapkou	°C	0	16	0	0.1	-273	vynechat				
+222422	Vzduch a klapka	Množství vzduchu ve válci	kg/h	0	16	0	0.05	0	cist				
+22245E	Vzduch a klapka	Zatížení motoru vzduchem		0	16	0	6.103515625e-05	0	cist				
+222401	Vzduch a klapka	Plnicí tlak	mbar	0	16	0	1	0	vynechat				
+222402	Vzduch a klapka	Požadovaný plnicí tlak	hPa	0	16	0	1	0	vynechat				
+22242F	Vzduch a klapka	Poloha klapky	%	0	16	0	0.05	0	vynechat				
+222414	Vzduch a klapka	Požadovaná poloha klapky	%	0	16	0	0.05	0	cist				
+222415	Vzduch a klapka	Poloha klapky, snímač 1	%	0	16	0	0.05	0	vynechat				
+222416	Vzduch a klapka	Poloha klapky, snímač 2	%	0	16	0	0.05	0	vynechat				
+222418	Vzduch a klapka	Napětí klapky, snímač 1	mV	0	16	0	1	0	vynechat				
+222419	Vzduch a klapka	Napětí klapky, snímač 2	mV	0	16	0	1	0	vynechat				
+222406	Vzduch a klapka	Řízení motorku klapky	%	0	16	0	0.01	-327.68	vynechat				
+22246F	Vzduch a klapka	Napětí motorku klapky	mV	0	24	0	0.01	-83886.08	vynechat				
+222457	Vzduch a klapka	Zavřená klapka, snímač 1	%	0	16	0	0.05	0	vynechat				
+222458	Vzduch a klapka	Zavřená klapka, snímač 2	%	0	16	0	0.05	0	vynechat				
+222459	Vzduch a klapka	Nouzová poloha klapky, snímač 1	%	0	16	0	0.05	0	vynechat				
+22245A	Vzduch a klapka	Nouzová poloha klapky, snímač 2	%	0	16	0	0.05	0	vynechat				
+22245B	Vzduch a klapka	Otevřená klapka, snímač 1	%	0	16	0	0.05	0	vynechat				
+22245C	Vzduch a klapka	Otevřená klapka, snímač 2	%	0	16	0	0.05	0	vynechat				
+22245D	Vzduch a klapka	Klapka se naučila polohy		7	1	0	1	0	vynechat	0=ne;1=ano			
+2224C5	Vzduch a klapka	Tabulka plochy klapky		0	0	0	1	0	vynechat				
+2224C9	Vzduch a klapka	Nouzová poloha klapky	%	0	16	0	0.05	0	vynechat				
+222501	Vzduch a klapka	První učení klapky hotové		7	1	0	1	0	vynechat				
+222502	Vzduch a klapka	Chyby posunu klapky		0	16	0	1	0	vynechat				
+222503	Vzduch a klapka	Žádost o nové učení klapky		7	1	0	1	0	vynechat				
+222504	Vzduch a klapka	Chyby pružiny klapky		0	16	0	1	0	vynechat				
+222505	Vzduch a klapka	Chyby první polohy klapky		0	16	0	1	0	vynechat				
+222247	Vzduch a klapka	Chyby kmitání klapky		0	16	0	1	0	vynechat				
+22EF0B	Vzduch a klapka	Tlak v sání při uložené chybě	kPa	0	8	0	1	0	vynechat				
+22EF0F	Vzduch a klapka	Teplota vzduchu při uložené chybě	°C	0	8	0	1	-40	vynechat				
+22F40B	Vzduch a klapka	Tlak v sání (OBD)	kPa	0	8	0	1	0	vynechat				
+22F40F	Vzduch a klapka	Teplota vzduchu (OBD)	°C	0	8	0	1	-40	vynechat				
+22F411	Vzduch a klapka	Poloha klapky (OBD)	%	0	8	0	0.3921568627	0	vynechat				
+22FD81	Vzduch a klapka	Napětí snímače tlaku v sání	V	0	16	0	0.001220703125	0	vynechat				
+22FD83	Vzduch a klapka	Napětí snímače teploty vzduchu	V	0	16	0	0.001220703125	0	vynechat				
+222005	Elektrika a baterie	Napětí baterie	V	0	16	0	0.01	0	cist				
+222057	Elektrika a baterie	Výkon alternátoru	W	0	16	0	10	0	vynechat				
+222099	Elektrika a baterie	Zatížení alternátoru	%	0	8	0	0.3921568627	0	cist				
+22209D	Elektrika a baterie	Počítadlo nedostatku proudu		0	8	0	1	0	cist				
+222021	Elektrika a baterie	Napájení snímačů 1	mV	0	16	0	1	0	vynechat				
+222022	Elektrika a baterie	Napájení snímačů 2	mV	0	16	0	1	0	vynechat				
+222023	Elektrika a baterie	Napájení snímačů 3	mV	0	16	0	1	0	vynechat				
+22200E	Elektrika a baterie	Poloha klíčku		7	1	0	1	0	vynechat				
+222046	Elektrika a baterie	Stav startéru		6	2	0	1	0	vynechat				
+22207F	Elektrika a baterie	Chyba startéru		7	1	0	1	0	vynechat	0=ne;1=ano			
+222047	Elektrika a baterie	První start proběhl		7	1	0	1	0	vynechat	0=ne;1=ano			
+222048	Elektrika a baterie	Startování povoleno		5	3	0	1	0	vynechat				
+222164	Elektrika a baterie	Žádost o dlouhé startování		7	1	0	1	0	vynechat				
+222007	Olej	Teplota oleje	°C	0	16	0	0.1	-273	cist				
+22210E	Olej	Otáčky motoru od výměny oleje	ot.	0	32	1	1	0	vynechat				
+222110	Olej	Stav km při výměně oleje	km	0	24	0	1	0	vynechat				
+222111	Olej	Druh poslední výměny oleje		7	1	0	1	0	vynechat				
+22210F	Olej	Pořadí poslední výměny oleje		6	2	0	1	0	vynechat				
+222101	Olej	Druhy posledních 4 výměn oleje		0	8	0	1	0	vynechat				
+222102	Olej	Stavy km při posledních 4 výměnách oleje		0	0	0	1	0	vynechat				
+222103	Olej	Otáčky při posledních 4 výměnách oleje		0	0	0	1	0	vynechat				
+222104	Olej	Zbývající km při posledních 4 výměnách oleje		0	0	0	1	0	vynechat				
+22228E	Olej	Zbývající km do výměny oleje	km	0	16	0	1	0	vynechat				
+22211E	Olej	Auto žádá výměnu oleje		7	1	0	1	0	vynechat				
+222107	Olej	Stav km při ředění oleje palivem	km	0	24	0	1	0	vynechat				
+222108	Olej	Stav km při předběžném varování oleje	km	0	24	0	1	0	vynechat				
+22228C	Olej	Stav km při varování oleje	km	0	24	0	1	0	vynechat				
+22228D	Olej	Stav km při zanesení oleje sazemi	km	0	24	0	1	0	vynechat				
+222113	Olej	Teplota oleje při posledním vypnutí	°C	0	16	0	0.1	-273	vynechat				
+222114	Olej	První mez ředění oleje překročena		7	1	0	1	0	vynechat	0=ne;1=ano			
+222115	Olej	Druhá mez ředění oleje překročena		7	1	0	1	0	vynechat	0=ne;1=ano			
+22211D	Olej	Zápis km pro výpočet oleje		7	1	0	1	0	vynechat				
+222105	Olej	Žádost o změnu oblasti pro výpočet oleje		5	3	0	1	0	vynechat				
+222106	Olej	Oblast pro výpočet oleje		5	3	0	1	0	vynechat				
+222112	Olej	Nové nastavení po výměně oleje		7	1	0	1	0	vynechat				
+22228F	Olej	Nastavení počítadla oleje 0		7	1	0	1	0	vynechat				
+222290	Olej	Nastavení počítadla oleje 1		7	1	0	1	0	vynechat				
+222291	Olej	Nastavení počítadla oleje 2		7	1	0	1	0	vynechat				
+222292	Olej	Nastavení počítadla oleje 3		7	1	0	1	0	vynechat				
+222162	Snímače otáček a polohy	Ztráty signálu otáček		0	16	0	1	0	cist				
+222161	Snímače otáček a polohy	Signál snímače otáček		7	1	0	1	0	vynechat				
+222163	Snímače otáček a polohy	Úhel natočení motoru	°	0	16	0	0.02	0	vynechat				
+222014	Snímače otáček a polohy	Shoda klikové a vačkové hřídele		7	1	0	1	0	cist				
+222016	Snímače otáček a polohy	Shoda snímače otáček		7	1	0	1	0	cist				
+222030	Snímače otáček a polohy	Požadované natočení vačky	°	0	16	0	0.02	0	vynechat				
+222031	Snímače otáček a polohy	Skutečné natočení vačky	°	0	16	0	0.02	0	vynechat				
+222033	Snímače otáček a polohy	Řízení natočení vačky	%	0	16	0	0.01	0	vynechat				
+22215F	Snímače otáček a polohy	Signál vačkové hřídele		7	1	0	1	0	vynechat				
+222241	Snímače otáček a polohy	Porovnání hran vačky povoleno		7	1	0	1	0	vynechat				
+222242	Snímače otáček a polohy	Uložená hrana vačky 0	°	0	16	0	0.02	0	vynechat				
+222243	Snímače otáček a polohy	Uložená hrana vačky 1	°	0	16	0	0.02	0	vynechat				
+222244	Snímače otáček a polohy	Uložená hrana vačky 2	°	0	16	0	0.02	0	vynechat				
+222245	Snímače otáček a polohy	Uložená hrana vačky 3	°	0	16	0	0.02	0	vynechat				
+222232	Snímače otáček a polohy	Úspěšná rozpoznání válce na volnoběh 1		0	16	0	1	0	vynechat				
+222238	Snímače otáček a polohy	Úspěšná rozpoznání válce na volnoběh 2		0	16	0	1	0	vynechat				
+222233	Snímače otáček a polohy	Potvrzená rozpoznání válce za jízdy		0	16	0	1	0	vynechat				
+222234	Snímače otáček a polohy	Neúspěšná rozpoznání válce		0	16	0	1	0	vynechat				
+222235	Snímače otáček a polohy	Počítadlo rozpoznání válce		0	16	0	1	0	vynechat				
+222236	Snímače otáček a polohy	Počítadlo rozpoznání válce na volnoběh		0	16	0	1	0	vynechat				
+222239	Snímače otáček a polohy	Nerozhodnutá rozpoznání válce		0	16	0	1	0	vynechat				
+22223A	Snímače otáček a polohy	Nerozhodnutá rozpoznání válce za jízdy		0	16	0	1	0	vynechat				
+22223B	Snímače otáček a polohy	Opravy pořadí válců za jízdy		0	16	0	1	0	vynechat				
+222141	Snímače otáček a polohy	Oprava kliky, půlotáčka 1		0	16	0	1	0	vynechat				
+222143	Snímače otáček a polohy	Oprava kliky, půlotáčka 2		0	16	0	1	0	vynechat				
+222142	Snímače otáček a polohy	Oprava kliky potvrzena		7	1	0	1	0	vynechat				
+222144	Snímače otáček a polohy	Počítadlo učení kliky	TDC	0	16	0	1	0	vynechat				
+222145	Snímače otáček a polohy	Oprava výpočtu síly, válce 1 a 4		0	16	0	1	0	vynechat				
+222146	Snímače otáček a polohy	Oprava výpočtu síly, válce 2 a 3		0	16	0	1	0	vynechat				
+222147	Snímače otáček a polohy	Stav učení kliky		6	2	0	1	0	vynechat				
+222154	Snímače otáček a polohy	Počítadlo pomalého učení kliky	TDC	0	16	0	1	0	vynechat				
+222155	Snímače otáček a polohy	Počítadlo rychlého učení kliky	TDC	0	16	0	1	0	vynechat				
+222156	Snímače otáček a polohy	Poslední naučená hodnota kliky		5	3	0	1	0	vynechat				
+222158	Snímače otáček a polohy	Pomalé učení kliky, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+222159	Snímače otáček a polohy	Pomalé učení kliky, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+22215A	Snímače otáček a polohy	Počítadlo učení půlotáček	TDC	0	16	0	1	0	vynechat				
+22215B	Snímače otáček a polohy	Stav učení půlotáček		7	1	0	1	0	vynechat				
+22215C	Snímače otáček a polohy	Vyhlazená naučená hodnota kliky		0	16	0	1	-32768	vynechat				
+22215D	Snímače otáček a polohy	Naučená oprava kliky		0	16	0	1	-32768	vynechat				
+222165	Snímače otáček a polohy	Rychlé učení kliky hotové		7	1	0	1	0	vynechat				
+22215E	Snímače otáček a polohy	Km od nastavení měření síly	m	0	24	0	0.2777777778	0	vynechat				
+222148	Snímače otáček a polohy	Učení kliky, pásmo otáček 1, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+222149	Snímače otáček a polohy	Učení kliky, pásmo otáček 1, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+22214A	Snímače otáček a polohy	Učení kliky, pásmo otáček 2, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+22214B	Snímače otáček a polohy	Učení kliky, pásmo otáček 2, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+22214C	Snímače otáček a polohy	Učení kliky, pásmo otáček 3, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+22214D	Snímače otáček a polohy	Učení kliky, pásmo otáček 3, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+22214E	Snímače otáček a polohy	Učení kliky, pásmo otáček 4, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+22214F	Snímače otáček a polohy	Učení kliky, pásmo otáček 4, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+222150	Snímače otáček a polohy	Učení kliky, pásmo otáček 5, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+222151	Snímače otáček a polohy	Učení kliky, pásmo otáček 5, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+222152	Snímače otáček a polohy	Učení kliky, pásmo otáček 6, válce 1 a 4		0	32	1	1	-2147483648	vynechat				
+222153	Snímače otáček a polohy	Učení kliky, pásmo otáček 6, válce 2 a 3		0	32	1	1	-2147483648	vynechat				
+22201E	Klimatizace a topení	Stav klimatizace		7	1	0	1	0	vynechat				
+222092	Klimatizace a topení	Žádost o klimatizaci		7	1	0	1	0	vynechat	0=ne;1=ano			
+222229	Klimatizace a topení	Zjištěná žádost o klimatizaci		7	1	0	1	0	vynechat				
+22222A	Klimatizace a topení	Tlak v klimatizaci	bar	0	16	0	0.1	0	vynechat				
+22200D	Klimatizace a topení	Napětí snímače tlaku klimatizace	V	0	16	0	0.01	0	vynechat				
+222093	Klimatizace a topení	Zkouška tlaku klimatizace		6	2	0	1	0	vynechat				
+222094	Klimatizace a topení	Zákazy klimatizace od auta		7	1	0	1	0	vynechat	0=ne;1=ano			
+222095	Klimatizace a topení	Zákazy klimatizace od motoru		7	1	0	1	0	vynechat	0=ne;1=ano			
+222098	Klimatizace a topení	Zvýšený volnoběh kvůli klimatizaci	ot./min	0	16	0	0.25	0	cist				
+22204A	Klimatizace a topení	Žádosti o ventilátor chladiče		0	0	0	1	0	vynechat				
+22218A	Klimatizace a topení	Přídavné topení 1		7	1	0	1	0	vynechat				
+22218B	Klimatizace a topení	Přídavné topení 2		7	1	0	1	0	vynechat				
+22218C	Klimatizace a topení	Přídavné topení 3		7	1	0	1	0	vynechat				
+22218D	Klimatizace a topení	Stupeň přídavného topení		5	3	0	1	0	vynechat				
+22218E	Klimatizace a topení	Žádost o podržení přídavného topení		7	1	0	1	0	vynechat				
+22218F	Klimatizace a topení	Žádost o vypnutí přídavného topení		7	1	0	1	0	vynechat				
+222191	Klimatizace a topení	Příkon přídavného topení	W	0	16	0	10	0	vynechat				
+222192	Klimatizace a topení	Ventilátor kabiny pro přídavné topení		7	1	0	1	0	vynechat				
+222193	Klimatizace a topení	Žádost ventilátoru kabiny		0	8	0	1	0	vynechat				
+222194	Klimatizace a topení	Počet relé přídavného topení		0	8	0	1	0	vynechat				
+222195	Klimatizace a topení	Zvýšený volnoběh kvůli přídavnému topení		7	1	0	1	0	vynechat				
+222187	Klimatizace a topení	Vypnutí přídavného topení		7	1	0	1	0	vynechat				
+22202E	Pedály a převodovka	Poloha plynového pedálu		0	16	0	0.00125	0	vynechat				
+22200B	Pedály a převodovka	Napětí plynového pedálu, snímač 1	mV	0	16	0	1	0	vynechat				
+22200C	Pedály a převodovka	Napětí plynového pedálu, snímač 2	mV	0	16	0	1	0	vynechat				
+22205D	Pedály a převodovka	Nohy mimo pedály		7	1	0	1	0	vynechat				
+22200F	Pedály a převodovka	Souhrnný stav brzdového pedálu		4	4	0	1	0	vynechat	1=sešlápnuto			
+222025	Pedály a převodovka	Brzdový pedál, spínač 1		6	2	0	1	0	vynechat	2=sešlápnuto			
+222026	Pedály a převodovka	Brzdový pedál, spínač 2		6	2	0	1	0	vynechat	2=sešlápnuto			
+22206A	Pedály a převodovka	Zaseknutý spínač brzdy 1	s	0	16	0	1	0	vynechat				
+22206B	Pedály a převodovka	Zaseknutý spínač brzdy 2	s	0	16	0	1	0	vynechat				
+222036	Pedály a převodovka	Neshody plynu a brzdy		0	8	0	1	0	vynechat				
+222059	Pedály a převodovka	Spojkový pedál		7	1	0	1	0	vynechat	0=nesešlápnuto;1=sešlápnuto			
+22222C	Pedály a převodovka	Začátek sešlápnutí spojky, pojistka		6	2	0	1	0	vynechat				
+22222D	Pedály a převodovka	Začátek sešlápnutí spojky		6	2	0	1	0	vynechat				
+222C03	Pedály a převodovka	Požadovaný převodový stupeň		5	3	0	1	-1	vynechat				
+222C04	Pedály a převodovka	Zařazený převodový stupeň		5	3	0	1	-1	vynechat				
+222C2C	Pedály a převodovka	Plný plyn u automatu		7	1	0	1	0	vynechat				
+222096	Pedály a převodovka	Automat povoluje startování		6	2	0	1	0	vynechat	3=nedostupné			
+222097	Pedály a převodovka	Automat povoluje startování přes jednotku		6	2	0	1	0	vynechat	3=nedostupné			
+222039	Pedály a převodovka	Tlačítka tempomatu na volantu	mV	0	16	0	1	0	vynechat				
+22203C	Pedály a převodovka	Tempomat zapnutý		7	1	0	1	0	vynechat	0=vypnuto;1=zapnuto			
+22203F	Pedály a převodovka	Omezovač rychlosti zapnutý		7	1	0	1	0	vynechat	0=vypnuto;1=zapnuto			
+222261	Pedály a převodovka	Tlak posilovače řízení		7	1	0	1	0	vynechat				
+222004	Točivý moment	Odhad točivého momentu	Nm	0	16	0	0.03125	-400	vynechat				
+222037	Točivý moment	Točivý moment bez zásahu převodovky	Nm	0	16	0	0.03125	-400	vynechat				
+222044	Točivý moment	Požadavek na pohon		0	16	0	0.00125	0	vynechat				
+222061	Točivý moment	Cílový točivý moment řidiče	Nm	0	16	0	0.03125	-400	vynechat				
+222062	Točivý moment	Požadovaný točivý moment řidiče	Nm	0	16	0	0.03125	-400	vynechat				
+222063	Točivý moment	Nejmenší točivý moment	Nm	0	16	0	0.03125	-400	vynechat				
+222064	Točivý moment	Největší točivý moment	Nm	0	16	0	0.03125	-400	vynechat				
+222065	Točivý moment	Největší točivý moment s omezením	Nm	0	16	0	0.03125	-400	vynechat				
+222066	Točivý moment	Ztráty točivého momentu	Nm	0	16	0	0.03125	0	vynechat				
+222067	Točivý moment	Výsledný točivý moment, hrubý	Nm	0	16	0	0.03125	0	vynechat				
+222068	Točivý moment	Výsledný točivý moment, cíl	Nm	0	16	0	0.03125	0	vynechat				
+222069	Točivý moment	Výsledný točivý moment, požadavek	Nm	0	16	0	0.03125	0	vynechat				
+222190	Točivý moment	Hlídání točivého momentu		0	8	0	1	0	vynechat				
+222201	Točivý moment	Skoro chyby provedení momentu		0	16	0	1	0	vynechat				
+222202	Točivý moment	Skoro chyby požadavku momentu		0	16	0	1	0	vynechat				
+222042	Výbava auta	Nastavení: klimatizace		7	1	0	1	0	vynechat	0=není;1=je			
+222043	Výbava auta	Nastavení: snímač tlaku klimatizace		7	1	0	1	0	vynechat	0=není;1=je			
+222051	Výbava auta	Jednotka rychlosti na displeji		7	1	0	1	0	vynechat				
+22206D	Výbava auta	Nastavení: spínač spojky		7	1	0	1	0	vynechat				
+22206E	Výbava auta	Nastavení: spínač brzdy		7	1	0	1	0	vynechat	0=není;1=je			
+222081	Výbava auta	Nastavení: automatická převodovka		7	1	0	1	0	vynechat	0=není;1=je			
+222082	Výbava auta	Nastavení: adaptivní tempomat		7	1	0	1	0	vynechat	0=není;1=je			
+222083	Výbava auta	Nastavení: omezovač rychlosti		7	1	0	1	0	vynechat	0=není;1=je			
+222084	Výbava auta	Nastavení: pojistková skříň v motoru		7	1	0	1	0	vynechat	0=není;1=je			
+222085	Výbava auta	Nastavení: elektronika karoserie		7	1	0	1	0	vynechat	0=není;1=je			
+222087	Výbava auta	Nastavení: přístrojový štít		7	1	0	1	0	vynechat	0=není;1=je			
+222088	Výbava auta	Nastavení: ABS a ESP		7	1	0	1	0	vynechat	0=není;1=je			
+22209B	Výbava auta	Nastavení: volnoběh příslušenství		7	1	0	1	0	vynechat				
+22219B	Výbava auta	Nejvyšší rychlost pro příslušenství	km/h	0	16	0	0.01	0	vynechat				
+22219C	Výbava auta	Chyba volnoběhu příslušenství		0	1	0	1	0	vynechat				
+22201C	Vnitřní stavy a testy	Stav vnitřního dohledu		0	8	0	1	0	vynechat				
+22202D	Vnitřní stavy a testy	Ochranný režim		7	1	0	1	0	vynechat				
+22205C	Vnitřní stavy a testy	Připravenost vlastních testů		6	2	0	1	0	vynechat				
+222090	Vnitřní stavy a testy	Zjištěný náraz od airbagu		0	8	0	1	0	vynechat	15=nezjištěno;240=zjištěno			
+222091	Vnitřní stavy a testy	Zapamatovaný náraz od airbagu		0	8	0	1	0	vynechat				
+222166	Vnitřní stavy a testy	Zkoušky dílů povoleny		7	1	0	1	0	vynechat				
+222875	Vnitřní stavy a testy	Důvody zákazu zkoušek dílů		0	0	0	1	0	vynechat				
+22219D	Vnitřní stavy a testy	Km pro kontrolku	km	0	16	0	1	0	vynechat				
+22219E	Vnitřní stavy a testy	Posun km pro testy	km	0	16	0	1	0	vynechat				
+22219F	Vnitřní stavy a testy	Km při konci testu	km	0	24	0	1	0	vynechat				
+22EF02	Vnitřní stavy a testy	Chyba, ke které patří uložený stav		0	16	0	1	0	vynechat				
+22EF04	Vnitřní stavy a testy	Zatížení při uložené chybě	%	0	8	0	0.3921568627	0	vynechat				
+22EF31	Vnitřní stavy a testy	Km od smazání chyb (uložený stav)	km	0	16	0	1	0	vynechat				
+22F401	Vnitřní stavy a testy	Počet chyb a kontrolka		0	0	0	1	0	vynechat				
+22F404	Vnitřní stavy a testy	Zatížení motoru (OBD)	%	0	8	0	0.3921568997	0	vynechat				
+22F41C	Vnitřní stavy a testy	Norma OBD		0	8	0	1	0	vynechat				
+22F421	Vnitřní stavy a testy	Km s rozsvícenou kontrolkou	km	0	16	0	1	0	vynechat				
+22F430	Vnitřní stavy a testy	Počet zahřátí od smazání chyb		0	8	0	1	0	vynechat				
+22F431	Vnitřní stavy a testy	Km od smazání chyb	km	0	16	0	1	0	vynechat				
+22F441	Vnitřní stavy a testy	Testy v této jízdě		0	0	0	1	0	vynechat				
+22F806	Vnitřní stavy a testy	Kontrolní čísla programu		0	0	0	1	0	vynechat				
+22FD41	Vnitřní stavy a testy	Vnitřní kontrola jednotky		0	0	0	1	0	vynechat				
+22FD42	Vnitřní stavy a testy	Bezpečnostní záznam 1, okolnosti		0	0	0	1	0	vynechat				
+22FD43	Vnitřní stavy a testy	Bezpečnostní záznam 1		0	0	0	1	0	vynechat				
+22FD4D	Vnitřní stavy a testy	Bezpečnostní záznam 2, okolnosti		0	0	0	1	0	vynechat				
+22FD4E	Vnitřní stavy a testy	Bezpečnostní záznam 2		0	0	0	1	0	vynechat				
+22FD59	Vnitřní stavy a testy	Bezpečnostní záznam 3		0	0	0	1	0	vynechat				
+22F0FF	Vnitřní stavy a testy	Značka vynulování jednotky		0	16	0	1	0	vynechat				
+222248	Vnitřní stavy a testy	Imobilizér, chyba spojení		7	1	0	1	0	nikdy				
+222249	Vnitřní stavy a testy	Imobilizér, jednotka zamčená		7	1	0	1	0	nikdy				
+22224A	Vnitřní stavy a testy	Imobilizér, jednotka chráněná		7	1	0	1	0	nikdy				
+22224B	Vnitřní stavy a testy	Imobilizér, chyba paměti		7	1	0	1	0	nikdy				
+22224C	Vnitřní stavy a testy	Imobilizér, klíč naučený		7	1	0	1	0	nikdy				
+22F187	Vnitřní stavy a testy	Číslo náhradního dílu		0	0	0	1	0	nikdy				
+22F18E	Vnitřní stavy a testy	Číslo sestavy výrobce		0	0	0	1	0	nikdy				
+22F190	Vnitřní stavy a testy	VIN auta		0	0	0	1	0	nikdy				
+22F802	Vnitřní stavy a testy	VIN auta (OBD)		0	0	0	1	0	nikdy				
+22F804	Vnitřní stavy a testy	Označení programu		0	0	0	1	0	nikdy				

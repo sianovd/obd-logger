@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ObdLogger.App</RootNamespace>
+    <AssemblyName>DaciaObd</AssemblyName>
+    <ApplicationId>cz.osobni.daciaobd</ApplicationId>
+    <ApplicationVersion>8</ApplicationVersion>
+    <ApplicationDisplayVersion>1.7</ApplicationDisplayVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <!-- The side file is built with JsonNode, which trimming can break only at run time. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- Calls deprecated in newer versions are the ones older Androids have; car radios run Android 9. -->
+    <NoWarn>$(NoWarn);CA1422</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Car radios may be 32-bit. The phone gets its own file, small enough to be sent through the chat (30 MB). -->
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(ForRadio)' == 'true'">android-arm64;android-arm</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Core.csproj" />
+    <!-- Debug builds can record from the simulated car, to try the application without one. -->
+    <Compile Include="../../tests/FakeCar.cs" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+{
+  "druh": "typ",
+  "nazev": "Lada 2112",
+  "zdroje": ["motorist.expert pro 2110 až 2112: destičky, palivový filtr, spojka.", "lada-10.ru: hladiny po 500 až 600 km, olej, filtry.", "Tovární manuál 2110/2112 a Za rulem 2000/04: ruční brzda, regulátor brzd, lanko spojky."],
+  "udrzba": [
+    { "id": "hladina_oleje", "po_km": 500, "k_tomu": "Při každé kontrole se podívej i na chladicí a brzdovou kapalinu." },
+    { "id": "palivovy_filtr", "nazev": "Palivový filtr", "po_km": 30000, "poznamka": "Zdroje uvádějí 15 000 až 30 000 km." },
+    { "id": "palivove_cerpadlo", "k_tomu": "Poznáš podle hučení a slabého výkonu. Mění se i sítko pod ním." },
+    { "id": "olej_prevodovky", "nazev": "Olej v převodovce", "misto": "Převodovka a pohon", "po_km": 50000, "poznamka": "Interval je zkušenost majitelů, výrobcův údaj nemám. Je ho asi 3,3 l, GL-4." },
+    { "id": "lanko_spojky", "nazev": "Lanko spojky", "misto": "Převodovka a pohon", "poznamka": "Seřizuje se ručně. Pedál, který zabírá až nahoře, znamená opotřebenou lamelu nebo špatné seřízení." },
+    { "id": "desticky", "po_km": 20000, "poznamka": "Přední obvykle vydrží 20 000 až 40 000 km. Rozhoduje tloušťka." },
+    { "id": "kotouce", "k_tomu": "S koly R14 bývají větrané, průměr 260 mm. Před nákupem je změř." },
+    { "id": "bubny", "k_tomu": "Vnitřní průměr bubnu je 200 mm." },
+    { "id": "rucni_brzda", "k_tomu": "Má držet na 2 až 4 cvaknutí. Nejčastěji se zadře lanko." },
+    { "id": "regulator_brzd", "nazev": "Regulátor tlaku zadních brzd", "misto": "Brzdy", "poznamka": "Je vzadu vlevo a pákou spojený s nápravou. Po zvýšení zadku se musí seřídit, jinak zadní brzdy brzdí méně." }
+  ]
+}

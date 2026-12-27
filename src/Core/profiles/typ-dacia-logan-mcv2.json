@@ -1,0 +1,17 @@
+{
+  "druh": "typ",
+  "nazev": "Dacia Logan MCV II",
+  "zdroje": ["Haynes: brzdová kapalina, prohlídka podvozku, meze brzd.", "kolesa.ru a zr.ru (Logan I): olej v převodovce, uložení motoru, silentbloky."],
+  "udrzba": [
+    { "id": "brzdova_kapalina", "nazev": "Brzdová kapalina", "po_km": 120000, "po_mesicich": 48, "poznamka": "ADAC uvádí jako obvyklé už 2 roky." },
+    { "id": "ulozeni_motoru", "po_km": 150000, "po_mesicich": 120 },
+    { "id": "palivove_cerpadlo", "po_km": 120000 },
+    { "id": "olej_prevodovky", "nazev": "Olej v převodovce", "misto": "Převodovka a pohon", "po_km": 80000, "poznamka": "Výrobce výměnu nepředepisuje, servisy ji doporučují po 60 000 až 80 000 km." },
+    { "id": "lanko_spojky", "nazev": "Lanko spojky", "misto": "Převodovka a pohon", "poznamka": "Poznáš podle tuhého pedálu a špatného řazení." },
+    { "id": "ramena", "k_tomu": "Čep se u tohohle auta mění s celým ramenem." },
+    { "id": "stabilizator", "k_tomu": "U starších Loganů odcházejí mezi prvními." },
+    { "id": "zadni_naprava", "po_km": 200000 },
+    { "id": "kotouce", "k_tomu": "Nejmenší dovolená tloušťka je 19,8 mm." },
+    { "id": "bubny", "k_tomu": "Bubny mají mez 229,5 mm." }
+  ]
+}

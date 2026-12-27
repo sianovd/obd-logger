@@ -1,0 +1,7 @@
+{
+  "druh": "vybava",
+  "nazev": "Klimatizace",
+  "udrzba": [
+    { "id": "klimatizace", "nazev": "Servis klimatizace", "po_mesicich": 24 }
+  ]
+}

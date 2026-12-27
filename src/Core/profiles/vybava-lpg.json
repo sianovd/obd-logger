@@ -1,0 +1,20 @@
+{
+  "druh": "vybava",
+  "nazev": "LPG",
+  "palivo": ["benzin", "LPG"],
+  "zdroje": ["Landi Renzo Omegas 4.12 a 4.13: vůle ventilů, nádrž.", "idgarages.com a roulez-serein.fr: filtry LPG.", "Dopis Renaultu ministerstvu z 9. 8. 2023: roční revize."],
+  "udrzba": [
+    { "id": "filtry_lpg", "nazev": "Filtr plynné fáze LPG", "po_km": 30000, "poznamka": "Zdroje uvádějí 20 000 až 30 000 km." },
+    { "id": "filtr_lpg_kapalny", "nazev": "Filtr kapalné fáze LPG", "po_km": 60000, "poznamka": "Je u reduktoru. Zanesený dělá cukání a zhasínání na plyn." },
+    { "id": "revize_lpg", "nazev": "Zkontrolovat těsnost LPG", "po_mesicich": 12, "poznamka": "Roční revizní papíry se u LPG z výroby podle dopisu Renault ČR ministerstvu z roku 2023 nevydávají. Těsnost nech přesto zkontrolovat." },
+    { "id": "svicky", "k_tomu": "Na LPG se mění dřív než na benzín. Výrobce LPG systému radí dokonce po 20 000 km." },
+    { "id": "vule_ventilu", "k_tomu": "Na LPG se zmenšuje. Bez seřízení se může propálit ventil." },
+    { "id": "palivove_cerpadlo", "k_tomu": "Nejezdi s benzínem pod čtvrt nádrže, čerpadlu to škodí i při jízdě na plyn." },
+    { "id": "nadrz_lpg", "nazev": "Nádrž LPG", "misto": "LPG", "po_mesicich": 120, "poznamka": "Najdi na jejím štítku datum výroby. Výrobce LPG systému uvádí životnost 10 let. Renault píše, že pro LPG z výroby neplatí pravidla pro přestavby, výměnu nádrže ale nezmiňuje. Zeptej se před STK." },
+    { "id": "reduktor", "nazev": "Reduktor LPG", "misto": "LPG", "poznamka": "Poznáš podle cukání, zhasínání a zápachu plynu." },
+    { "id": "vstrikovace_lpg", "nazev": "Vstřikovače LPG", "misto": "LPG", "poznamka": "Poznáš podle vynechávání jen na plyn." },
+    { "id": "hadice_lpg", "nazev": "Hadice LPG", "misto": "LPG", "poznamka": "Kontroluje se těsnost a popraskání." },
+    { "id": "sada_pneu", "nazev": "Lepidlo na opravu pneumatiky", "misto": "Kola", "po_mesicich": 60, "poznamka": "Rezervu auto nemá. Pokud vozíš lepicí sadu, datum je na lahvičce." },
+    { "id": "tesneni_dveri", "k_tomu": "Voda z netěsných pátých dveří stéká k ventilu nádrže LPG." }
+  ]
+}

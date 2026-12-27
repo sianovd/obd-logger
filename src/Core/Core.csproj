@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ObdLogger</RootNamespace>
+    <AssemblyName>ObdLogger.Core</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Every file here is part of a car profile; adding one needs no change of the project. -->
+    <!-- The owner's own version of a file, kept out of the repository, takes the place of the shared one. -->
+    <OwnProfile Include="../../soukrome/profiles/*" />
+    <EmbeddedResource Include="profiles/*" Exclude="@(OwnProfile->'profiles/%(Filename)%(Extension)')" LogicalName="profiles/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="@(OwnProfile)" LogicalName="profiles/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

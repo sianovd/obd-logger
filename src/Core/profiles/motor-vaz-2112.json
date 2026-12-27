@@ -1,0 +1,18 @@
+{
+  "druh": "motor",
+  "nazev": "VAZ 2112 1.5 16V, Euro 3",
+  "hodnoty": "motor-vaz-2112.tsv",
+  "zdroje": ["Průtok vzduchu místo tlaku v sání: tovární manuál, na autě neověřeno.", "Ohnuté ventily po prasknutí řemene: twokarburators.ru, askmotor.ru.", "Interval rozvodů: avtodozorshop.ru (30 000 až 45 000 km), motorist.expert (nejvýš 60 000 km).", "Olej a filtry: lada-10.ru. Svíčky: motorist.expert."],
+  "udrzba": [
+    { "id": "olej", "po_km": 10000, "k_tomu": "Do motoru jde asi 3,5 l." },
+    { "id": "rozvody", "nazev": "Rozvodový řemen s kladkami a vodní pumpou", "po_km": 45000, "poznamka": "Když praskne, ohne ventily. Dokud nevíš, kdy se měnil, ber ho jako nevyměněný. Zdroje uvádějí 30 000 až 45 000 km, nejvýš 60 000 km.", "bez_zapisu_hned": true },
+    { "id": "svicky", "nazev": "Zapalovací svíčky", "po_km": 30000, "poznamka": "Zdroje uvádějí 15 000 až 30 000 km." },
+    { "id": "vzduchovy_filtr", "po_km": 30000 },
+    { "id": "chladici_kapalina", "nazev": "Chladicí kapalina", "misto": "Motor", "poznamka": "Je jí asi 7,8 l. Interval jsem nenašel, nech změřit bod tuhnutí." },
+    { "id": "zapalovaci_modul", "nazev": "Zapalovací modul", "misto": "Zapalování a výfuk", "poznamka": "Je na hlavě válců. Odchází po dvojicích válců 1 a 4 nebo 2 a 3." },
+    { "id": "kabely", "nazev": "Kabely ke svíčkám", "misto": "Zapalování a výfuk", "poznamka": "Za vlhka můžou probíjet." },
+    { "id": "snimace", "k_tomu": "Hlavně snímač klikového hřídele, teploty a množství vzduchu." },
+    { "id": "volnobeh", "nazev": "Regulátor volnoběhu", "misto": "Motor", "poznamka": "Poznáš podle kolísavého volnoběhu a zhasínání při zastavení." },
+    { "id": "lambda", "k_tomu": "Euro 3 má mít dvě, druhou za katalyzátorem." }
+  ]
+}
