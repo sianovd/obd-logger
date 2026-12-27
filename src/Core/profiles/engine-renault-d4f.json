@@ -1,0 +1,19 @@
+{
+  "kind": "engine",
+  "name": "Renault D4F 1.2 16V, Valeo V42 unit",
+  "values": "unit-renault-v42.tsv",
+  "remarks": {
+    "note_ignition_advance": "Renault's formula (x-63)/2.666, x is in raw; not verified on this car by direct measurement."
+  },
+  "sources": ["Values: DDT4All, definition V42_2A_56_V05. That the car has exactly this unit is not confirmed.", "Haynes for D4F-734: spark plugs and timing.", "auto-abc.eu for 1.2 16V: oil, air filter, coolant, belt."],
+  "upkeep": [
+    { "id": "timing_belt", "name": "Timing belt with pulley", "every_km": 120000, "every_months": 72, "note": "If it breaks, it destroys the engine. Until you know when it was changed, treat it as not changed. Ask whether the water pump should be changed with it.", "due_without_entry": true },
+    { "id": "valve_clearance", "name": "Check the valve clearance", "every_km": 30000, "note": "This engine does not adjust it by itself. Measured cold: intake 0.10 mm, exhaust 0.15 mm.", "due_without_entry": true },
+    { "id": "alternator_belt", "name": "Alternator and air conditioning belt", "every_km": 60000, "note": "Have it checked together with the tensioner." },
+    { "id": "spark_plugs", "name": "Spark plugs", "every_km": 40000 },
+    { "id": "coolant_change", "name": "Coolant", "every_km": 100000, "every_months": 60 },
+    { "id": "engine_sensors", "more": "Engine speed, temperature, intake pressure." },
+    { "id": "ignition_coil", "name": "Ignition coil", "area": "Ignition and exhaust" },
+    { "id": "spark_plug_leads", "name": "Spark plug leads", "area": "Ignition and exhaust" }
+  ]
+}

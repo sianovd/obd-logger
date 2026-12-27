@@ -88,7 +88,7 @@ static class Bluetooth
         {
             // Closing is what ends a connect that is still waiting.
             link.Dispose();
-            if (e is TimeoutException) throw new LinkLostException("Adaptér se neozval včas.", e);
+            if (e is TimeoutException) throw new LinkLostException(Say.It("The adapter did not answer in time."), e);
             throw;
         }
     }

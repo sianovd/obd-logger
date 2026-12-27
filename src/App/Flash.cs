@@ -9,18 +9,18 @@ namespace ObdLogger.App;
 static class Flash
 {
     public const string Folder = "Dacia";
-    const string Target = "flaska", NameKey = "flaska_jmeno";
+    const string Target = "flash", NameKey = "flash_name";
     static readonly SemaphoreSlim one = new(1);
 
     /// <summary>How the copy is doing, in words for the owner.</summary>
     public static string State { get; private set; } = "";
     public static bool Chosen(Context c) => RecordingService.Settings(c).GetString(Target, null) is not null;
-    public static string Name(Context c) => RecordingService.Settings(c).GetString(NameKey, null) ?? "flashka";
+    public static string Name(Context c) => RecordingService.Settings(c).GetString(NameKey, null) ?? Say.It("flash drive");
 
     public static void Choose(Context c, string? place, string? name)
     {
         RecordingService.Settings(c).Edit()!.PutString(Target, place)!.PutString(NameKey, name)!.Apply();
-        State = place is null ? "" : "Kopíruji…";
+        State = place is null ? "" : Say.It("Copying…");
     }
 
     /// <summary>Copies what the flash drive lacks. Never throws: a recording must not notice a missing drive.</summary>
@@ -36,18 +36,18 @@ static class Flash
                 try { to = place.StartsWith('/') ? ByPath(place) : new TreeFiles(c, Android.Net.Uri.Parse(place)!); }
                 catch (Exception)
                 {
-                    State = "Flashka teď není zastrčená. Jízdy jsou v paměti a zkopírují se, až ji zastrčíš.";
+                    State = Say.It("The flash drive is not plugged in now. The drives are in the memory and will be copied once you plug it in.");
                     return false;
                 }
                 try
                 {
                     Mirror.Copy(new Downloads(c), to, only, default);
-                    State = $"Všechno je na ní, naposledy v {DateTime.Now:H:mm}.";
+                    State = Say.With($"Everything is on it, last copied at {DateTime.Now:H:mm}.");
                     return true;
                 }
                 catch (Exception e)
                 {
-                    State = $"Kopírování se nepovedlo, jízdy zůstávají v paměti: {e.Message}";
+                    State = Say.With($"Copying failed, the drives stay in the memory: {e.Message}");
                     return false;
                 }
             });
@@ -55,7 +55,7 @@ static class Flash
         finally { one.Release(); }
     }
 
-    static ITarget ByPath(string folder) => Directory.Exists(Path.GetDirectoryName(folder)) ? new FolderFiles(folder) : throw new IOException("chybi");
+    static ITarget ByPath(string folder) => Directory.Exists(Path.GetDirectoryName(folder)) ? new FolderFiles(folder) : throw new IOException(Say.It("it is missing"));
 
     /// <summary>Drives that are plugged in, the way the system lists them.</summary>
     public static List<StorageVolume> Volumes(Context c) =>
@@ -65,8 +65,8 @@ static class Flash
     public static (string Folder, string Name)? Open(Context c)
     {
         var volumes = Volumes(c);
-        var places = volumes.Select(v => (Path: PathOf(v), Name: v.GetDescription(c) ?? "flashka")).ToList();
-        try { places.AddRange(Directory.GetDirectories("/storage").Where(d => Path.GetFileName(d) is not ("emulated" or "self")).Select(d => ((string?)d, "flashka"))); }
+        var places = volumes.Select(v => (Path: PathOf(v), Name: v.GetDescription(c) ?? Say.It("flash drive"))).ToList();
+        try { places.AddRange(Directory.GetDirectories("/storage").Where(d => Path.GetFileName(d) is not ("emulated" or "self")).Select(d => ((string?)d, Say.It("flash drive")))); }
         catch (Exception) { }
         foreach (var (path, name) in places) if (path is not null && Writable(Path.Combine(path, Folder))) return (Path.Combine(path, Folder), name);
         return null;
@@ -75,7 +75,7 @@ static class Flash
     /// <summary>The application's own folder on the drive needs no consent, only it lies deep and goes with the application.</summary>
     public static (string Folder, string Name)? Own(Context c) =>
         c.GetExternalFilesDirs(null)?.Skip(1).Where(d => d is not null).Select(d => Path.Combine(d.AbsolutePath, Folder)).Where(Writable)
-            .Select(f => ((string, string)?)(f, "flashka")).FirstOrDefault();
+            .Select(f => ((string, string)?)(f, Say.It("flash drive"))).FirstOrDefault();
 
     static string? PathOf(StorageVolume v)
     {
@@ -86,7 +86,7 @@ static class Flash
 
     static bool Writable(string folder)
     {
-        var probe = Path.Combine(folder, "zkouska.tmp");
+        var probe = Path.Combine(folder, "probe.tmp");
         try
         {
             Directory.CreateDirectory(folder);
@@ -116,7 +116,7 @@ sealed class TreeFiles : ITarget
             var inside = List(root);
             root = inside.TryGetValue(Flash.Folder, out var known) ? known.Id
                 : DocumentsContract.GetDocumentId(DocumentsContract.CreateDocument(resolver, Uri(root), DocumentsContract.Document.MimeTypeDir!, Flash.Folder)
-                    ?? throw new IOException("slozka nejde vytvorit"))!;
+                    ?? throw new IOException(Say.It("the folder cannot be created")))!;
         }
         folder = Uri(root);
         files = List(root);
@@ -128,7 +128,7 @@ sealed class TreeFiles : ITarget
     {
         var found = new Dictionary<string, (string, long)>(StringComparer.Ordinal);
         using var cursor = resolver.Query(DocumentsContract.BuildChildDocumentsUriUsingTree(tree, id)!, ["document_id", "_display_name", "_size"], null, null, null)
-            ?? throw new IOException("flashka chybi");
+            ?? throw new IOException(Say.It("the flash drive is missing"));
         while (cursor.MoveToNext()) found[cursor.GetString(1)!] = (cursor.GetString(0)!, cursor.IsNull(2) ? 0 : cursor.GetLong(2));
         return found;
     }
@@ -140,8 +140,8 @@ sealed class TreeFiles : ITarget
     public void Write(string name, bool append, Stream content)
     {
         var id = files.TryGetValue(name, out var known) ? known.Id
-            : DocumentsContract.GetDocumentId(DocumentsContract.CreateDocument(resolver, folder, Plain, name) ?? throw new IOException($"{name} nejde vytvorit"))!;
-        using var file = resolver.OpenFileDescriptor(Uri(id), append ? "wa" : "rwt") ?? throw new IOException($"{name} nejde otevrit");
+            : DocumentsContract.GetDocumentId(DocumentsContract.CreateDocument(resolver, folder, Plain, name) ?? throw new IOException(Say.With($"{name} cannot be created")))!;
+        using var file = resolver.OpenFileDescriptor(Uri(id), append ? "wa" : "rwt") ?? throw new IOException(Say.With($"{name} cannot be opened"));
         using var stream = new Java.IO.FileOutputStream(file.FileDescriptor);
         var buffer = new byte[64 * 1024];
         for (int n; (n = content.Read(buffer)) > 0;) stream.Write(buffer, 0, n);
@@ -155,7 +155,7 @@ static class Descriptors
     /// <summary>The usual stream of the system cannot jump to a place inside the file.</summary>
     public static Stream Open(ContentResolver resolver, Android.Net.Uri uri)
     {
-        var file = resolver.OpenFileDescriptor(uri, "r") ?? throw new IOException("soubor nejde otevrit");
+        var file = resolver.OpenFileDescriptor(uri, "r") ?? throw new IOException(Say.It("the file cannot be opened"));
         return new Seekable(file);
     }
 

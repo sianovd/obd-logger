@@ -42,7 +42,7 @@ sealed class Nudges : BroadcastReceiver
     }
 }
 
-/// <summary>Says a warning aloud. A device without a Czech voice stays with the sound of the notification.</summary>
+/// <summary>Says a warning aloud. A device without a voice of the language stays with the sound of the notification.</summary>
 sealed class Speaker : Java.Lang.Object, TextToSpeech.IOnInitListener
 {
     readonly TextToSpeech voice;
@@ -55,7 +55,7 @@ sealed class Speaker : Java.Lang.Object, TextToSpeech.IOnInitListener
     {
         lock (waiting)
         {
-            speaks = status == OperationResult.Success && voice.SetLanguage(new Java.Util.Locale("cs", "CZ")) >= LanguageAvailableResult.Available;
+            speaks = status == OperationResult.Success && voice.SetLanguage(Say.Language == "cs" ? new Java.Util.Locale("cs", "CZ") : Java.Util.Locale.English) >= LanguageAvailableResult.Available;
             if (speaks == true)
                 // Navigation is what music gives way to.
                 voice.SetAudioAttributes(new AudioAttributes.Builder().SetUsage(AudioUsageKind.AssistanceNavigationGuidance)!.SetContentType(AudioContentType.Speech)!.Build());
@@ -63,14 +63,14 @@ sealed class Speaker : Java.Lang.Object, TextToSpeech.IOnInitListener
         }
     }
 
-    public void Say(string text)
+    public void Tell(string text)
     {
         lock (waiting) if (speaks is null) waiting.Enqueue(text); else Speak(text);
     }
 
     void Speak(string text)
     {
-        if (speaks == true) voice.Speak($"Pozor. {text}.", QueueMode.Add, null, text);
+        if (speaks == true) voice.Speak(Say.With($"Warning. {text}."), QueueMode.Add, null, text);
     }
 
     public new void Dispose()

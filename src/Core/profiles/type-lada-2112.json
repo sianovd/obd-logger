@@ -1,0 +1,17 @@
+{
+  "kind": "type",
+  "name": "Lada 2112",
+  "sources": ["motorist.expert for 2110 to 2112: brake pads, fuel filter, clutch.", "lada-10.ru: levels every 500 to 600 km, oil, filters.", "Factory manual 2110/2112 and Za rulem 2000/04: parking brake, brake regulator, clutch cable."],
+  "upkeep": [
+    { "id": "oil_level", "every_km": 500, "more": "At each check look at the coolant and the brake fluid too." },
+    { "id": "fuel_filter", "name": "Fuel filter", "every_km": 30000, "note": "Sources give 15,000 to 30,000 km." },
+    { "id": "fuel_pump", "more": "You can tell by humming and weak power. The strainer under it is changed too." },
+    { "id": "gearbox_oil", "name": "Gearbox oil", "area": "Gearbox and drive", "every_km": 50000, "note": "The interval is the experience of owners, there is no figure from the manufacturer. It takes about 3.3 l, GL-4." },
+    { "id": "clutch_cable", "name": "Clutch cable", "area": "Gearbox and drive", "note": "It is adjusted by hand. A pedal that bites only at the top means a worn plate or a wrong adjustment." },
+    { "id": "brake_pads", "every_km": 20000, "note": "The front ones usually last 20,000 to 40,000 km. The thickness decides." },
+    { "id": "brake_discs", "more": "With R14 wheels they tend to be vented, 260 mm in diameter. Measure them before buying." },
+    { "id": "brake_drums", "more": "The inner diameter of the drum is 200 mm." },
+    { "id": "parking_brake", "more": "It should hold after 2 to 4 clicks. Most often the cable seizes." },
+    { "id": "brake_regulator", "name": "Rear brake pressure regulator", "area": "Brakes", "note": "It is at the rear left, joined to the axle by a lever. After the rear is raised it has to be adjusted, otherwise the rear brakes brake less." }
+  ]
+}

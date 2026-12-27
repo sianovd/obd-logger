@@ -8,7 +8,6 @@ namespace ObdLogger.App;
 /// <summary>A stack of charts over one time axis; a touch shows the values of that moment in all of them.</summary>
 sealed class ChartStack
 {
-    static readonly CultureInfo Czech = CultureInfo.GetCultureInfo("cs-CZ");
     readonly List<ChartView> views = [];
     readonly TextView moment;
     History? history;
@@ -43,7 +42,7 @@ sealed class ChartStack
 
     void Redraw()
     {
-        moment.Text = touched is { } t ? $"Čas {Clock(t)}. Klepni znovu a grafy zase poběží." : "Dotkni se grafu a uvidíš hodnoty v tom okamžiku. Svislá čára: červená je vynechání, žlutá je tvoje poznámka.";
+        moment.Text = touched is { } t ? Say.With($"Time {Clock(t)}. Tap again and the charts go on.") : Say.It("Touch a chart to see the values at that moment. Vertical line: red is a misfire, yellow is your note.");
         foreach (var view in views)
         {
             view.Visibility = history is null || view.Chart.Lines.Any(l => history.At(l.Name, float.MaxValue, float.PositiveInfinity) is not null) ? ViewStates.Visible : ViewStates.Gone;
@@ -66,7 +65,7 @@ sealed class ChartStack
         {
             (Chart, this.stack) = (chart, stack);
             Background = Ui.Fill(c, Ui.Card);
-            ContentDescription = $"Graf: {chart.Title}";
+            ContentDescription = Say.With($"Chart: {chart.Title}");
         }
 
         float D(float v) => v * Resources!.DisplayMetrics!.Density;
@@ -119,7 +118,7 @@ sealed class ChartStack
             foreach (var (line, color, _) in lines)
             {
                 var value = history?.At(line.Name, at);
-                var text = value is { } v ? $"{v.ToString(Chart.Format, Czech)} {Chart.Unit}" : "–";
+                var text = value is { } v ? $"{v.ToString(Chart.Format, Say.Culture)} {Chart.Unit}" : "–";
                 if (lines.Count > 1)
                 {
                     paint.Color = color;
@@ -134,7 +133,7 @@ sealed class ChartStack
             }
 
             var all = lines.SelectMany(l => l.Points).Select(p => (double)p.Value).ToList();
-            if (all.Count == 0) { Write(canvas, "Zatím žádné hodnoty", (PlotLeft + PlotRight) / 2, (PlotTop + PlotBottom) / 2, 14, Ui.Soft, Paint.Align.Center!); return; }
+            if (all.Count == 0) { Write(canvas, Say.It("No values yet"), (PlotLeft + PlotRight) / 2, (PlotTop + PlotBottom) / 2, 14, Ui.Soft, Paint.Align.Center!); return; }
             var (low, high, step) = Chart.Scale(all.Min(), all.Max(), Chart.Least);
             float Y(double v) => (float)(PlotBottom - (v - low) / (high - low) * (PlotBottom - PlotTop));
             float X(float t) => PlotLeft + (t - from) / (to - from) * (PlotRight - PlotLeft);
@@ -144,7 +143,7 @@ sealed class ChartStack
                 paint.Color = Ui.Grid;
                 paint.StrokeWidth = D(1);
                 canvas.DrawLine(PlotLeft, Y(v), PlotRight, Y(v), paint);
-                Write(canvas, v.ToString(step < 0.1 ? "0.00" : step < 1 ? "0.0" : "0", Czech), PlotLeft - D(6), Y(v) + D(4), 12, Ui.Soft, Paint.Align.Right!);
+                Write(canvas, v.ToString(step < 0.1 ? "0.00" : step < 1 ? "0.0" : "0", Say.Culture), PlotLeft - D(6), Y(v) + D(4), 12, Ui.Soft, Paint.Align.Right!);
             }
             Write(canvas, Clock(from), PlotLeft, Height - D(7), 12, Ui.Soft, Paint.Align.Left!);
             Write(canvas, Clock(to), PlotRight, Height - D(7), 12, Ui.Soft, Paint.Align.Right!);
@@ -192,7 +191,7 @@ sealed class ChartStack
 
 sealed class ChartsPage : IPage
 {
-    static readonly (string Name, float Seconds)[] Spans = [("30 s", 30), ("2 min", 120), ("10 min", 600), ("Celá jízda", float.MaxValue)];
+    static (string Name, float Seconds)[] Spans => [("30 s", 30), ("2 min", 120), ("10 min", 600), (Say.It("Whole drive"), float.MaxValue)];
     readonly ChartStack charts;
     readonly TextView title;
     float span = 120;
@@ -212,7 +211,7 @@ sealed class ChartsPage : IPage
 
     public void Reload()
     {
-        title.Text = RecordingService.Running && RecordingService.Check is null ? "Živé grafy" : RecordingService.History is null ? "Grafy" : "Grafy poslední jízdy";
+        title.Text = RecordingService.Running && RecordingService.Check is null ? Say.It("Live charts") : RecordingService.History is null ? Say.It("Charts") : Say.It("Charts of the last drive");
         Draw();
     }
 

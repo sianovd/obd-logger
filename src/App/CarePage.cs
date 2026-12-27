@@ -7,7 +7,6 @@ namespace ObdLogger.App;
 /// <summary>What the car needs, what was done to it, and a form for writing it down.</summary>
 sealed class CarePage : IPage
 {
-    static readonly CultureInfo Czech = CultureInfo.GetCultureInfo("cs-CZ");
     readonly MainActivity activity;
     readonly LinearLayout body;
     readonly ScrollView scroll;
@@ -48,33 +47,33 @@ sealed class CarePage : IPage
             ((Android.Views.InputMethods.InputMethodManager)activity.GetSystemService(Android.Content.Context.InputMethodService)!).HideSoftInputFromWindow(typing.WindowToken, 0);
         body.RemoveAllViews();
         scroll.ScrollTo(0, 0);
-        if (deeper) Ui.Button(body, "‹ Zpět", 16, Ui.Raised, 48, () => Back());
+        if (deeper) Ui.Button(body, Say.It("‹ Back"), 16, Ui.Raised, 48, () => Back());
     }
 
     void List()
     {
         home = List;
         Clear(false);
-        Ui.Text(body, 24, Ui.Ink, $"Údržba: {Car.Name}", true).SetPadding(0, 0, 0, activity.Dp(12));
-        Ui.Button(body, "Přepnout auto", 16, Ui.Raised, 48, () => CarStore.Ask(activity));
-        if (Car.Foreign) { Ui.Text(body, 16, Ui.Soft, "U cizího auta údržbu nehlídám."); return; }
+        Ui.Text(body, 24, Ui.Ink, Say.With($"Upkeep: {Car.Title}"), true).SetPadding(0, 0, 0, activity.Dp(12));
+        Ui.Button(body, Say.It("Switch car"), 16, Ui.Raised, 48, () => CarStore.Ask(activity));
+        if (Car.Foreign) { Ui.Text(body, 16, Ui.Soft, Say.It("The upkeep of somebody else's car is not kept.")); return; }
         var (states, km, entries) = Read(b => (b.States(ServiceBook.Today), b.MileageOn(ServiceBook.Today), b.Entries.ToList()));
-        Card(km is { } k ? k.Estimated ? $"Asi {Rounded(k.Km).ToString("N0", Czech)} km" : $"{k.Km.ToString("N0", Czech)} km" : "Nevím, kolik má najeto",
-            "Klepnutím zapíšeš stav z tachometru. Když ho auto umí poslat, doplní se při záznamu sám.", Ui.Ink, EditMileage);
-        Ui.Button(body, "Zapsat opravu", 18, Ui.Blue, 56, () => Write(null));
-        foreach (var (need, title, color) in new[] { (Need.Now, "⚠ Řešit teď", Ui.Critical), (Need.Soon, "Brzy", Ui.Mark), (Need.Unknown, "Doplnit", Ui.Blue), (Need.Fine, "V pořádku", Ui.Soft), (Need.Off, "Nehlídám", Ui.Soft) })
+        Card(km is { } k ? k.Estimated ? Say.With($"About {Rounded(k.Km).ToString("N0", Say.Culture)} km") : $"{k.Km.ToString("N0", Say.Culture)} km" : Say.It("Mileage not known"),
+            Say.It("Tap to enter the odometer reading. If the car can send it, a recording fills it in by itself."), Ui.Ink, EditMileage);
+        Ui.Button(body, Say.It("Write down a repair"), 18, Ui.Blue, 56, () => Write(null));
+        foreach (var (need, title, color) in new[] { (Need.Now, Say.It("⚠ Do now"), Ui.Critical), (Need.Soon, Say.It("Soon"), Ui.Mark), (Need.Unknown, Say.It("Fill in"), Ui.Blue), (Need.Fine, Say.It("In order"), Ui.Soft), (Need.Off, Say.It("Not watched"), Ui.Soft) })
         {
             var some = states.Where(s => s.Need == need).ToList();
             if (some.Count == 0) continue;
             Heading($"{title} ({some.Count})");
-            foreach (var s in some) Card(s.Care.Name, s.Text, color, () => Detail(s.Care.Id));
+            foreach (var s in some) Card(s.Care.Title, s.Text, color, () => Detail(s.Care.Id));
             if (need == Need.Unknown) Worn();
         }
         if (states.All(s => s.Need != Need.Unknown)) Worn();
-        Ui.Button(body, "Přidat další věc k hlídání", 16, Ui.Raised, 52, () => EditCare(null));
-        Heading("Co se na autě dělalo");
+        Ui.Button(body, Say.It("Add another thing to watch"), 16, Ui.Raised, 52, () => EditCare(null));
+        Heading(Say.It("What was done to the car"));
         foreach (var e in entries.OrderByDescending(e => e.Date, StringComparer.Ordinal)) Record(e, () => List());
-        Ui.Button(body, "Poslat celou údržbu", 16, Ui.Raised, 52, () =>
+        Ui.Button(body, Say.It("Send the whole service book"), 16, Ui.Raised, 52, () =>
         {
             Change(_ => { });
             activity.Send(ServiceBook.CopyName(activity, Car));
@@ -85,19 +84,19 @@ sealed class CarePage : IPage
     void Worn()
     {
         var count = Read(b => b.States(ServiceBook.Today)).Count(s => s.Need == Need.Look);
-        if (count > 0) Card($"Zkontrolovat při servisu ({count})", "Díly, které se časem opotřebují. Klepni a uvidíš seznam pro mechanika.", Ui.Mark, Look);
+        if (count > 0) Card(Say.With($"Check at the garage ({count})"), Say.It("Parts that wear with time. Tap to see the list for the mechanic."), Ui.Mark, Look);
     }
 
     void Look()
     {
         home = Look;
         Clear(true, List);
-        Ui.Text(body, 24, Ui.Ink, "Zkontrolovat při servisu", true);
-        Ui.Text(body, 15, Ui.Soft, "Neznamená to, že jsou vadné. Buď už mají odslouženo, nebo nevím, kdy se měnily.").SetPadding(0, activity.Dp(6), 0, activity.Dp(6));
+        Ui.Text(body, 24, Ui.Ink, Say.It("Check at the garage"), true);
+        Ui.Text(body, 15, Ui.Soft, Say.It("It does not mean they are bad. Either they have served their time, or it is not known when they were changed.")).SetPadding(0, activity.Dp(6), 0, activity.Dp(6));
         foreach (var area in Read(b => b.States(ServiceBook.Today)).Where(s => s.Need == Need.Look).GroupBy(s => s.Care.Area))
         {
-            Heading(area.Key);
-            foreach (var s in area) Card(s.Care.Name, $"{s.Text} {s.Care.Note}".Trim(), Ui.Mark, () => Detail(s.Care.Id));
+            Heading(Say.It(area.Key));
+            foreach (var s in area) Card(s.Care.Title, $"{s.Text} {s.Care.ShownNote}".Trim(), Ui.Mark, () => Detail(s.Care.Id));
         }
     }
 
@@ -122,12 +121,12 @@ sealed class CarePage : IPage
 
     void Record(Entry e, Action after)
     {
-        var name = e.Care == "" ? "Oprava" : Read(b => b.Cares.FirstOrDefault(c => c.Id == e.Care)?.Name) ?? "Údržba";
-        var when = (e.Checked ? "Zkontrolováno " : "") + Maintenance.Show(e.Date) + (e.Km is { } km ? $", {km.ToString("N0", Czech)} km" : "");
-        Card(e.Care == "" ? e.Text : name, e.Care == "" || e.Text == "" ? when : $"{when}\n{e.Text}", Ui.Soft, () =>
-            new AlertDialog.Builder(activity).SetTitle(name)!.SetMessage($"{when}\n{e.Text}")!
-                .SetPositiveButton("Zavřít", (_, _) => { })!
-                .SetNegativeButton("Smazat zápis", (_, _) => { Change(b => b.Entries.Remove(e)); after(); })!.Show());
+        var name = e.Care == "" ? Say.It("Repair") : Read(b => b.Cares.FirstOrDefault(c => c.Id == e.Care)?.Title) ?? Say.It("Upkeep");
+        var when = (e.Checked ? Say.It("Checked on ") : "") + Maintenance.Show(e.Date) + (e.Km is { } km ? $", {km.ToString("N0", Say.Culture)} km" : "");
+        Card(e.Care == "" ? Maintenance.Shown(e) : name, e.Care == "" || e.Text == "" ? when : $"{when}\n{Maintenance.Shown(e)}", Ui.Soft, () =>
+            new AlertDialog.Builder(activity).SetTitle(name)!.SetMessage($"{when}\n{Maintenance.Shown(e)}")!
+                .SetPositiveButton(Say.It("Close"), (_, _) => { })!
+                .SetNegativeButton(Say.It("Delete the entry"), (_, _) => { Change(b => b.Entries.Remove(e)); after(); })!.Show());
     }
 
     void Detail(string id)
@@ -135,21 +134,21 @@ sealed class CarePage : IPage
         Clear(true);
         var (state, entries) = Read(b => (b.StateOf(b.Cares.First(c => c.Id == id), ServiceBook.Today), b.Entries.Where(e => e.Care == id).ToList()));
         var care = state.Care;
-        Ui.Text(body, 24, Ui.Ink, care.Name, true);
+        Ui.Text(body, 24, Ui.Ink, care.Title, true);
         Ui.Text(body, 17, Ui.Ink, state.Text).SetPadding(0, activity.Dp(6), 0, 0);
-        var every = string.Join(" nebo ", new[] { care.Km is { } km ? $"{km.ToString("N0", Czech)} km" : null, care.Months is { } m ? Months(m) : null }.OfType<string>());
-        Ui.Text(body, 15, Ui.Soft, ((every == "" || care.Wears ? "" : $"Hlídám po {every}. ") + care.Note).Trim()).SetPadding(0, activity.Dp(6), 0, activity.Dp(14));
+        var every = string.Join(Say.It(" or "), new[] { care.Km is { } km ? $"{km.ToString("N0", Say.Culture)} km" : null, care.Months is { } m ? Months(m) : null }.OfType<string>());
+        Ui.Text(body, 15, Ui.Soft, ((every == "" || care.Wears ? "" : Say.With($"Watched every {every}. ")) + care.ShownNote).Trim()).SetPadding(0, activity.Dp(6), 0, activity.Dp(14));
         if (id == Maintenance.Tyres)
-            foreach (var kind in new[] { Maintenance.Winter, Maintenance.Summer, Maintenance.AllYear }) Ui.Button(body, $"Mám {kind}", 18, Ui.Blue, 56, () => Write(care, kind));
-        else Ui.Button(body, care.Wears ? "Vyměněno, zapsat" : "Hotovo, zapsat", 18, Ui.Go, 56, () => Write(care));
-        if (care.Wears) Ui.Button(body, "Zkontrolováno, je v pořádku", 18, Ui.Blue, 56, () => Write(care, looked: true));
-        if (id is not (Maintenance.Tyres or Maintenance.Battery)) Ui.Button(body, care.Wears ? "Změnit obvyklou výdrž" : "Změnit interval", 16, Ui.Raised, 52, () => EditCare(care));
-        Ui.Button(body, care.Watched ? "Nehlídat" : "Zase hlídat", 16, Ui.Raised, 52, () => { Replace(care, care with { Watched = !care.Watched }); home(); });
-        if (entries.Count > 0) Heading("Zapsáno");
+            foreach (var kind in new[] { Maintenance.Winter, Maintenance.Summer, Maintenance.AllYear }) Ui.Button(body, Say.With($"Fitted: {Say.It(kind)}"), 18, Ui.Blue, 56, () => Write(care, kind));
+        else Ui.Button(body, care.Wears ? Say.It("Changed, write it down") : Say.It("Done, write it down"), 18, Ui.Go, 56, () => Write(care));
+        if (care.Wears) Ui.Button(body, Say.It("Checked, it is fine"), 18, Ui.Blue, 56, () => Write(care, looked: true));
+        if (id is not (Maintenance.Tyres or Maintenance.Battery)) Ui.Button(body, care.Wears ? Say.It("Change the usual life") : Say.It("Change the interval"), 16, Ui.Raised, 52, () => EditCare(care));
+        Ui.Button(body, care.Watched ? Say.It("Stop watching") : Say.It("Watch again"), 16, Ui.Raised, 52, () => { Replace(care, care with { Watched = !care.Watched }); home(); });
+        if (entries.Count > 0) Heading(Say.It("Written down"));
         foreach (var e in entries.OrderByDescending(e => e.Date, StringComparer.Ordinal)) Record(e, () => Detail(id));
     }
 
-    static string Months(int m) => m % 12 != 0 ? m == 1 ? "měsíci" : $"{m} měsících" : m == 12 ? "roce" : $"{m / 12} letech";
+    static string Months(int m) => m % 12 != 0 ? m == 1 ? Say.It("month^after") : Say.With($"{m} months^after") : m == 12 ? Say.It("year^after") : Say.With($"{m / 12} years^after");
 
     void Replace(Care old, Care now) => Change(b => b.Cares[b.Cares.FindIndex(c => c.Id == old.Id)] = now);
 
@@ -157,7 +156,7 @@ sealed class CarePage : IPage
     void Write(Care? care, string tyres = "", bool looked = false)
     {
         Clear(true);
-        Ui.Text(body, 24, Ui.Ink, care is null ? "Zapsat opravu" : tyres == "" ? care.Name : $"Mám {tyres} pneumatiky", true).SetPadding(0, 0, 0, activity.Dp(12));
+        Ui.Text(body, 24, Ui.Ink, care is null ? Say.It("Write down a repair") : tyres == "" ? care.Title : Say.With($"Fitting {Say.It(tyres)} tyres"), true).SetPadding(0, 0, 0, activity.Dp(12));
         var day = ServiceBook.Today;
         Button date = null!;
         date = Ui.Button(body, Day(), 18, Ui.Raised, 56, () =>
@@ -166,23 +165,23 @@ sealed class CarePage : IPage
             pick.DatePicker.MaxDate = Java.Lang.JavaSystem.CurrentTimeMillis();
             pick.Show();
         });
-        string Day() => $"Kdy: {day.ToString("d. M. yyyy", Czech)}";
+        string Day() => Say.With($"When: {day.ToString(Say.It("d MMM yyyy"), Say.Culture)}");
         var known = Read(b => b.MileageOn(ServiceBook.Today));
-        var guess = known is { Estimated: true } g ? $"Dnes asi {Rounded(g.Km).ToString("N0", Czech)} km. Když nevíš, nech prázdné." : "Když nevíš, smaž to.";
-        var km = Input($"Kolik měl najeto. {guess}", known is { Estimated: false } k ? $"{k.Km:0}" : "", true);
+        var guess = known is { Estimated: true } g ? Say.With($"About {Rounded(g.Km).ToString("N0", Say.Culture)} km today. Leave it empty if you do not know.") : Say.It("If you do not know, delete it.");
+        var km = Input(Say.With($"Mileage at that time. {guess}"), known is { Estimated: false } k ? $"{k.Km:0}" : "", true);
         var suggested = km.Text;
-        var text = Input(care is null ? "Co se opravovalo, kde a za kolik" : "Poznámka: značka, servis, cena", "", false);
-        Ui.Button(body, "Uložit", 20, Ui.Go, 60, () =>
+        var text = Input(care is null ? Say.It("What was repaired, where and for how much") : Say.It("Note: brand, garage, price"), "", false);
+        Ui.Button(body, Say.It("Save"), 20, Ui.Go, 60, () =>
         {
-            if (care is null && string.IsNullOrWhiteSpace(text.Text)) { activity.Message("Napiš, co se opravovalo."); return; }
+            if (care is null && string.IsNullOrWhiteSpace(text.Text)) { activity.Message(Say.It("Write what was repaired.")); return; }
             var typed = double.TryParse(km.Text, CultureInfo.InvariantCulture, out var v) ? v : (double?)null;
             // The offered number belongs to today, not to an earlier day.
-            if (day != ServiceBook.Today && km.Text == suggested && suggested != "") { activity.Message("Pro starší datum přepiš i kilometry, nebo je smaž."); return; }
+            if (day != ServiceBook.Today && km.Text == suggested && suggested != "") { activity.Message(Say.It("For an earlier date rewrite the mileage too, or delete it.")); return; }
             var note = string.Join(". ", new[] { tyres, text.Text!.Trim() }.Where(t => t != ""));
             var wrong = false;
             var entered = typed;
             if (typed is null && day == ServiceBook.Today && known is { Estimated: true } estimate)
-                (entered, note) = (Rounded(estimate.Km), note == "" ? "Kilometry jsou odhad." : $"{note}. Kilometry jsou odhad.");
+                (entered, note) = (Rounded(estimate.Km), note == "" ? Maintenance.Estimate : $"{note}. {Maintenance.Estimate}");
             Change(b =>
             {
                 // An untouched estimate is no reading of the odometer.
@@ -191,7 +190,7 @@ sealed class CarePage : IPage
                 if (care?.Id == Maintenance.Plugs) b.Misfires = null;
                 if (care?.Id == Maintenance.Battery) b.StartVolts = null;
             });
-            if (wrong) { activity.Message("Tyhle kilometry nesedí s tím, co už mám zapsané k jinému dni."); return; }
+            if (wrong) { activity.Message(Say.It("This mileage does not agree with what is written down for another day.")); return; }
             home();
         });
     }
@@ -199,31 +198,31 @@ sealed class CarePage : IPage
     void EditMileage()
     {
         Clear(true);
-        Ui.Text(body, 24, Ui.Ink, "Stav tachometru dnes", true).SetPadding(0, 0, 0, activity.Dp(12));
-        var km = Input("Kilometry", "", true);
-        Ui.Button(body, "Uložit", 20, Ui.Go, 60, () =>
+        Ui.Text(body, 24, Ui.Ink, Say.It("Odometer today"), true).SetPadding(0, 0, 0, activity.Dp(12));
+        var km = Input(Say.It("Kilometres"), "", true);
+        Ui.Button(body, Say.It("Save"), 20, Ui.Go, 60, () =>
         {
             var right = false;
             if (double.TryParse(km.Text, CultureInfo.InvariantCulture, out var v)) Change(b => right = b.SetMileage(ServiceBook.Today, v));
-            if (right) List(); else activity.Message("Zadej celé číslo z tachometru, ne menší než poslední zapsané.");
+            if (right) List(); else activity.Message(Say.It("Enter a whole number from the odometer, not less than the last one written down."));
         });
     }
 
     void EditCare(Care? care)
     {
         Clear(true);
-        Ui.Text(body, 24, Ui.Ink, care?.Name ?? "Co ještě hlídat", true).SetPadding(0, 0, 0, activity.Dp(12));
-        var name = care is null ? Input("Název", "", false) : null;
-        var km = Input("Po kolika kilometrech (nemusí být)", care?.Km?.ToString(CultureInfo.InvariantCulture) ?? "", true);
-        var months = Input("Po kolika měsících (nemusí být)", care?.Months?.ToString(CultureInfo.InvariantCulture) ?? "", true);
-        Ui.Button(body, "Uložit", 20, Ui.Go, 60, () =>
+        Ui.Text(body, 24, Ui.Ink, care?.Title ?? Say.It("What else to watch"), true).SetPadding(0, 0, 0, activity.Dp(12));
+        var name = care is null ? Input(Say.It("Name"), "", false) : null;
+        var km = Input(Say.It("Every how many kilometres (optional)"), care?.Km?.ToString(CultureInfo.InvariantCulture) ?? "", true);
+        var months = Input(Say.It("Every how many months (optional)"), care?.Months?.ToString(CultureInfo.InvariantCulture) ?? "", true);
+        Ui.Button(body, Say.It("Save"), 20, Ui.Go, 60, () =>
         {
             int? Number(EditText from) => int.TryParse(from.Text, CultureInfo.InvariantCulture, out var v) && v > 0 ? v : null;
             var (k, m) = (Number(km), Number(months));
             if (m > 600) m = 600;
-            if (name is not null && string.IsNullOrWhiteSpace(name.Text) || k is null && m is null) { activity.Message("Vyplň název a aspoň kilometry, nebo měsíce."); return; }
+            if (name is not null && string.IsNullOrWhiteSpace(name.Text) || k is null && m is null) { activity.Message(Say.It("Fill in the name and at least the kilometres or the months.")); return; }
             if (care is not null) Replace(care, care with { Km = k, Months = m });
-            else Change(b => b.Cares.Add(new($"vlastni_{DateTime.Now:yyyyMMddHHmmss}", name!.Text!.Trim(), k, m, "")));
+            else Change(b => b.Cares.Add(new($"own_{DateTime.Now:yyyyMMddHHmmss}", name!.Text!.Trim(), k, m, "")));
             home();
         });
     }

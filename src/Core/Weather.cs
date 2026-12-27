@@ -32,12 +32,12 @@ public static class Weather
             var rain = Enumerable.Range(0, now + 1).Where(i => times[i] > utc.AddHours(-24)).Select(i => At("precipitation", i)).ToList();
             return new JsonObject
             {
-                ["hodina_utc"] = times[now].ToString("yyyy-MM-dd'T'HH:mm'Z'", CultureInfo.InvariantCulture),
-                ["teplota_C"] = At("temperature_2m", now),
-                ["vlhkost_procent"] = At("relative_humidity_2m", now),
-                ["srazky_mm"] = At("precipitation", now),
-                ["srazky_24h_mm"] = rain.Contains(null) ? null : Math.Round(rain.Sum()!.Value, 1),
-                ["zdroj"] = "open-meteo.com, model pro okoli asi 10 km",
+                ["hour_utc"] = times[now].ToString("yyyy-MM-dd'T'HH:mm'Z'", CultureInfo.InvariantCulture),
+                ["temperature_C"] = At("temperature_2m", now),
+                ["humidity_percent"] = At("relative_humidity_2m", now),
+                ["precipitation_mm"] = At("precipitation", now),
+                ["precipitation_24h_mm"] = rain.Contains(null) ? null : Math.Round(rain.Sum()!.Value, 1),
+                ["source"] = "open-meteo.com, model of an area of about 10 km",
             };
         }
         catch (Exception e) when (e is System.Text.Json.JsonException or NullReferenceException or FormatException

@@ -5,7 +5,7 @@ namespace ObdLogger.Desktop;
 /// <summary>The recording or the check that runs now. It works in the background; the window only looks at it.</summary>
 sealed class Session(Library library)
 {
-    const string LastAdapter = "posledni_adapter";
+    const string LastAdapter = "last_adapter";
     CancellationTokenSource? stop;
     Recording? recording;
     string adapterName = "", adapterAddress = "";
@@ -30,25 +30,25 @@ sealed class Session(Library library)
     {
         if (Running) return;
         (Running, Latest, Problem, Trying, attempts) = (true, null, "", "", 0);
-        Check = check ? new("Připojuji se k adaptéru", 0, 1, false) : null;
+        Check = check ? new(Say.It("Connecting to the adapter"), 0, 1, false) : null;
         if (!check) History = null;
         stop = new();
         var ct = stop.Token;
-        if (simulated is not null) adapterName = "napodobeny";
+        if (simulated is not null) adapterName = "simulated";
         _ = Task.Run(() => RunAsync(check, simulated ?? ConnectAsync, ct));
     }
 
     async Task RunAsync(bool check, Func<CancellationToken, Task<ILink>> connect, CancellationToken ct)
     {
         try { if (check) await CheckAsync(connect, ct); else await RecordAsync(connect, ct); }
-        catch (Exception e) { Problem = check ? $"Zjišťování skončilo chybou: {e.Message}" : $"Záznam skončil chybou: {e.Message}"; }
+        catch (Exception e) { Problem = check ? Say.With($"The check ended with an error: {e.Message}") : Say.With($"The recording ended with an error: {e.Message}"); }
         finally { recording = null; Running = false; }
     }
 
     async Task RecordAsync(Func<CancellationToken, Task<ILink>> connect, CancellationToken ct)
     {
         // A computer does not know where it is, so there is neither a place nor the weather.
-        var r = recording = new Recording(connect, library, () => adapterName, _ => Task.FromResult(new JsonObject { ["stav"] = "na pocitaci se nezjistuje" }), library.Garage());
+        var r = recording = new Recording(connect, library, () => adapterName, _ => Task.FromResult(new JsonObject { ["state"] = "not looked for on a computer" }), library.Garage());
         History = r.History;
         var met = false;
         r.Changed += p =>
@@ -72,7 +72,7 @@ sealed class Session(Library library)
                 {
                     if (r.Mileage is { } km) b.SetMileage(Library.Today, km);
                     b.StartVolts = r.Summary.LowestAtStart ?? b.StartVolts;
-                    if (car.Makers.Any(s => s.Name.StartsWith("vynechani_valec"))) b.Misfires = r.Summary.Total;
+                    if (car.Makers.Any(s => s.Name.StartsWith("misfires_cylinder"))) b.Misfires = r.Summary.Total;
                 });
         }
     }
@@ -107,13 +107,13 @@ sealed class Session(Library library)
 
     async Task<ILink> ConnectAsync(CancellationToken ct)
     {
-        if (!Bluetooth.IsOn) throw Trouble("Bluetooth je vypnuté, nebo ho tenhle počítač nemá.");
+        if (!Bluetooth.IsOn) throw Trouble(Say.It("Bluetooth is off, or this computer does not have it."));
         var candidates = Adapters();
-        if (candidates.Count == 0) throw Trouble("Adaptér není ve Windows spárovaný.");
+        if (candidates.Count == 0) throw Trouble(Say.It("The adapter is not paired in Windows."));
 
         // Each try moves on to the next device until one delivers data; that one is then first.
         var chosen = candidates[attempts++ % candidates.Count];
-        Trying = attempts > candidates.Count ? $"{chosen.Name}, pokus {(attempts + candidates.Count - 1) / candidates.Count}" : chosen.Name;
+        Trying = attempts > candidates.Count ? Say.With($"{chosen.Name}, try {(attempts + candidates.Count - 1) / candidates.Count}") : chosen.Name;
         try
         {
             var link = await Bluetooth.OpenAsync(chosen, ct);
@@ -122,7 +122,7 @@ sealed class Session(Library library)
         }
         catch (LinkLostException e)
         {
-            Problem = $"Adaptér neodpovídá. Je zastrčený a není připojený k telefonu nebo rádiu?\n{e.Message}";
+            Problem = Say.With($"The adapter does not answer. Is it plugged in and not connected to the phone or radio?\n{e.Message}");
             throw;
         }
     }

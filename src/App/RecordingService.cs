@@ -12,7 +12,7 @@ public sealed class RecordingService : Service
     public const string StopAction = "stop";
     public const string SimulatedExtra = "simulated";
     public const string CheckExtra = "check";
-    const string Channel = "zaznam";
+    const string Channel = "recording";
     public const string LastAdapter = "last_adapter", LastName = "last_adapter_name";
 
     public static Progress? Latest { get; private set; }
@@ -29,7 +29,7 @@ public sealed class RecordingService : Service
     public static bool Waiting { get; private set; }
     public static bool AdapterAnswers => watch?.AdapterAnswers == true;
     static CarWatch? watch;
-    const string AutoSetting = "samo", OffAction = "vypnout", WakeAction = "zkusit";
+    const string AutoSetting = "automatic", OffAction = "turn_off", WakeAction = "wake";
 
     /// <summary>A car radio lives in the car and has power only when somebody drives. A phone would fight it for the adapter, so there the owner has to switch it on.</summary>
     public static bool Auto(Context c) => Settings(c).GetBoolean(AutoSetting, AdapterFinder.Needed);
@@ -45,7 +45,7 @@ public sealed class RecordingService : Service
     {
         if (!Auto(c) || !MainActivity.MayRecord(c)) return;
         try { c.StartForegroundService(new Intent(c, typeof(RecordingService)).SetAction(WakeAction)); }
-        catch (Exception e) { Problem = $"Samočinné nahrávání nejde spustit: {e.Message}"; }
+        catch (Exception e) { Problem = Say.With($"Automatic recording cannot be started: {e.Message}"); }
     }
 
     static Patience Patience => AdapterFinder.Needed
@@ -71,7 +71,36 @@ public sealed class RecordingService : Service
     int attempts;
     List<PairedDevice> nearby = [];
 
-    public static ISharedPreferences Settings(Context c) => c.GetSharedPreferences("nastaveni", FileCreationMode.Private)!;
+    const string SettingsName = "settings";
+    static readonly Lock taking = new();
+    static bool taken;
+
+    public static ISharedPreferences Settings(Context c)
+    {
+        var settings = c.GetSharedPreferences(SettingsName, FileCreationMode.Private)!;
+        lock (taking)
+        {
+            if (!taken && settings.All!.Count == 0)
+                foreach (var former in Former.Names(SettingsName)) Take(c.GetSharedPreferences(former, FileCreationMode.Private)!, settings);
+            taken = true;
+        }
+        return settings;
+    }
+
+    /// <summary>Settings saved under former names; they stay where they are too.</summary>
+    static void Take(ISharedPreferences former, ISharedPreferences settings)
+    {
+        var edit = settings.Edit()!;
+        foreach (var (key, value) in former.All!)
+            // The visible copy of the service book gets a new file under the present name.
+            if (key.StartsWith("care_copy")) continue;
+            else if (value is bool or Java.Lang.Boolean) edit.PutBoolean(Former.Of(key), former.GetBoolean(key, false));
+            else { var (now, text) = Former.Setting(key, former.GetString(key, null)); edit.PutString(now, text); }
+        edit.Commit();
+    }
+
+    /// <summary>A channel the device already has keeps the sound the owner gave it, so its former name stays.</summary>
+    public static string ChannelId(NotificationManager manager, string name) => Former.Names(name).FirstOrDefault(n => manager.GetNotificationChannel(n) is not null) ?? name;
     public static void RememberAdapter(Context c, string address, string name) =>
         Settings(c).Edit()!.PutString(LastAdapter, address)!.PutString(LastName, name)!.Apply();
 
@@ -157,7 +186,7 @@ public sealed class RecordingService : Service
     {
         if (awake is null)
         {
-            awake = ((PowerManager)GetSystemService(PowerService)!).NewWakeLock(WakeLockFlags.Partial, "daciaobd:zaznam")!;
+            awake = ((PowerManager)GetSystemService(PowerService)!).NewWakeLock(WakeLockFlags.Partial, "obdlogger:recording")!;
             awake.SetReferenceCounted(false);
         }
         if (yes) awake.Acquire(); else awake.Release();
@@ -168,7 +197,7 @@ public sealed class RecordingService : Service
         Running = true;
         Latest = null;
         Trying = Problem = "";
-        Check = check ? new("Připojuji se k adaptéru", 0, 1, false) : null;
+        Check = check ? new(Say.It("Connecting to the adapter"), 0, 1, false) : null;
         if (!check) History = null;
     }
 
@@ -212,7 +241,7 @@ public sealed class RecordingService : Service
                 afterDrive = true;
             }
         }
-        catch (Exception e) { Problem = $"Samočinné nahrávání skončilo chybou: {e.Message}"; }
+        catch (Exception e) { Problem = Say.With($"Automatic recording ended with an error: {e.Message}"); }
         finally
         {
             running = null;
@@ -291,7 +320,7 @@ public sealed class RecordingService : Service
             if (simulated)
             {
                 var car = Tests.FakeCar.Moving();
-                adapterName = "napodobeny";
+                adapterName = "simulated";
                 connect = car.Connect;
             }
 #endif
@@ -317,7 +346,7 @@ public sealed class RecordingService : Service
             try { await drive.RunAsync(ct); }
             finally { if (!simulated) KeepForCare(drive); }
         }
-        catch (Exception e) { Problem = check ? $"Zjišťování skončilo chybou: {e.Message}" : $"Záznam skončil chybou: {e.Message}"; }
+        catch (Exception e) { Problem = check ? Say.With($"The check ended with an error: {e.Message}") : Say.With($"The recording ended with an error: {e.Message}"); }
         finally
         {
             ready?.Dispose();
@@ -334,12 +363,13 @@ public sealed class RecordingService : Service
     void Warn(Alert alert)
     {
         var manager = (NotificationManager)GetSystemService(NotificationService)!;
-        manager.CreateNotificationChannel(new NotificationChannel("divne", "Auto se chová divně", NotificationImportance.High));
+        var channel = ChannelId(manager, "strange");
+        manager.CreateNotificationChannel(new NotificationChannel(channel, Say.It("The car behaves strangely"), NotificationImportance.High));
         var open = PendingIntent.GetActivity(this, 0, new Intent(this, typeof(MainActivity)), PendingIntentFlags.Immutable);
-        manager.Notify(100 + (alert.Id.GetHashCode() & 0xFFFF), new Notification.Builder(this, "divne").SetContentTitle(alert.Title)!.SetContentText(alert.Text)!
+        manager.Notify(100 + (alert.Id.GetHashCode() & 0xFFFF), new Notification.Builder(this, channel).SetContentTitle(alert.Title)!.SetContentText(alert.Text)!
             .SetStyle(new Notification.BigTextStyle().BigText(alert.Text))!.SetSmallIcon(Android.Resource.Drawable.StatSysWarning)!
             .SetContentIntent(open)!.SetAutoCancel(true)!.Build());
-        (speaker ??= new Speaker(this)).Say(alert.Title);
+        (speaker ??= new Speaker(this)).Tell(alert.Title);
     }
 
     /// <summary>What the drive says about the car's upkeep.</summary>
@@ -355,10 +385,10 @@ public sealed class RecordingService : Service
             {
                 if (done.Mileage is { } km) b.SetMileage(ServiceBook.Today, km);
                 b.StartVolts = done.Summary.LowestAtStart ?? b.StartVolts;
-                if (car.Makers.Any(s => s.Name.StartsWith("vynechani_valec"))) b.Misfires = done.Summary.Total;
+                if (car.Makers.Any(s => s.Name.StartsWith("misfires_cylinder"))) b.Misfires = done.Summary.Total;
             });
         }
-        catch (Exception e) { Problem = $"Údržbu se nepodařilo zapsat: {e.Message}"; }
+        catch (Exception e) { Problem = Say.With($"The service book could not be written: {e.Message}"); }
     }
 
     async Task CheckAsync(Func<CancellationToken, Task<ILink>> connect, CancellationToken ct)
@@ -393,13 +423,13 @@ public sealed class RecordingService : Service
     async Task<ILink> ConnectAsync(CancellationToken ct)
     {
         var bluetooth = ((BluetoothManager)GetSystemService(BluetoothService)!).Adapter;
-        if (bluetooth is null || !bluetooth.IsEnabled && !Settings(this).GetBoolean("napodobit", false)) throw Trouble("Zapni Bluetooth.");
+        if (bluetooth is null || !bluetooth.IsEnabled && !Settings(this).GetBoolean("simulate", false)) throw Trouble(Say.It("Switch Bluetooth on."));
 #if DEBUG
         // To try the recording without Start on a device without a car: half a minute of driving, half a minute of standing.
-        if (Settings(this).GetBoolean("napodobit", false))
+        if (Settings(this).GetBoolean("simulate", false))
         {
             var now = SystemClock.ElapsedRealtime() / 30_000 % 2 == 0;
-            if (!now) throw Trouble("Napodobené auto stojí.");
+            if (!now) throw Trouble(Say.It("The simulated car is standing."));
             var car = Tests.FakeCar.Moving();
             var live = car.Live;
             car.Live = c => c == "0105" ? [160] : live?.Invoke(c);
@@ -412,11 +442,11 @@ public sealed class RecordingService : Service
         var missed = candidates.Count > 0 && attempts >= candidates.Count && attempts % (candidates.Count + 1) == candidates.Count;
         if (missed) attempts++;
         if (AdapterFinder.Needed && (candidates.Count == 0 || missed)) candidates = await FindAsync(bluetooth, ct);
-        if (candidates.Count == 0) throw Trouble("Žádný adaptér zatím neznám. Klepni nahoře na Adaptér.");
+        if (candidates.Count == 0) throw Trouble(Say.It("No adapter is known yet. Tap Adapter at the top."));
 
         // Each try moves on to the next device until one delivers data; that one is then first.
         var chosen = candidates[attempts++ % candidates.Count];
-        Trying = attempts > candidates.Count ? $"{chosen.Name}, pokus {(attempts + candidates.Count - 1) / candidates.Count}" : chosen.Name;
+        Trying = attempts > candidates.Count ? Say.With($"{chosen.Name}, try {(attempts + candidates.Count - 1) / candidates.Count}") : chosen.Name;
         try
         {
             var link = await BluetoothLinks.OpenAsync(this, bluetooth.GetRemoteDevice(chosen.Address)!, ct);
@@ -427,7 +457,7 @@ public sealed class RecordingService : Service
         catch (LinkLostException e)
         {
             nearby = [];
-            Problem = "Adaptér neodpovídá. Je zastrčený a není připojený v telefonu?";
+            Problem = Say.It("The adapter does not answer. Is it plugged in and not connected to a phone?");
             // Without the owner's phone settings at hand the reason itself has to be on the screen.
             if (AdapterFinder.Needed) Problem += $"\n{e.Message}";
             throw;
@@ -438,12 +468,12 @@ public sealed class RecordingService : Service
     async Task<List<PairedDevice>> FindAsync(BluetoothAdapter bluetooth, CancellationToken ct)
     {
         if (nearby.Count > 0) return nearby;
-        Trying = "Hledám adaptér v okolí";
+        Trying = Say.It("Looking for an adapter nearby");
         var around = await AdapterFinder.SearchAsync(this, bluetooth, ct);
         nearby = AdapterChoice.Candidates(around, Settings(this).GetString(LastAdapter, null));
         if (nearby.Count > 0) return nearby;
-        throw Trouble(around.Count == 0 ? "V okolí nevidím žádné Bluetooth. Je adaptér zastrčený a zapnutá poloha?"
-            : $"Adaptér v okolí nevidím. Vidím: {string.Join(", ", around.Select(d => d.Name))}.");
+        throw Trouble(around.Count == 0 ? Say.It("No Bluetooth device is within reach. Is the adapter plugged in and location switched on?")
+            : Say.With($"No adapter is within reach. Visible: {string.Join(", ", around.Select(d => d.Name))}."));
     }
 
     static LinkLostException Trouble(string text)
@@ -467,12 +497,13 @@ public sealed class RecordingService : Service
     Notification Notice()
     {
         var manager = (NotificationManager)GetSystemService(NotificationService)!;
-        manager.CreateNotificationChannel(new NotificationChannel(Channel, "Probíhající záznam", NotificationImportance.Low));
+        var channel = ChannelId(manager, Channel);
+        manager.CreateNotificationChannel(new NotificationChannel(channel, Say.It("Recording in progress"), NotificationImportance.Low));
         var open = PendingIntent.GetActivity(this, 0, new Intent(this, typeof(MainActivity)), PendingIntentFlags.Immutable);
-        var builder = new Notification.Builder(this, Channel)
-            .SetContentTitle(!Running ? "Čekám na auto" : Check is not null ? "Zjišťuji, co auto umí" : "Zapisuji data z auta")!.SetSmallIcon(Android.Resource.Drawable.StatNotifySync)!
+        var builder = new Notification.Builder(this, channel)
+            .SetContentTitle(!Running ? Say.It("Waiting for the car") : Check is not null ? Say.It("Finding out what the car can do") : Say.It("Recording data from the car"))!.SetSmallIcon(Android.Resource.Drawable.StatNotifySync)!
             .SetContentIntent(open)!.SetOngoing(true)!;
-        if (!Running) return builder.SetContentText("Jízda se začne nahrávat sama.")!.Build()!;
+        if (!Running) return builder.SetContentText(Say.It("The drive will be recorded by itself."))!.Build()!;
         var end = PendingIntent.GetService(this, 1, new Intent(this, typeof(RecordingService)).SetAction(StopAction), PendingIntentFlags.Immutable);
         return builder.AddAction(new Notification.Action.Builder(null, "Stop", end).Build())!.Build()!;
     }

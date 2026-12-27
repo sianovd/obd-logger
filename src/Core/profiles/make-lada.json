@@ -1,0 +1,6 @@
+{
+  "kind": "make",
+  "name": "Lada",
+  "protocols": ["5", "4", "3"],
+  "sources": ["Ladas with the Bosch MP7.0 Euro 3 unit talk OBD over the K-Line: science.donntu.edu.ua (Novikov), elm327-obd2.ru."]
+}

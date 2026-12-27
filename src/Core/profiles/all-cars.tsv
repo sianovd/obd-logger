@@ -1,0 +1,44 @@
+id	group	name	unit	bit	bits	signed	factor	offset	decision	states	key	length	reading
+0103	Common diagnostics	Mixture control state		0	8	0	1	0	skip		loop_state	2	slow 14
+0105	Common diagnostics	Coolant temperature	°C	0	8	0	1	-40	read		coolant	1	slow 12
+0106	Common diagnostics	Short-term mixture correction	%	0	8	0	0.78125	-100	read		short_trim	1	fast 4
+0107	Common diagnostics	Long-term mixture correction	%	0	8	0	0.78125	-100	read		long_trim	1	slow 11
+010B	Common diagnostics	Intake pressure	kPa	0	8	0	1	0	read		intake_pressure	1	fast 2
+010C	Common diagnostics	Engine speed	rpm	0	16	0	0.25	0	read		engine_speed	2	fast 1
+010D	Common diagnostics	Car speed	km/h	0	8	0	1	0	read		speed	1	medium 8
+010E	Common diagnostics	Ignition advance	°	0	8	0	0.5	-64	read		ignition_advance	1	medium 7
+010F	Common diagnostics	Intake air temperature	°C	0	8	0	1	-40	read		intake_air	1	slow 13
+0111	Common diagnostics	Throttle position	%	0	8	0	0.392156863	0	read		throttle	1	medium 10
+0114	Common diagnostics	Front sensor	V	0	8	0	0.005	0	read		front_sensor	2	fast 6
+0115	Common diagnostics	Rear sensor	V	0	8	0	0.005	0	read		rear_sensor	2	fast 5
+0142	Common diagnostics	Control unit voltage	V	0	16	0	0.001	0	read		unit_voltage	2	fast 3
+0143	Common diagnostics	Absolute engine load	%	0	16	0	0.392156863	0	read		absolute_load	2	medium 9
+0104	Common diagnostics	Calculated engine load	%	0	8	0	0.392156863	0	skip				
+0101	Common diagnostics	Number of stored faults		1	7	0	1	0	read				
+010A	Common diagnostics	Fuel pressure	kPa	0	8	0	3	0	skip				
+0110	Common diagnostics	Air flow	g/s	0	16	0	0.01	0	skip				
+0113	Common diagnostics	Placement of oxygen sensors		0	8	0	1	0	skip				
+011C	Common diagnostics	OBD standard		0	8	0	1	0	skip				
+011F	Common diagnostics	Time since start	s	0	16	0	1	0	skip				
+0121	Common diagnostics	Km with the lamp on	km	0	16	0	1	0	read				
+0123	Common diagnostics	Fuel rail pressure	kPa	0	16	0	10	0	skip				
+012C	Common diagnostics	Exhaust gas recirculation	%	0	8	0	0.392156863	0	skip				
+012E	Common diagnostics	Tank ventilation	%	0	8	0	0.392156863	0	read				
+012F	Common diagnostics	Fuel level	%	0	8	0	0.392156863	0	skip				
+0130	Common diagnostics	Warm-ups since faults were cleared		0	8	0	1	0	read				
+0131	Common diagnostics	Km since faults were cleared	km	0	16	0	1	0	read				
+0133	Common diagnostics	Atmospheric pressure	kPa	0	8	0	1	0	skip				
+013C	Common diagnostics	Catalyst temperature	°C	0	16	0	0.1	-40	read				
+013E	Common diagnostics	Temperature behind the catalyst	°C	0	16	0	0.1	-40	read				
+0141	Common diagnostics	Tests in this drive		0	0	0	1	0	skip				
+0144	Common diagnostics	Requested mixture		0	16	0	0.000030517578	0	read				
+0145	Common diagnostics	Relative throttle position	%	0	8	0	0.392156863	0	skip				
+0146	Common diagnostics	Outside temperature	°C	0	8	0	1	-40	skip				
+0149	Common diagnostics	Accelerator position	%	0	8	0	0.392156863	0	skip				
+014C	Common diagnostics	Requested throttle position	%	0	8	0	0.392156863	0	skip				
+014D	Common diagnostics	Minutes with the lamp on	min	0	16	0	1	0	skip				
+014E	Common diagnostics	Minutes since faults were cleared	min	0	16	0	1	0	skip				
+0151	Common diagnostics	Type of fuel		0	8	0	1	0	skip				
+0152	Common diagnostics	Share of alcohol in the fuel	%	0	8	0	0.392156863	0	skip				
+015C	Common diagnostics	Oil temperature	°C	0	8	0	1	-40	read				
+015E	Common diagnostics	Fuel consumption	l/h	0	16	0	0.05	0	skip				

@@ -35,13 +35,13 @@ public sealed class Warmth
 
     /// <summary>The present state in a few words.</summary>
     public string? Now => coolant is not { } c ? null
-        : !warm ? $"{(c < Cold ? "Motor je studený" : "Motor se zahřívá")}: {c:0} °C, zahřátý bude od {Warm:0} °C."
-        : warmFor < OilDelay ? $"Motor je zahřátý. Olej se nejspíš prohřeje asi za {Math.Max(1, Math.Ceiling((OilDelay - warmFor).TotalMinutes)):0} min jízdy."
-        : "Motor je zahřátý, nejspíš i olej.";
+        : !warm ? Say.With($"{(c < Cold ? Say.It("The engine is cold") : Say.It("The engine is warming up"))}: {c:0} °C, warm is from {Warm:0} °C.")
+        : warmFor < OilDelay ? Say.With($"The engine is warm. The oil will probably be warm after about {Math.Max(1, Math.Ceiling((OilDelay - warmFor).TotalMinutes)):0} min of driving.")
+        : Say.It("The engine is warm, probably the oil too.");
 
     /// <summary>The sentence for the summary of a drive.</summary>
     public string? Told(double? top) => top is not { } t ? null
-        : Took is not { } took ? $"Motor se nezahřál: nejvíc měl {t:0} °C, zahřátý je od {Warm:0} °C."
-        : (took < TimeSpan.FromMinutes(1) ? "Motor byl zahřátý už na začátku" : $"Motor se zahřál po {took.TotalMinutes:0} min")
-          + $", nejvíc měl {t:0} °C. " + (warmFor < OilDelay ? "Olej se nejspíš prohřát nestihl." : "Nejspíš se prohřál i olej.");
+        : Took is not { } took ? Say.With($"The engine did not warm up: {t:0} °C at most, warm is from {Warm:0} °C.")
+        : (took < TimeSpan.FromMinutes(1) ? Say.It("The engine was warm from the beginning") : Say.With($"The engine warmed up after {took.TotalMinutes:0} min"))
+          + Say.With($", {t:0} °C at most. ") + (warmFor < OilDelay ? Say.It("The oil probably did not get warm.") : Say.It("The oil probably got warm too."));
 }

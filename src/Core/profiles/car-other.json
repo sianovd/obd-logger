@@ -1,0 +1,7 @@
+{
+  "kind": "car",
+  "name": "Other car",
+  "parts": [],
+  "foreign": true,
+  "protocols": ["0"]
+}

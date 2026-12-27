@@ -1,0 +1,2 @@
+id	group	name	unit	bit	bits	signed	factor	offset	decision	states	key	length	reading
+0110	Common diagnostics	Air flow	g/s	0	16	0	0.01	0	read		air_flow	2	fast 2

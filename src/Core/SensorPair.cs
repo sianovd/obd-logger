@@ -19,11 +19,11 @@ public sealed class SensorPair
     {
         switch (name)
         {
-            case "rychlost": speed = value; break;
-            case "chladivo": coolant = value; break;
-            case "tlak_sani": pressure.Add(value); break;
-            case "sonda_predni": front.Add(value); break;
-            case "sonda_zadni": rear.Add(value); break;
+            case "speed": speed = value; break;
+            case "coolant": coolant = value; break;
+            case "intake_pressure": pressure.Add(value); break;
+            case "front_sensor": front.Add(value); break;
+            case "rear_sensor": rear.Add(value); break;
             default: return;
         }
         if (at - began < Window) return;

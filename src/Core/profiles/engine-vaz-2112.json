@@ -1,0 +1,18 @@
+{
+  "kind": "engine",
+  "name": "VAZ 2112 1.5 16V, Euro 3",
+  "values": "engine-vaz-2112.tsv",
+  "sources": ["Air flow instead of intake pressure: factory manual, not verified on the car.", "Valves bent after the belt breaks: twokarburators.ru, askmotor.ru.", "Timing belt interval: avtodozorshop.ru (30,000 to 45,000 km), motorist.expert (60,000 km at most).", "Oil and filters: lada-10.ru. Spark plugs: motorist.expert."],
+  "upkeep": [
+    { "id": "oil", "every_km": 10000, "more": "The engine takes about 3.5 l." },
+    { "id": "timing_belt", "name": "Timing belt with pulleys and water pump", "every_km": 45000, "note": "If it breaks, it bends the valves. Until you know when it was changed, treat it as not changed. Sources give 30,000 to 45,000 km, 60,000 km at most.", "due_without_entry": true },
+    { "id": "spark_plugs", "name": "Spark plugs", "every_km": 30000, "note": "Sources give 15,000 to 30,000 km." },
+    { "id": "air_filter", "every_km": 30000 },
+    { "id": "coolant_change", "name": "Coolant", "area": "Engine", "note": "There is about 7.8 l of it. No interval was found, have its freezing point measured." },
+    { "id": "ignition_module", "name": "Ignition module", "area": "Ignition and exhaust", "note": "It sits on the cylinder head. It fails for pairs of cylinders, 1 and 4 or 2 and 3." },
+    { "id": "spark_plug_leads", "name": "Spark plug leads", "area": "Ignition and exhaust", "note": "They can arc in damp weather." },
+    { "id": "engine_sensors", "more": "Mainly the crankshaft, temperature and air flow sensors." },
+    { "id": "idle_regulator", "name": "Idle regulator", "area": "Engine", "note": "You can tell by an unsteady idle and stalling when you stop." },
+    { "id": "oxygen_sensors", "more": "Euro 3 should have two, the second behind the catalyst." }
+  ]
+}

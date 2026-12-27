@@ -3,8 +3,8 @@ namespace ObdLogger.Tests;
 public sealed class MirrorTests : IDisposable
 {
     readonly string root = Path.Combine(Path.GetTempPath(), "mirror-" + Guid.NewGuid().ToString("N"));
-    string From => Path.Combine(root, "pamet");
-    string To => Path.Combine(root, "flashka");
+    string From => Path.Combine(root, "memory");
+    string To => Path.Combine(root, "flash");
     readonly Counting target;
 
     public MirrorTests() { Directory.CreateDirectory(From); target = new(new FolderFiles(To)); }
@@ -26,15 +26,15 @@ public sealed class MirrorTests : IDisposable
     [Fact]
     public void A_growing_drive_is_only_added_to()
     {
-        Put("jizda-1.csv", "aaaa");
-        Put("jizda-1.json", "{1}");
-        Put("jizda-0.csv", "old");
-        Assert.Equal(2, Copy("jizda-1"));
-        Put("jizda-1.csv", "aaaabbbb");
-        Put("jizda-1.json", "{2}");
+        Put("drive-1.csv", "aaaa");
+        Put("drive-1.json", "{1}");
+        Put("drive-0.csv", "old");
+        Assert.Equal(2, Copy("drive-1"));
+        Put("drive-1.csv", "aaaabbbb");
+        Put("drive-1.json", "{2}");
         target.Written.Clear();
-        Copy("jizda-1");
-        Assert.Contains(("jizda-1.csv", true), target.Written);
+        Copy("drive-1");
+        Assert.Contains(("drive-1.csv", true), target.Written);
         Assert.Equal(1, Copy());
         Same();
         Assert.Equal(0, Copy());
@@ -43,13 +43,13 @@ public sealed class MirrorTests : IDisposable
     [Fact]
     public void An_end_damaged_by_lost_power_is_written_again()
     {
-        Put("jizda-1.csv", new string('a', 9000) + "end");
+        Put("drive-1.csv", new string('a', 9000) + "end");
         Copy();
-        File.WriteAllText(Path.Combine(To, "jizda-1.csv"), new string('a', 8000) + new string('\0', 1003));
+        File.WriteAllText(Path.Combine(To, "drive-1.csv"), new string('a', 8000) + new string('\0', 1003));
         Assert.Equal(1, Copy());
         Same();
         // So is one that is longer than it should be.
-        File.AppendAllText(Path.Combine(To, "jizda-1.csv"), "more");
+        File.AppendAllText(Path.Combine(To, "drive-1.csv"), "more");
         Copy();
         Same();
     }

@@ -10,7 +10,7 @@ namespace ObdLogger.App;
 [Activity(MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask, ScreenOrientation = ScreenOrientation.Nosensor)]
 public sealed class MainActivity : Activity
 {
-    static readonly string[] Names = ["Jízda", "Grafy", "Hodnoty", "Údržba", "Záznamy"];
+    static string[] Names => [Say.It("Drive"), Say.It("Charts"), Say.It("Values"), Say.It("Upkeep"), Say.It("Recordings")];
 
     readonly Handler timer = new(Looper.MainLooper!);
     readonly TextView[] tabs = new TextView[Names.Length];
@@ -95,7 +95,7 @@ public sealed class MainActivity : Activity
             var due = car.Foreign ? 0 : ServiceBook.Read(ApplicationContext!, car, b => b.States(ServiceBook.Today).Count(s => s.Need == Need.Now));
             tabs[Care].Text = due == 0 ? Names[Care] : $"{Names[Care]} {due}";
         }
-        catch (Exception e) { Message($"Údržbu nejde načíst: {e.Message}"); }
+        catch (Exception e) { Message(Say.With($"The service book cannot be read: {e.Message}")); }
     }
 
     void Open(int page)
@@ -225,10 +225,10 @@ public sealed class MainActivity : Activity
         var name = OwnerNote.FileName(recording, saved.LocalDateTime);
         var files = new Downloads(ApplicationContext!);
         try { files.WriteInfo(name, Json(content)); }
-        catch (Exception e) { Message($"Poznámku se nepodařilo uložit: {e.Message}"); return; }
+        catch (Exception e) { Message(Say.With($"The note could not be saved: {e.Message}")); return; }
         RecordingService.Mark(drive.TypingFrom ?? saved);
         drive.ClearNote();
-        Toast.MakeText(this, "Poznámka uložena", ToastLength.Short)!.Show();
+        Toast.MakeText(this, Say.It("Note saved"), ToastLength.Short)!.Show();
         // The text is safe by now; the place and the weather are added when they are known.
         var context = ApplicationContext!;
         _ = Task.Run(async () =>
@@ -244,14 +244,14 @@ public sealed class MainActivity : Activity
     {
         if (code == 5)
         {
-            if (results.Length > 0 && results.All(r => r == Permission.Granted)) adapters.Search(); else Message("Bez toho povolení nemůžu hledat v okolí.");
+            if (results.Length > 0 && results.All(r => r == Permission.Granted)) adapters.Search(); else Message(Say.It("Without that permission it is not possible to search nearby."));
             return;
         }
-        if (code == 6) { if (Allowed) ChooseFlash(); else Message("Bez toho povolení nemůžu na flashku zapisovat."); return; }
+        if (code == 6) { if (Allowed) ChooseFlash(); else Message(Say.It("Without that permission it is not possible to write to the flash drive.")); return; }
         if (code == 3) { SaveNote(); return; }
         if (code == 4 && Allowed) { SwitchAuto(true); return; }
         if (Allowed) Start(code % 10 == 2, code > 10);
-        else Message("Bez toho povolení nemůžu zapisovat. Povol ho v nastavení Androidu u aplikace Dacia záznam.");
+        else Message(Say.It("Without that permission it is not possible to record. Allow it in the Android settings of the application OBD Logger."));
     }
 
     public void SearchAdapters()
@@ -273,8 +273,8 @@ public sealed class MainActivity : Activity
         if (Flash.Open(this) is { } open) { UseFlash(open.Folder, open.Name); return; }
         if (Flash.Volumes(this).FirstOrDefault() is not { } volume)
         {
-            new AlertDialog.Builder(this).SetMessage("Nevidím žádnou flashku. Zastrč ji do USB, chvíli počkej a zkus to znovu. Musí být naformátovaná jako FAT32.")!
-                .SetPositiveButton("Rozumím", (_, _) => { })!.SetNeutralButton("Vybrat složku ručně", (_, _) => AskFolder(new Intent(Intent.ActionOpenDocumentTree)))!.Show();
+            new AlertDialog.Builder(this).SetMessage(Say.It("No flash drive is visible. Plug it into USB, wait a while and try again. It has to be formatted as FAT32."))!
+                .SetPositiveButton(Say.It("OK"), (_, _) => { })!.SetNeutralButton(Say.It("Choose a folder by hand"), (_, _) => AskFolder(new Intent(Intent.ActionOpenDocumentTree)))!.Show();
             return;
         }
         if (!OperatingSystem.IsAndroidVersionAtLeast(29))
@@ -286,8 +286,8 @@ public sealed class MainActivity : Activity
         if (Flash.Own(this) is { } own) { UseFlash(own.Folder, own.Name); return; }
         // Newer systems refuse the drive as a whole.
         var window = volume.CreateOpenDocumentTreeIntent();
-        new AlertDialog.Builder(this).SetMessage("Otevře se flashka. Vytvoř na ní složku Dacia, otevři ji a potvrď Použít tuto složku.")!
-            .SetPositiveButton("Otevřít", (_, _) => AskFolder(window))!.Show();
+        new AlertDialog.Builder(this).SetMessage(Say.It("The flash drive will open. Create a folder Dacia on it, open it and confirm Use this folder."))!
+            .SetPositiveButton(Say.It("Open"), (_, _) => AskFolder(window))!.Show();
     }
 
     void AskFolder(Intent window)
@@ -299,7 +299,7 @@ public sealed class MainActivity : Activity
     void OwnFolder()
     {
         if (Flash.Own(this) is { } own) UseFlash(own.Folder, own.Name);
-        else Message("Na flashku mi systém zapisovat nedovolil. Jízdy dál zůstávají v paměti.");
+        else Message(Say.It("The system does not allow writing to the flash drive. The drives stay in the memory."));
     }
 
     protected override void OnActivityResult(int code, Result result, Intent? data)
@@ -308,7 +308,7 @@ public sealed class MainActivity : Activity
         if (code != 7) return;
         if (result != Result.Ok || data?.Data is not { } tree) { if (!OperatingSystem.IsAndroidVersionAtLeast(29)) OwnFolder(); return; }
         ContentResolver!.TakePersistableUriPermission(tree, ActivityFlags.GrantReadUriPermission | ActivityFlags.GrantWriteUriPermission);
-        UseFlash(tree.ToString()!, Flash.Volumes(this).FirstOrDefault()?.GetDescription(this) ?? "flashka");
+        UseFlash(tree.ToString()!, Flash.Volumes(this).FirstOrDefault()?.GetDescription(this) ?? Say.It("flash drive"));
     }
 
     void UseFlash(string place, string name)
@@ -321,7 +321,7 @@ public sealed class MainActivity : Activity
     public void Back() => OnBackPressed();
     public void ShowAdapters() => Open(Adapters);
 
-    public void Message(string text) => new AlertDialog.Builder(this).SetMessage(text)!.SetPositiveButton("Rozumím", (_, _) => { })!.Show();
+    public void Message(string text) => new AlertDialog.Builder(this).SetMessage(text)!.SetPositiveButton(Say.It("OK"), (_, _) => { })!.Show();
 
     public void Stop() => StartService(new Intent(this, typeof(RecordingService)).SetAction(RecordingService.StopAction));
 
@@ -330,7 +330,7 @@ public sealed class MainActivity : Activity
 
     public void SendAll(string? after, string newest)
     {
-        Toast.MakeText(this, "Balím jízdy, chvilku to trvá", ToastLength.Long)!.Show();
+        Toast.MakeText(this, Say.It("Packing the drives, it takes a while"), ToastLength.Long)!.Show();
         Offer(() =>
         {
             var file = new Downloads(ApplicationContext!).PackAll(after);
@@ -347,8 +347,8 @@ public sealed class MainActivity : Activity
             var send = new Intent(Intent.ActionSend).SetType("application/zip")!.PutExtra(Intent.ExtraStream, file)!
                 .AddFlags(ActivityFlags.GrantReadUriPermission)!;
             send.ClipData = ClipData.NewRawUri("", file);
-            StartActivity(Intent.CreateChooser(send, "Poslat"));
+            StartActivity(Intent.CreateChooser(send, Say.It("Send")));
         }
-        catch (Exception e) { Message($"Nepodařilo se to připravit: {e.Message}"); }
+        catch (Exception e) { Message(Say.With($"It could not be prepared: {e.Message}")); }
     }
 }

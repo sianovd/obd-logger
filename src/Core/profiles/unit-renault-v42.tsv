@@ -1,0 +1,384 @@
+id	group	name	unit	bit	bits	signed	factor	offset	decision	states	key	length	reading
+010E	Common diagnostics	Ignition advance	°	0	8	0	0.375093773	-23.63090773	read		ignition_advance	1	medium 7
+222001	Driving and engine	Coolant temperature	°C	0	16	0	0.1	-273	skip				
+222002	Driving and engine	Engine speed	rpm	0	16	0	0.25	0	skip				
+222003	Driving and engine	Car speed	km/h	0	16	0	0.01	0	skip				
+222006	Driving and engine	Total mileage	km	0	24	0	1	0	read				
+222009	Driving and engine	Atmospheric pressure	mbar	0	16	0	1	0	read				
+222010	Driving and engine	Engine state		0	8	0	1	0	skip				
+222024	Driving and engine	Requested idle speed	rpm	0	16	0	0.25	0	read				
+22205A	Driving and engine	Idle control state		0	8	0	1	0	skip				
+22205B	Driving and engine	Emergency mode		7	1	0	1	0	read				
+222028	Driving and engine	Engine lamp		6	2	0	1	0	read	0=off;1=on;2=blinking			
+22205F	Driving and engine	Idle speed requested by accessories	rpm	0	16	0	0.25	0	skip				
+22206F	Driving and engine	Reasons for a request to stop the engine		0	8	0	1	0	skip				
+22209A	Driving and engine	Learned idle correction	Nm	0	16	0	0.03125	-1024	read				
+222246	Driving and engine	Idle correction by the regulator	Nm	0	16	0	0.03125	-1024	read				
+222231	Driving and engine	Number of engine stalls		0	16	0	1	0	read				
+222230	Driving and engine	Counting of stalls allowed		7	1	0	1	0	skip				
+222237	Driving and engine	Number of idle control failures		0	16	0	1	0	skip				
+222181	Driving and engine	Stored mileage		0	32	0	1	0	skip				
+22EF05	Driving and engine	Engine temperature at the stored fault	°C	0	8	0	1	-40	skip				
+22EF0C	Driving and engine	Engine speed at the stored fault	rpm	0	16	0	0.25	0	skip				
+22EF0D	Driving and engine	Car speed at the stored fault	km/h	0	8	0	1	0	skip				
+22F405	Driving and engine	Engine temperature (OBD)	°C	0	16	0	0.1	-273	skip				
+22F40C	Driving and engine	Engine speed (OBD)	rpm	0	16	0	0.25	0	skip				
+22F40D	Driving and engine	Car speed (OBD)	km/h	0	16	0	0.01	0	skip				
+22FD8B	Driving and engine	Engine temperature sensor voltage	V	0	16	0	0.001220703125	0	skip				
+222807	Ignition and misfires	Ignition advance	°	0	8	0	0.3750937734	-23.63090773	skip				
+22F40E	Ignition and misfires	Ignition advance (OBD)	°	0	8	0	0.3750093752	-23.62559064	skip				
+22285E	Ignition and misfires	Largest advance correction for knocking	°	0	8	0	0.3749999953	0	read				
+22284D	Ignition and misfires	Average knock noise		0	8	0	1	0	read				
+222874	Ignition and misfires	Misfires in total		0	16	0	1	0	read		misfires_total	2	medium 19
+222157	Ignition and misfires	Highest engine speed for misfire detection	rpm	0	16	0	0.25	0	skip				
+22F6A1	Ignition and misfires	Misfire test		0	0	0	1	0	skip				
+222841	Ignition and misfires	Misfires, cylinder 1		0	16	0	1	0	read		misfires_cylinder_1	2	medium 15
+222847	Ignition and misfires	Knocking, cylinder 1		0	16	0	1	0	read				
+222842	Ignition and misfires	Misfires, cylinder 2		0	16	0	1	0	read		misfires_cylinder_2	2	medium 16
+222848	Ignition and misfires	Knocking, cylinder 2		0	16	0	1	0	read				
+222843	Ignition and misfires	Misfires, cylinder 3		0	16	0	1	0	read		misfires_cylinder_3	2	medium 17
+222849	Ignition and misfires	Knocking, cylinder 3		0	16	0	1	0	read				
+222844	Ignition and misfires	Misfires, cylinder 4		0	16	0	1	0	read		misfires_cylinder_4	2	medium 18
+22284A	Ignition and misfires	Knocking, cylinder 4		0	16	0	1	0	read				
+222854	Fuel and mixture	Injection time, cylinder 1	µs	7	17	0	4	0	read				
+22285A	Fuel and mixture	Injection angle, cylinder 1	°	0	8	0	3	0	skip				
+222869	Fuel and mixture	Second injection time, cylinder 1	µs	7	17	0	4	0	skip				
+22286D	Fuel and mixture	Second injection angle, cylinder 1	°	0	8	0	3	0	skip				
+2228A3	Fuel and mixture	Fuel amount, cylinder 1, injection 1	mg	0	24	0	0.00256	0	skip				
+2228A4	Fuel and mixture	Fuel amount, cylinder 1, injection 2	mg	0	24	0	0.00256	0	skip				
+222855	Fuel and mixture	Injection time, cylinder 2	µs	7	17	0	4	0	read				
+22285B	Fuel and mixture	Injection angle, cylinder 2	°	0	8	0	3	0	skip				
+22286A	Fuel and mixture	Second injection time, cylinder 2	µs	7	17	0	4	0	skip				
+22286E	Fuel and mixture	Second injection angle, cylinder 2	°	0	8	0	3	0	skip				
+2228A5	Fuel and mixture	Fuel amount, cylinder 2, injection 1	mg	0	24	0	0.00256	0	skip				
+2228A6	Fuel and mixture	Fuel amount, cylinder 2, injection 2	mg	0	24	0	0.00256	0	skip				
+222856	Fuel and mixture	Injection time, cylinder 3	µs	7	17	0	4	0	read				
+22285C	Fuel and mixture	Injection angle, cylinder 3	°	0	8	0	3	0	skip				
+22286B	Fuel and mixture	Second injection time, cylinder 3	µs	7	17	0	4	0	skip				
+22286F	Fuel and mixture	Second injection angle, cylinder 3	°	0	8	0	3	0	skip				
+2228A7	Fuel and mixture	Fuel amount, cylinder 3, injection 1	mg	0	24	0	0.00256	0	skip				
+2228A8	Fuel and mixture	Fuel amount, cylinder 3, injection 2	mg	0	24	0	0.00256	0	skip				
+222857	Fuel and mixture	Injection time, cylinder 4	µs	7	17	0	4	0	read				
+22285D	Fuel and mixture	Injection angle, cylinder 4	°	0	8	0	3	0	skip				
+22286C	Fuel and mixture	Second injection time, cylinder 4	µs	7	17	0	4	0	skip				
+222870	Fuel and mixture	Second injection angle, cylinder 4	°	0	8	0	3	0	skip				
+2228A9	Fuel and mixture	Fuel amount, cylinder 4, injection 1	mg	0	24	0	0.00256	0	skip				
+2228AA	Fuel and mixture	Fuel amount, cylinder 4, injection 2	mg	0	24	0	0.00256	0	skip				
+222804	Fuel and mixture	Main injection time	µs	7	17	0	4	0	skip				
+222850	Fuel and mixture	Immediate mixture correction	%	0	16	0	1.017250007e-05	0.6666564908	skip				
+222851	Fuel and mixture	Learned mixture correction, factor		0	8	0	0.002604166667	0.6666666667	read				
+222852	Fuel and mixture	Learned mixture correction, offset	µs	0	8	0	4	-512	read				
+22284E	Fuel and mixture	Mixture control state		0	8	0	1	0	skip				
+222863	Fuel and mixture	Smallest deviation of the mixture from the base		0	0	0	1	0	skip				
+222864	Fuel and mixture	Largest deviation of the mixture from the base		0	0	0	1	0	skip				
+222865	Fuel and mixture	Zones in which the mixture was learned		0	0	0	1	0	skip				
+222866	Fuel and mixture	Mixture learned in 4 of 5 zones		7	1	0	1	0	skip	0=no;1=yes			
+222867	Fuel and mixture	Counter of mixture learning		0	16	0	1	0	skip				
+222872	Fuel and mixture	Injection correction for unusual fuel		0	16	0	0.001	0	skip				
+222873	Fuel and mixture	Average mixture correction for the test		0	16	0	1.017250007e-05	0.6666564908	skip				
+22287B	Fuel and mixture	Learned share of alcohol	%	0	16	0	0.00152590219	0	skip				
+22287C	Fuel and mixture	Counter of alcohol share learning		0	8	0	1	0	skip				
+22287D	Fuel and mixture	Lower limit of the alcohol share	%	0	16	0	0.00152590219	0	skip				
+22287E	Fuel and mixture	Upper limit of the alcohol share	%	0	16	0	0.00152590219	0	skip				
+222881	Fuel and mixture	Share of alcohol in the fuel	%	0	16	0	0.001525999988	0	skip				
+22281B	Fuel and mixture	Low petrol		7	1	0	1	0	skip				
+22287F	Fuel and mixture	Remembered petrol level	l	0	8	0	1	0	skip				
+22281C	Fuel and mixture	Fuel pump switched on		7	1	0	1	0	skip	0=off;1=on			
+222861	Fuel and mixture	Fuel pressure build-up after switching the key on		7	1	0	1	0	skip				
+222862	Fuel and mixture	Fuel pressure build-up done		7	1	0	1	0	skip	0=no;1=yes			
+222822	Fuel and mixture	Tank ventilation valve	%	0	16	0	0.00152590219	0	read				
+222815	Fuel and mixture	High-pressure pump flow control	%	0	16	0	0.01	-327.68	skip				
+222816	Fuel and mixture	Requested flow regulator current	mA	0	16	0	1	-32768	skip				
+222817	Fuel and mixture	Actual flow regulator current	mA	0	16	0	1	-32768	skip				
+222818	Fuel and mixture	Fuel pressure regulator control	%	0	16	0	0.01	-327.68	skip				
+222819	Fuel and mixture	Requested pressure regulator current	mA	0	16	0	1	-32768	skip				
+22281A	Fuel and mixture	Actual pressure regulator current	mA	0	16	0	1	-32768	skip				
+222262	Fuel and mixture	Auxiliary tank valve		7	1	0	1	0	skip				
+222263	Fuel and mixture	Auxiliary tank pump	%	0	8	0	0.3923107101	0	skip				
+22EF03	Fuel and mixture	Mixture state at the stored fault		0	0	0	1	0	skip				
+22EF06	Fuel and mixture	Short-term mixture correction at the stored fault	%	0	8	0	0.78125	-100	skip				
+22EF07	Fuel and mixture	Long-term mixture correction at the stored fault	%	0	8	0	0.78125	-100	skip				
+22EF32	Fuel and mixture	Tank pressure at the stored fault	Pa	0	16	0	1	-8192	skip				
+22F403	Fuel and mixture	Mixture control state (OBD)		0	0	0	1	0	skip				
+22F406	Fuel and mixture	Short-term mixture correction (OBD)		0	16	0	1.020000059e-05	0.6666564327	skip				
+22F407	Fuel and mixture	Long-term mixture correction (OBD)	%	0	8	0	0.002604166667	0.66666667	skip				
+22F639	Fuel and mixture	Fuel cap test		0	0	0	1	0	skip				
+22F63A	Fuel and mixture	Large fuel vapour leak test		0	0	0	1	0	skip				
+22F63B	Fuel and mixture	Small fuel vapour leak test		0	0	0	1	0	skip				
+22F681	Fuel and mixture	Fuel system test		0	0	0	1	0	skip				
+2228AE	LPG	Running on LPG		7	1	0	1	0	read	0=petrol;1=LPG	on_lpg	1	medium 20
+2228AC	LPG	Running on petrol		0	8	0	1	0	skip				
+2228AB	LPG	Change from petrol to LPG		7	1	0	1	0	read				
+2228AD	LPG	Change from LPG to petrol		7	1	0	1	0	read				
+2228B0	LPG	LPG switch		7	1	0	1	0	read	0=petrol;1=LPG	lpg_switch	1	slow 21
+2228AF	LPG	Low LPG		7	1	0	1	0	read				
+2228B1	LPG	Gas temperature	°C	0	16	0	0.1	-273	read				
+22F423	LPG	Gas pressure	kPa	0	16	0	10	0	skip				
+222086	LPG	Car has an LPG unit		7	1	0	1	0	skip	0=absent;1=present			
+222449	Oxygen sensors and catalyst	Front sensor voltage	mV	0	16	0	1	0	skip				
+22244A	Oxygen sensors and catalyst	Rear sensor voltage	mV	0	16	0	1	0	skip				
+22244B	Oxygen sensors and catalyst	Front sensor heater	%	0	8	0	0.392172242	0	read				
+22244C	Oxygen sensors and catalyst	Rear sensor heater	%	0	8	0	0.392172242	0	read				
+2224C4	Oxygen sensors and catalyst	Time until the front sensor heater is switched on	TDC	0	16	0	1	0	skip				
+2224C1	Oxygen sensors and catalyst	Time until the rear sensor heater is switched on	TDC	0	16	0	1	0	skip				
+222506	Oxygen sensors and catalyst	Course of sensor heating		6	2	0	1	0	skip				
+222507	Oxygen sensors and catalyst	State of sensor heating		6	2	0	1	0	skip				
+222493	Oxygen sensors and catalyst	Result of the catalyst service test		6	2	0	1	0	read				
+222494	Oxygen sensors and catalyst	Result of the front sensor service test		6	2	0	1	0	read				
+22F413	Oxygen sensors and catalyst	Placement of oxygen sensors		0	8	0	1	0	skip				
+22F414	Oxygen sensors and catalyst	Front sensor (OBD)		0	16	0	1	0	skip				
+22F415	Oxygen sensors and catalyst	Rear sensor (OBD)		0	16	0	1	0	skip				
+22F601	Oxygen sensors and catalyst	Front sensor test		0	0	0	1	0	skip				
+22F621	Oxygen sensors and catalyst	Catalyst test		0	0	0	1	0	skip				
+22F641	Oxygen sensors and catalyst	Rear sensor heater test		0	0	0	1	0	skip				
+22F642	Oxygen sensors and catalyst	Front sensor heater test		0	0	0	1	0	skip				
+22FD02	Oxygen sensors and catalyst	Front wideband sensor	V	0	16	0	0.000244140625	0	skip				
+22FD03	Oxygen sensors and catalyst	Rear wideband sensor	V	0	16	0	0.000244140625	0	skip				
+222448	Oxygen sensors and catalyst	Pressure before the turbo	mbar	0	16	0	1	0	skip				
+22F6B2	Oxygen sensors and catalyst	Particulate filter test		0	0	0	1	0	skip				
+22F6E3	Oxygen sensors and catalyst	Exhaust gas recirculation test		0	8	0	1	0	skip				
+22257F	Oxygen sensors and catalyst	Exhaust temperature behind the cooler	mV	0	16	0	1	0	skip				
+22240B	Air and throttle	Intake pressure	mbar	0	16	0	1	0	skip				
+2224E1	Air and throttle	Intake pressure from the sensor	hPa	0	16	0	1	0	skip				
+2224D7	Air and throttle	Intake pressure as calculated	hPa	0	16	0	1	0	read				
+22240D	Air and throttle	Intake air temperature	°C	0	16	0	0.1	-273	skip				
+22243F	Air and throttle	Air temperature in the intake	°C	0	16	0	0.1	-273	skip				
+22244D	Air and throttle	Air temperature before the throttle	°C	0	16	0	0.1	-273	skip				
+222422	Air and throttle	Amount of air in the cylinder	kg/h	0	16	0	0.05	0	read				
+22245E	Air and throttle	Engine load by air		0	16	0	6.103515625e-05	0	read				
+222401	Air and throttle	Boost pressure	mbar	0	16	0	1	0	skip				
+222402	Air and throttle	Requested boost pressure	hPa	0	16	0	1	0	skip				
+22242F	Air and throttle	Throttle position	%	0	16	0	0.05	0	skip				
+222414	Air and throttle	Requested throttle position	%	0	16	0	0.05	0	read				
+222415	Air and throttle	Throttle position, sensor 1	%	0	16	0	0.05	0	skip				
+222416	Air and throttle	Throttle position, sensor 2	%	0	16	0	0.05	0	skip				
+222418	Air and throttle	Throttle voltage, sensor 1	mV	0	16	0	1	0	skip				
+222419	Air and throttle	Throttle voltage, sensor 2	mV	0	16	0	1	0	skip				
+222406	Air and throttle	Throttle motor control	%	0	16	0	0.01	-327.68	skip				
+22246F	Air and throttle	Throttle motor voltage	mV	0	24	0	0.01	-83886.08	skip				
+222457	Air and throttle	Closed throttle, sensor 1	%	0	16	0	0.05	0	skip				
+222458	Air and throttle	Closed throttle, sensor 2	%	0	16	0	0.05	0	skip				
+222459	Air and throttle	Emergency throttle position, sensor 1	%	0	16	0	0.05	0	skip				
+22245A	Air and throttle	Emergency throttle position, sensor 2	%	0	16	0	0.05	0	skip				
+22245B	Air and throttle	Open throttle, sensor 1	%	0	16	0	0.05	0	skip				
+22245C	Air and throttle	Open throttle, sensor 2	%	0	16	0	0.05	0	skip				
+22245D	Air and throttle	Throttle has learned its positions		7	1	0	1	0	skip	0=no;1=yes			
+2224C5	Air and throttle	Table of the throttle area		0	0	0	1	0	skip				
+2224C9	Air and throttle	Emergency throttle position	%	0	16	0	0.05	0	skip				
+222501	Air and throttle	First throttle learning done		7	1	0	1	0	skip				
+222502	Air and throttle	Throttle offset faults		0	16	0	1	0	skip				
+222503	Air and throttle	Request for new throttle learning		7	1	0	1	0	skip				
+222504	Air and throttle	Throttle spring faults		0	16	0	1	0	skip				
+222505	Air and throttle	Throttle first position faults		0	16	0	1	0	skip				
+222247	Air and throttle	Throttle oscillation faults		0	16	0	1	0	skip				
+22EF0B	Air and throttle	Intake pressure at the stored fault	kPa	0	8	0	1	0	skip				
+22EF0F	Air and throttle	Air temperature at the stored fault	°C	0	8	0	1	-40	skip				
+22F40B	Air and throttle	Intake pressure (OBD)	kPa	0	8	0	1	0	skip				
+22F40F	Air and throttle	Air temperature (OBD)	°C	0	8	0	1	-40	skip				
+22F411	Air and throttle	Throttle position (OBD)	%	0	8	0	0.3921568627	0	skip				
+22FD81	Air and throttle	Intake pressure sensor voltage	V	0	16	0	0.001220703125	0	skip				
+22FD83	Air and throttle	Air temperature sensor voltage	V	0	16	0	0.001220703125	0	skip				
+222005	Electrics and battery	Battery voltage	V	0	16	0	0.01	0	read				
+222057	Electrics and battery	Alternator power	W	0	16	0	10	0	skip				
+222099	Electrics and battery	Alternator load	%	0	8	0	0.3921568627	0	read				
+22209D	Electrics and battery	Counter of current shortage		0	8	0	1	0	read				
+222021	Electrics and battery	Sensor supply 1	mV	0	16	0	1	0	skip				
+222022	Electrics and battery	Sensor supply 2	mV	0	16	0	1	0	skip				
+222023	Electrics and battery	Sensor supply 3	mV	0	16	0	1	0	skip				
+22200E	Electrics and battery	Key position		7	1	0	1	0	skip				
+222046	Electrics and battery	Starter state		6	2	0	1	0	skip				
+22207F	Electrics and battery	Starter fault		7	1	0	1	0	skip	0=no;1=yes			
+222047	Electrics and battery	First start took place		7	1	0	1	0	skip	0=no;1=yes			
+222048	Electrics and battery	Starting allowed		5	3	0	1	0	skip				
+222164	Electrics and battery	Request for long starting		7	1	0	1	0	skip				
+222007	Oil	Oil temperature	°C	0	16	0	0.1	-273	read				
+22210E	Oil	Engine revolutions since the oil change	rev	0	32	1	1	0	skip				
+222110	Oil	Mileage at the oil change	km	0	24	0	1	0	skip				
+222111	Oil	Type of the last oil change		7	1	0	1	0	skip				
+22210F	Oil	Number of the last oil change		6	2	0	1	0	skip				
+222101	Oil	Types of the last 4 oil changes		0	8	0	1	0	skip				
+222102	Oil	Mileages at the last 4 oil changes		0	0	0	1	0	skip				
+222103	Oil	Revolutions at the last 4 oil changes		0	0	0	1	0	skip				
+222104	Oil	Km left at the last 4 oil changes		0	0	0	1	0	skip				
+22228E	Oil	Km left until the oil change	km	0	16	0	1	0	skip				
+22211E	Oil	Car asks for an oil change		7	1	0	1	0	skip				
+222107	Oil	Mileage at oil dilution by fuel	km	0	24	0	1	0	skip				
+222108	Oil	Mileage at the early oil warning	km	0	24	0	1	0	skip				
+22228C	Oil	Mileage at the oil warning	km	0	24	0	1	0	skip				
+22228D	Oil	Mileage at oil fouling by soot	km	0	24	0	1	0	skip				
+222113	Oil	Oil temperature at the last switch-off	°C	0	16	0	0.1	-273	skip				
+222114	Oil	First limit of oil dilution exceeded		7	1	0	1	0	skip	0=no;1=yes			
+222115	Oil	Second limit of oil dilution exceeded		7	1	0	1	0	skip	0=no;1=yes			
+22211D	Oil	Mileage entry for the oil calculation		7	1	0	1	0	skip				
+222105	Oil	Request to change the area for the oil calculation		5	3	0	1	0	skip				
+222106	Oil	Area for the oil calculation		5	3	0	1	0	skip				
+222112	Oil	New setting after an oil change		7	1	0	1	0	skip				
+22228F	Oil	Oil counter setting 0		7	1	0	1	0	skip				
+222290	Oil	Oil counter setting 1		7	1	0	1	0	skip				
+222291	Oil	Oil counter setting 2		7	1	0	1	0	skip				
+222292	Oil	Oil counter setting 3		7	1	0	1	0	skip				
+222162	Speed and position sensors	Losses of the engine speed signal		0	16	0	1	0	read				
+222161	Speed and position sensors	Engine speed sensor signal		7	1	0	1	0	skip				
+222163	Speed and position sensors	Engine rotation angle	°	0	16	0	0.02	0	skip				
+222014	Speed and position sensors	Match of crankshaft and camshaft		7	1	0	1	0	read				
+222016	Speed and position sensors	Match of the engine speed sensor		7	1	0	1	0	read				
+222030	Speed and position sensors	Requested camshaft angle	°	0	16	0	0.02	0	skip				
+222031	Speed and position sensors	Actual camshaft angle	°	0	16	0	0.02	0	skip				
+222033	Speed and position sensors	Camshaft angle control	%	0	16	0	0.01	0	skip				
+22215F	Speed and position sensors	Camshaft signal		7	1	0	1	0	skip				
+222241	Speed and position sensors	Comparison of camshaft edges allowed		7	1	0	1	0	skip				
+222242	Speed and position sensors	Stored camshaft edge 0	°	0	16	0	0.02	0	skip				
+222243	Speed and position sensors	Stored camshaft edge 1	°	0	16	0	0.02	0	skip				
+222244	Speed and position sensors	Stored camshaft edge 2	°	0	16	0	0.02	0	skip				
+222245	Speed and position sensors	Stored camshaft edge 3	°	0	16	0	0.02	0	skip				
+222232	Speed and position sensors	Successful cylinder recognitions at idle 1		0	16	0	1	0	skip				
+222238	Speed and position sensors	Successful cylinder recognitions at idle 2		0	16	0	1	0	skip				
+222233	Speed and position sensors	Confirmed cylinder recognitions while driving		0	16	0	1	0	skip				
+222234	Speed and position sensors	Failed cylinder recognitions		0	16	0	1	0	skip				
+222235	Speed and position sensors	Counter of cylinder recognition		0	16	0	1	0	skip				
+222236	Speed and position sensors	Counter of cylinder recognition at idle		0	16	0	1	0	skip				
+222239	Speed and position sensors	Undecided cylinder recognitions		0	16	0	1	0	skip				
+22223A	Speed and position sensors	Undecided cylinder recognitions while driving		0	16	0	1	0	skip				
+22223B	Speed and position sensors	Corrections of the cylinder order while driving		0	16	0	1	0	skip				
+222141	Speed and position sensors	Crankshaft correction, half turn 1		0	16	0	1	0	skip				
+222143	Speed and position sensors	Crankshaft correction, half turn 2		0	16	0	1	0	skip				
+222142	Speed and position sensors	Crankshaft correction confirmed		7	1	0	1	0	skip				
+222144	Speed and position sensors	Counter of crankshaft learning	TDC	0	16	0	1	0	skip				
+222145	Speed and position sensors	Correction of the force calculation, cylinders 1 and 4		0	16	0	1	0	skip				
+222146	Speed and position sensors	Correction of the force calculation, cylinders 2 and 3		0	16	0	1	0	skip				
+222147	Speed and position sensors	State of crankshaft learning		6	2	0	1	0	skip				
+222154	Speed and position sensors	Counter of slow crankshaft learning	TDC	0	16	0	1	0	skip				
+222155	Speed and position sensors	Counter of fast crankshaft learning	TDC	0	16	0	1	0	skip				
+222156	Speed and position sensors	Last learned crankshaft value		5	3	0	1	0	skip				
+222158	Speed and position sensors	Slow crankshaft learning, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+222159	Speed and position sensors	Slow crankshaft learning, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+22215A	Speed and position sensors	Counter of half turn learning	TDC	0	16	0	1	0	skip				
+22215B	Speed and position sensors	State of half turn learning		7	1	0	1	0	skip				
+22215C	Speed and position sensors	Smoothed learned crankshaft value		0	16	0	1	-32768	skip				
+22215D	Speed and position sensors	Learned crankshaft correction		0	16	0	1	-32768	skip				
+222165	Speed and position sensors	Fast crankshaft learning done		7	1	0	1	0	skip				
+22215E	Speed and position sensors	Distance since the force measurement was set	m	0	24	0	0.2777777778	0	skip				
+222148	Speed and position sensors	Crankshaft learning, speed zone 1, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+222149	Speed and position sensors	Crankshaft learning, speed zone 1, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+22214A	Speed and position sensors	Crankshaft learning, speed zone 2, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+22214B	Speed and position sensors	Crankshaft learning, speed zone 2, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+22214C	Speed and position sensors	Crankshaft learning, speed zone 3, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+22214D	Speed and position sensors	Crankshaft learning, speed zone 3, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+22214E	Speed and position sensors	Crankshaft learning, speed zone 4, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+22214F	Speed and position sensors	Crankshaft learning, speed zone 4, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+222150	Speed and position sensors	Crankshaft learning, speed zone 5, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+222151	Speed and position sensors	Crankshaft learning, speed zone 5, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+222152	Speed and position sensors	Crankshaft learning, speed zone 6, cylinders 1 and 4		0	32	1	1	-2147483648	skip				
+222153	Speed and position sensors	Crankshaft learning, speed zone 6, cylinders 2 and 3		0	32	1	1	-2147483648	skip				
+22201E	Air conditioning and heating	Air conditioning state		7	1	0	1	0	skip				
+222092	Air conditioning and heating	Request for air conditioning		7	1	0	1	0	skip	0=no;1=yes			
+222229	Air conditioning and heating	Detected request for air conditioning		7	1	0	1	0	skip				
+22222A	Air conditioning and heating	Air conditioning pressure	bar	0	16	0	0.1	0	skip				
+22200D	Air conditioning and heating	Air conditioning pressure sensor voltage	V	0	16	0	0.01	0	skip				
+222093	Air conditioning and heating	Air conditioning pressure trial		6	2	0	1	0	skip				
+222094	Air conditioning and heating	Air conditioning blocked by the car		7	1	0	1	0	skip	0=no;1=yes			
+222095	Air conditioning and heating	Air conditioning blocked by the engine		7	1	0	1	0	skip	0=no;1=yes			
+222098	Air conditioning and heating	Raised idle for air conditioning	rpm	0	16	0	0.25	0	read				
+22204A	Air conditioning and heating	Requests for the radiator fan		0	0	0	1	0	skip				
+22218A	Air conditioning and heating	Auxiliary heating 1		7	1	0	1	0	skip				
+22218B	Air conditioning and heating	Auxiliary heating 2		7	1	0	1	0	skip				
+22218C	Air conditioning and heating	Auxiliary heating 3		7	1	0	1	0	skip				
+22218D	Air conditioning and heating	Auxiliary heating level		5	3	0	1	0	skip				
+22218E	Air conditioning and heating	Request to hold auxiliary heating		7	1	0	1	0	skip				
+22218F	Air conditioning and heating	Request to switch auxiliary heating off		7	1	0	1	0	skip				
+222191	Air conditioning and heating	Auxiliary heating power	W	0	16	0	10	0	skip				
+222192	Air conditioning and heating	Cabin fan for auxiliary heating		7	1	0	1	0	skip				
+222193	Air conditioning and heating	Cabin fan request		0	8	0	1	0	skip				
+222194	Air conditioning and heating	Number of auxiliary heating relays		0	8	0	1	0	skip				
+222195	Air conditioning and heating	Raised idle for auxiliary heating		7	1	0	1	0	skip				
+222187	Air conditioning and heating	Auxiliary heating switched off		7	1	0	1	0	skip				
+22202E	Pedals and gearbox	Accelerator position		0	16	0	0.00125	0	skip				
+22200B	Pedals and gearbox	Accelerator voltage, sensor 1	mV	0	16	0	1	0	skip				
+22200C	Pedals and gearbox	Accelerator voltage, sensor 2	mV	0	16	0	1	0	skip				
+22205D	Pedals and gearbox	Feet off the pedals		7	1	0	1	0	skip				
+22200F	Pedals and gearbox	Overall brake pedal state		4	4	0	1	0	skip	1=pressed			
+222025	Pedals and gearbox	Brake pedal, switch 1		6	2	0	1	0	skip	2=pressed			
+222026	Pedals and gearbox	Brake pedal, switch 2		6	2	0	1	0	skip	2=pressed			
+22206A	Pedals and gearbox	Stuck brake switch 1	s	0	16	0	1	0	skip				
+22206B	Pedals and gearbox	Stuck brake switch 2	s	0	16	0	1	0	skip				
+222036	Pedals and gearbox	Conflicts of accelerator and brake		0	8	0	1	0	skip				
+222059	Pedals and gearbox	Clutch pedal		7	1	0	1	0	skip	0=released;1=pressed			
+22222C	Pedals and gearbox	Beginning of clutch travel, safeguard		6	2	0	1	0	skip				
+22222D	Pedals and gearbox	Beginning of clutch travel		6	2	0	1	0	skip				
+222C03	Pedals and gearbox	Requested gear		5	3	0	1	-1	skip				
+222C04	Pedals and gearbox	Engaged gear		5	3	0	1	-1	skip				
+222C2C	Pedals and gearbox	Full throttle with automatic gearbox		7	1	0	1	0	skip				
+222096	Pedals and gearbox	Automatic gearbox allows starting		6	2	0	1	0	skip	3=unavailable			
+222097	Pedals and gearbox	Automatic gearbox allows starting through the unit		6	2	0	1	0	skip	3=unavailable			
+222039	Pedals and gearbox	Cruise control buttons on the steering wheel	mV	0	16	0	1	0	skip				
+22203C	Pedals and gearbox	Cruise control on		7	1	0	1	0	skip	0=off;1=on			
+22203F	Pedals and gearbox	Speed limiter on		7	1	0	1	0	skip	0=off;1=on			
+222261	Pedals and gearbox	Power steering pressure		7	1	0	1	0	skip				
+222004	Torque	Estimated torque	Nm	0	16	0	0.03125	-400	skip				
+222037	Torque	Torque without gearbox intervention	Nm	0	16	0	0.03125	-400	skip				
+222044	Torque	Drive demand		0	16	0	0.00125	0	skip				
+222061	Torque	Target torque of the driver	Nm	0	16	0	0.03125	-400	skip				
+222062	Torque	Requested torque of the driver	Nm	0	16	0	0.03125	-400	skip				
+222063	Torque	Smallest torque	Nm	0	16	0	0.03125	-400	skip				
+222064	Torque	Largest torque	Nm	0	16	0	0.03125	-400	skip				
+222065	Torque	Largest torque with limitation	Nm	0	16	0	0.03125	-400	skip				
+222066	Torque	Torque losses	Nm	0	16	0	0.03125	0	skip				
+222067	Torque	Resulting torque, gross	Nm	0	16	0	0.03125	0	skip				
+222068	Torque	Resulting torque, target	Nm	0	16	0	0.03125	0	skip				
+222069	Torque	Resulting torque, demand	Nm	0	16	0	0.03125	0	skip				
+222190	Torque	Torque monitoring		0	8	0	1	0	skip				
+222201	Torque	Near faults of torque execution		0	16	0	1	0	skip				
+222202	Torque	Near faults of torque demand		0	16	0	1	0	skip				
+222042	Car equipment	Setting: air conditioning		7	1	0	1	0	skip	0=absent;1=present			
+222043	Car equipment	Setting: air conditioning pressure sensor		7	1	0	1	0	skip	0=absent;1=present			
+222051	Car equipment	Speed unit on the display		7	1	0	1	0	skip				
+22206D	Car equipment	Setting: clutch switch		7	1	0	1	0	skip				
+22206E	Car equipment	Setting: brake switch		7	1	0	1	0	skip	0=absent;1=present			
+222081	Car equipment	Setting: automatic gearbox		7	1	0	1	0	skip	0=absent;1=present			
+222082	Car equipment	Setting: adaptive cruise control		7	1	0	1	0	skip	0=absent;1=present			
+222083	Car equipment	Setting: speed limiter		7	1	0	1	0	skip	0=absent;1=present			
+222084	Car equipment	Setting: fuse box in the engine bay		7	1	0	1	0	skip	0=absent;1=present			
+222085	Car equipment	Setting: body electronics		7	1	0	1	0	skip	0=absent;1=present			
+222087	Car equipment	Setting: instrument panel		7	1	0	1	0	skip	0=absent;1=present			
+222088	Car equipment	Setting: ABS and ESP		7	1	0	1	0	skip	0=absent;1=present			
+22209B	Car equipment	Setting: accessory idle		7	1	0	1	0	skip				
+22219B	Car equipment	Highest speed for accessories	km/h	0	16	0	0.01	0	skip				
+22219C	Car equipment	Accessory idle fault		0	1	0	1	0	skip				
+22201C	Internal states and tests	State of internal supervision		0	8	0	1	0	skip				
+22202D	Internal states and tests	Protective mode		7	1	0	1	0	skip				
+22205C	Internal states and tests	Readiness of self-tests		6	2	0	1	0	skip				
+222090	Internal states and tests	Detected impact from the airbag		0	8	0	1	0	skip	15=not detected;240=detected			
+222091	Internal states and tests	Remembered impact from the airbag		0	8	0	1	0	skip				
+222166	Internal states and tests	Component trials allowed		7	1	0	1	0	skip				
+222875	Internal states and tests	Reasons why component trials are blocked		0	0	0	1	0	skip				
+22219D	Internal states and tests	Km for the lamp	km	0	16	0	1	0	skip				
+22219E	Internal states and tests	Km offset for tests	km	0	16	0	1	0	skip				
+22219F	Internal states and tests	Km at the end of the test	km	0	24	0	1	0	skip				
+22EF02	Internal states and tests	Fault the stored state belongs to		0	16	0	1	0	skip				
+22EF04	Internal states and tests	Load at the stored fault	%	0	8	0	0.3921568627	0	skip				
+22EF31	Internal states and tests	Km since faults were cleared (stored state)	km	0	16	0	1	0	skip				
+22F401	Internal states and tests	Number of faults and the lamp		0	0	0	1	0	skip				
+22F404	Internal states and tests	Engine load (OBD)	%	0	8	0	0.3921568997	0	skip				
+22F41C	Internal states and tests	OBD standard		0	8	0	1	0	skip				
+22F421	Internal states and tests	Km with the lamp on	km	0	16	0	1	0	skip				
+22F430	Internal states and tests	Warm-ups since faults were cleared		0	8	0	1	0	skip				
+22F431	Internal states and tests	Km since faults were cleared	km	0	16	0	1	0	skip				
+22F441	Internal states and tests	Tests in this drive		0	0	0	1	0	skip				
+22F806	Internal states and tests	Program checksums		0	0	0	1	0	skip				
+22FD41	Internal states and tests	Internal check of the unit		0	0	0	1	0	skip				
+22FD42	Internal states and tests	Safety record 1, circumstances		0	0	0	1	0	skip				
+22FD43	Internal states and tests	Safety record 1		0	0	0	1	0	skip				
+22FD4D	Internal states and tests	Safety record 2, circumstances		0	0	0	1	0	skip				
+22FD4E	Internal states and tests	Safety record 2		0	0	0	1	0	skip				
+22FD59	Internal states and tests	Safety record 3		0	0	0	1	0	skip				
+22F0FF	Internal states and tests	Unit reset mark		0	16	0	1	0	skip				
+222248	Internal states and tests	Immobilizer, connection fault		7	1	0	1	0	never				
+222249	Internal states and tests	Immobilizer, unit locked		7	1	0	1	0	never				
+22224A	Internal states and tests	Immobilizer, unit protected		7	1	0	1	0	never				
+22224B	Internal states and tests	Immobilizer, memory fault		7	1	0	1	0	never				
+22224C	Internal states and tests	Immobilizer, key learned		7	1	0	1	0	never				
+22F187	Internal states and tests	Spare part number		0	0	0	1	0	never				
+22F18E	Internal states and tests	Manufacturer assembly number		0	0	0	1	0	never				
+22F190	Internal states and tests	Car VIN		0	0	0	1	0	never				
+22F802	Internal states and tests	Car VIN (OBD)		0	0	0	1	0	never				
+22F804	Internal states and tests	Program designation		0	0	0	1	0	never				

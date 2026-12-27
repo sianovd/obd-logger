@@ -9,7 +9,7 @@ namespace ObdLogger;
 /// </summary>
 public sealed class IdleVacuum
 {
-    public const string Trouble = "podtlak";
+    public const string Trouble = "vacuum";
     static readonly TimeSpan Stretch = TimeSpan.FromSeconds(2), Gap = TimeSpan.FromSeconds(1.5);
     const int StretchesNeeded = 3;
     /// <summary>Drives that teach what is normal, and the last ones that all have to be worse.</summary>
@@ -33,17 +33,17 @@ public sealed class IdleVacuum
     {
         switch (name)
         {
-            case "otacky": rpm = value; break;
-            case "rychlost": speed = value; break;
-            case "chladivo": coolant = value; break;
-            case "jede_na_lpg":
+            case "engine_speed": rpm = value; break;
+            case "speed": speed = value; break;
+            case "coolant": coolant = value; break;
+            case "on_lpg":
                 if (onGas != (value == 1)) calm.Clear();
                 onGas = value == 1;
                 break;
-            case "zvyseny_volnobeh_kvuli_klimatizaci": cooling = value > 0; break;
+            case "raised_idle_for_air_conditioning": cooling = value > 0; break;
             // The maker's value is in millibars.
-            case "atmosfericky_tlak_222009": barometer = value / 10; break;
-            case "tlak_sani": Pressure(at, value); return;
+            case "atmospheric_pressure_222009": barometer = value / 10; break;
+            case "intake_pressure": Pressure(at, value); return;
             default: return;
         }
         if (!Idles) calm.Clear();
@@ -76,15 +76,15 @@ public sealed class IdleVacuum
     }
 
     public static string Advice((double Normal, double Now) w) =>
-        $"Na volnoběh má podtlak {w.Now:0} kPa, dřív {w.Normal:0} kPa. Může to být falešný vzduch, seřízení ventilů nebo slabší komprese. Nech to zkontrolovat.";
+        Say.With($"At idle the vacuum is {w.Now:0} kPa, before it was {w.Normal:0} kPa. It may be false air, valve adjustment or weaker compression. Have it checked.");
 
     /// <summary>The sentence for the summary of a drive.</summary>
     public string? Told()
     {
         List<string> parts = [];
-        if (Petrol is { } p) parts.Add($"{p:0} kPa na benzín");
-        if (Gas is { } g) parts.Add($"{g:0} kPa na LPG");
-        return parts.Count == 0 ? null : $"Podtlak v sání na volnoběh: {string.Join(", ", parts)}. Čím větší, tím líp motor těsní.";
+        if (Petrol is { } p) parts.Add(Say.With($"{p:0} kPa on petrol"));
+        if (Gas is { } g) parts.Add(Say.With($"{g:0} kPa on LPG"));
+        return parts.Count == 0 ? null : Say.With($"Intake vacuum at idle: {string.Join(", ", parts)}. The higher, the better the engine seals.");
     }
 
     // What a device remembers between drives

@@ -1,0 +1,6 @@
+{
+  "kind": "car",
+  "name": "Lada 2112",
+  "parts": ["make-lada", "type-lada-2112", "engine-vaz-2112"],
+  "fuel": ["petrol"]
+}

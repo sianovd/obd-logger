@@ -35,7 +35,7 @@ static class AdapterFinder
         try
         {
             bluetooth.CancelDiscovery();
-            if (!bluetooth.StartDiscovery()) throw new LinkLostException("hledani Bluetooth nejde spustit");
+            if (!bluetooth.StartDiscovery()) throw new LinkLostException(Say.It("the Bluetooth search cannot be started"));
             try { await done.Task.WaitAsync(TimeSpan.FromSeconds(20), ct); } catch (TimeoutException) { }
         }
         finally
@@ -57,11 +57,11 @@ static class AdapterFinder
             using var answer = Answer(context, device, code, out var ended);
             try
             {
-                if (!device.CreateBond()) { story.Add("parovani nejde spustit"); break; }
+                if (!device.CreateBond()) { story.Add(Say.It("pairing cannot be started")); break; }
                 var how = await ended.Task.WaitAsync(TimeSpan.FromSeconds(20), ct);
-                story.Add($"{code}: {how}{(answer.Asked ? "" : ", na kod se nezeptal")}");
+                story.Add($"{code}: {how}{(answer.Asked ? "" : Say.It(", it did not ask for the code"))}");
             }
-            catch (TimeoutException) { story.Add($"{code}: bez odpovedi"); }
+            catch (TimeoutException) { story.Add(Say.With($"{code}: no reply")); }
             await Task.Delay(1000, ct);
         }
         return string.Join("; ", story);
@@ -81,8 +81,8 @@ static class AdapterFinder
                 return device.SetPin(System.Text.Encoding.ASCII.GetBytes(code));
             }
             var state = (Bond)intent.GetIntExtra(BluetoothDevice.ExtraBondState, 0);
-            if (state == Bond.Bonded) over.TrySetResult("sparovano");
-            else if (state == Bond.None) over.TrySetResult($"odmitnuto ({intent.GetIntExtra("android.bluetooth.device.extra.REASON", 0)})");
+            if (state == Bond.Bonded) over.TrySetResult(Say.It("paired successfully"));
+            else if (state == Bond.None) over.TrySetResult(Say.With($"refused ({intent.GetIntExtra("android.bluetooth.device.extra.REASON", 0)})"));
             return false;
         }), Filter(BluetoothDevice.ActionPairingRequest, BluetoothDevice.ActionBondStateChanged));
         return answer;

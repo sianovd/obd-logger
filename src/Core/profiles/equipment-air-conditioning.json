@@ -1,0 +1,7 @@
+{
+  "kind": "equipment",
+  "name": "Air conditioning",
+  "upkeep": [
+    { "id": "air_conditioning", "name": "Air conditioning service", "every_months": 24 }
+  ]
+}

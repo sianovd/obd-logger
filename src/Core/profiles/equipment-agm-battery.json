@@ -1,0 +1,6 @@
+{
+  "kind": "equipment",
+  "name": "AGM battery",
+  "battery": "AGM",
+  "sources": ["Charge by voltage: technical guide of Banner."]
+}

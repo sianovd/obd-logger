@@ -4,6 +4,7 @@
     <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>ObdLogger.App</RootNamespace>
+    <!-- Installed copies know the application, its icon on the home screen and its daily job by these two names. -->
     <AssemblyName>DaciaObd</AssemblyName>
     <ApplicationId>cz.osobni.daciaobd</ApplicationId>
     <ApplicationVersion>11</ApplicationVersion>

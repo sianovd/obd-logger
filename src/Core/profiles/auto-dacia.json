@@ -1,8 +1,0 @@
-{
-  "druh": "auto",
-  "nazev": "Dacia Logan",
-  "casti": ["znacka-dacia", "typ-dacia-logan-mcv2", "motor-renault-d4f", "vybava-lpg", "vybava-klimatizace", "vybava-posilovac", "vybava-dalkovy-klic", "vybava-baterie-agm"],
-  "udrzba": [
-    { "id": "baterie_klice", "k_tomu": "Typ CR2016." }
-  ]
-}

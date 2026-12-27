@@ -30,7 +30,7 @@ sealed class ChartStack
         (this.car, this.live) = (car, live);
         moment = Ui.Text(parent, 14, Ui.Soft, below: 8);
         more = new ComboBox { Width = 340, HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 12), IsEditable = false, FontSize = 14 };
-        System.Windows.Automation.AutomationProperties.SetName(more, "Přidat graf další hodnoty");
+        System.Windows.Automation.AutomationProperties.SetName(more, Say.It("Add a chart of another value"));
         more.SelectionChanged += (_, _) => { if (more.SelectedItem is Other { Chart: not null } other) more.Dispatcher.BeginInvoke(() => Add(other)); };
         parent.Children.Add(more);
         parent.Children.Add(body);
@@ -80,11 +80,11 @@ sealed class ChartStack
         var others = names.Where(n => !drawn.Contains(n)).Select(n =>
         {
             var value = byName.GetValueOrDefault(n);
-            var title = value?.Name ?? n.Replace('_', ' ');
-            return new Other(title, new Chart(title, value?.Unit ?? "", "0.##", 1, new Line(n, title)));
-        }).OrderBy(o => o.Text, StringComparer.Create(Ui.Czech, true)).ToList();
+            var title = value?.Title ?? Say.It(n.Replace('_', ' '));
+            return new Other(title, new Chart(title, Say.It(value?.Unit ?? ""), "0.##", 1, new Line(n, title)));
+        }).OrderBy(o => o.Text, StringComparer.Create(Say.Culture, true)).ToList();
         more.Items.Clear();
-        more.Items.Add(new Other($"Přidat graf další hodnoty ({others.Count})", null));
+        more.Items.Add(new Other(Say.With($"Add a chart of another value ({others.Count})"), null));
         foreach (var other in others) more.Items.Add(other);
         more.SelectedIndex = 0;
         more.Show(others.Count > 0);
@@ -108,8 +108,8 @@ sealed class ChartStack
 
     void Redraw()
     {
-        moment.Text = pointed is { } p ? $"Čas {Clock(Time(p))}" + (zoom is null ? "" : ". Dvojklik vrátí celý záznam.")
-            : zoom is not null ? "Dvojklik do grafu vrátí celý záznam." : "Najeď myší a uvidíš hodnoty v tom okamžiku. Tažením úsek přiblížíš. Svislá čára: červená je vynechání, žlutá je tvoje poznámka.";
+        moment.Text = pointed is { } p ? Say.With($"Time {Clock(Time(p))}") + (zoom is null ? "" : Say.It(". A double click shows the whole recording again."))
+            : zoom is not null ? Say.It("A double click on a chart shows the whole recording again.") : Say.It("Move the mouse over a chart to see the values at that moment. Drag to zoom in. Vertical line: red is a misfire, yellow is your note.");
         foreach (var view in views)
         {
             view.Show(history is null || view.Chart.Lines.Any(l => history.At(l.Name, float.MaxValue, float.PositiveInfinity) is not null));
@@ -133,7 +133,7 @@ sealed class ChartStack
             Margin = new(0, 0, 0, 12);
             Cursor = Cursors.Cross;
             ClipToBounds = true;
-            System.Windows.Automation.AutomationProperties.SetName(this, $"Graf: {chart.Title}");
+            System.Windows.Automation.AutomationProperties.SetName(this, Say.With($"Chart: {chart.Title}"));
         }
 
         double PlotRight => Math.Max(Left + 1, ActualWidth - RightEdge);
@@ -160,7 +160,7 @@ sealed class ChartStack
 
         double Write(DrawingContext canvas, string text, double x, double y, double size, Brush color, TextAlignment align = TextAlignment.Left, bool bold = false)
         {
-            var words = new FormattedText(text, Ui.Czech, FlowDirection.LeftToRight, bold ? Bold : Plain, size, color, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var words = new FormattedText(text, Say.Culture, FlowDirection.LeftToRight, bold ? Bold : Plain, size, color, VisualTreeHelper.GetDpi(this).PixelsPerDip);
             canvas.DrawText(words, new(align switch { TextAlignment.Right => x - words.Width, TextAlignment.Center => x - words.Width / 2, _ => x }, y - words.Height / 2));
             return words.WidthIncludingTrailingWhitespace;
         }
@@ -185,11 +185,11 @@ sealed class ChartStack
                     x += 16 + Write(canvas, line.Label, x + 16, 38, 14, Ui.Soft) + 6;
                 }
                 if (pointed is null && !stack.live) continue;
-                x += Write(canvas, history?.At(line.Name, (float)(pointed ?? to)) is { } v ? $"{v.ToString(Chart.Format, Ui.Czech)} {Chart.Unit}" : "–", x, 38, 16, Ui.Ink, bold: true) + 20;
+                x += Write(canvas, history?.At(line.Name, (float)(pointed ?? to)) is { } v ? $"{v.ToString(Chart.Format, Say.Culture)} {Chart.Unit}" : "–", x, 38, 16, Ui.Ink, bold: true) + 20;
             }
 
             var all = lines.SelectMany(l => l.Points).Select(p => (double)p.Value).ToList();
-            if (all.Count == 0) { Write(canvas, "Tady nejsou žádné hodnoty", (Left + right) / 2, (Top + bottom) / 2, 14, Ui.Soft, TextAlignment.Center); return; }
+            if (all.Count == 0) { Write(canvas, Say.It("There are no values here"), (Left + right) / 2, (Top + bottom) / 2, 14, Ui.Soft, TextAlignment.Center); return; }
             var (low, high, step) = Chart.Scale(all.Min(), all.Max(), Chart.Least);
             double Y(double v) => bottom - (v - low) / (high - low) * (bottom - Top);
             double X(double t) => Left + (t - from) / (to - from) * (right - Left);
@@ -198,7 +198,7 @@ sealed class ChartStack
             for (var v = low; v <= high + step / 2; v += step)
             {
                 canvas.DrawLine(Of(Ui.Grid, 1), new(Left, Y(v)), new(right, Y(v)));
-                Write(canvas, v.ToString(step < 0.1 ? "0.00" : step < 1 ? "0.0" : "0", Ui.Czech), Left - 8, Y(v), 12, Ui.Soft, TextAlignment.Right);
+                Write(canvas, v.ToString(step < 0.1 ? "0.00" : step < 1 ? "0.0" : "0", Say.Culture), Left - 8, Y(v), 12, Ui.Soft, TextAlignment.Right);
             }
             Write(canvas, Clock(from), Left, bottom + 14, 12, Ui.Soft);
             Write(canvas, Clock(to), right, bottom + 14, 12, Ui.Soft, TextAlignment.Right);
@@ -239,7 +239,7 @@ sealed class ChartStack
 
 sealed class ChartsPage : IPage
 {
-    static readonly (string Name, double Seconds)[] Spans = [("30 s", 30), ("2 min", 120), ("10 min", 600), ("Celá jízda", double.MaxValue)];
+    static (string Name, double Seconds)[] Spans => [("30 s", 30), ("2 min", 120), ("10 min", 600), (Say.It("Whole drive"), double.MaxValue)];
     readonly Session session;
     readonly Library library;
     readonly StackPanel place = new();
@@ -262,7 +262,7 @@ sealed class ChartsPage : IPage
 
     public void Reload()
     {
-        title.Text = session.Running && !session.Checking ? "Živé grafy" : session.History is null ? "Grafy" : "Grafy poslední jízdy";
+        title.Text = session.Running && !session.Checking ? Say.It("Live charts") : session.History is null ? Say.It("Charts") : Say.It("Charts of the last drive");
         Refresh();
     }
 

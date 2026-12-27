@@ -1,0 +1,7 @@
+{
+  "kind": "equipment",
+  "name": "Power steering",
+  "upkeep": [
+    { "id": "power_steering", "name": "Power steering fluid and hoses", "area": "Chassis and steering", "note": "Checked for level and leaks." }
+  ]
+}

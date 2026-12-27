@@ -19,6 +19,8 @@ public sealed record CarValue(string Id, string Group, string Name, string Unit,
     /// <summary>Place among the main values.</summary>
     public int Turn { get; init; }
     public bool NameIsShared { get; init; }
+    /// <summary>The name in the language of the owner.</summary>
+    public string Title => Say.It(Name);
 
     public bool IsMain => Key != "";
     public bool IsMakers => Id.Length == 6;
@@ -36,8 +38,8 @@ public sealed record CarValue(string Id, string Group, string Name, string Unit,
         return number * Factor + Offset;
     }
 
-    public string Show(double value) => States.TryGetValue((int)value, out var state) ? state
-        : $"{value.ToString(Math.Abs(Factor) >= 1 ? "0" : Math.Abs(value) >= 100 ? "0.#" : "0.##", CultureInfo.GetCultureInfo("cs-CZ"))} {Unit}".TrimEnd();
+    public string Show(double value) => States.TryGetValue((int)value, out var state) ? Say.It(state)
+        : $"{value.ToString(Math.Abs(Factor) >= 1 ? "0" : Math.Abs(value) >= 100 ? "0.#" : "0.##", Say.Culture)} {Say.It(Unit)}".TrimEnd();
 
     public string RecordedAs => IsMain ? Key : NameIsShared ? $"{Slug(Name)}_{Id.ToLowerInvariant()}" : Slug(Name);
 
@@ -45,7 +47,7 @@ public sealed record CarValue(string Id, string Group, string Name, string Unit,
     public Signal ToSignal() => new(IsMakers ? Id : Id[2..], RecordedAs, RecordedUnit, ReplyLength ?? Length, Speed, d => Decode(d) ?? double.NaN);
 
     /// <summary>The main values keep the plain units older recordings have.</summary>
-    string RecordedUnit => !IsMain ? Unit : Key.StartsWith("vynechani") ? "pocet" : Key.EndsWith("_lpg") ? "0/1" : Unit switch { "ot./min" => "1/min", "°C" => "C", "°" => "deg", _ => Unit };
+    string RecordedUnit => !IsMain ? Unit : Key.StartsWith("misfires") ? "count" : Key.EndsWith("_lpg") ? "0/1" : Unit switch { "rpm" => "1/min", "°C" => "C", "°" => "deg", _ => Unit };
 
     static string Slug(string name)
     {

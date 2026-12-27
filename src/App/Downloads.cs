@@ -50,11 +50,11 @@ sealed class Downloads(Context context) : IRecordingStore, IFiles
 
     public List<SavedRecording> List() =>
         // Up to version 1.6 every recording was called after the Dacia. The date decides the order, not the word before it.
-        [.. Query("dacia-%.csv").Concat(Query(Recording.NamePrefix + "%.csv")).Select(f => new SavedRecording(f.Name[..^4], f.Bytes)).OrderByDescending(r => r.Name[(r.Name.IndexOf('-') + 1)..], StringComparer.Ordinal)];
+        [.. Named(Recording.NamePrefix, "%.csv").Select(f => new SavedRecording(f.Name[..^4], f.Bytes)).OrderByDescending(r => r.Name[(r.Name.IndexOf('-') + 1)..], StringComparer.Ordinal)];
 
     /// <summary>Notes written outside a recording; the others travel with theirs.</summary>
     public List<SavedNote> LooseNotes() =>
-        [.. Query("poznamka-%.json").OrderByDescending(f => f.Name, StringComparer.Ordinal).Take(20).Select(f => new SavedNote(f.Name[..^5], TextOf(f.Uri)))];
+        [.. Named(OwnerNote.Prefix, "%.json").OrderByDescending(f => f.Name[(f.Name.IndexOf('-') + 1)..], StringComparer.Ordinal).Take(20).Select(f => new SavedNote(f.Name[..^5], TextOf(f.Uri)))];
 
     string TextOf(Android.Net.Uri file)
     {
@@ -70,9 +70,9 @@ sealed class Downloads(Context context) : IRecordingStore, IFiles
     /// <param name="after">Name of the last recording that was already sent, or null for all.</param>
     public Android.Net.Uri PackAll(string? after)
     {
-        foreach (var old in Query("vsechny-jizdy-%.zip")) resolver.Delete(old.Uri, null, null);
+        foreach (var old in Named("all-drives-", "%.zip")) resolver.Delete(old.Uri, null, null);
         var sent = after is null ? [] : List().SkipWhile(r => r.Name != after).Select(r => r.Name).ToHashSet();
-        return Pack($"vsechny-jizdy-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}", Query("%").Select(f => f.Name)
+        return Pack($"all-drives-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}", Query("%").Select(f => f.Name)
             .Where(f => (f.EndsWith(".csv", StringComparison.Ordinal) || f.EndsWith(".json", StringComparison.Ordinal)) && f != RecordingService.Current + ".csv" && f != RecordingService.Current + ".json"
                 && !sent.Any(s => f.StartsWith(s, StringComparison.Ordinal))));
     }
@@ -110,11 +110,11 @@ sealed class Downloads(Context context) : IRecordingStore, IFiles
         {
             JsonNode? info;
             using (var reader = new StreamReader(resolver.OpenInputStream(file.Uri)!)) 
-                try { info = JsonNode.Parse(await reader.ReadToEndAsync()); }
+                try { info = Former.Json(JsonNode.Parse(await reader.ReadToEndAsync())); }
                 catch (System.Text.Json.JsonException) { continue; }
-            if (info?["pocasi"] is not JsonObject waiting || !PhoneWeather.IsWaiting(waiting)) continue;
+            if (info?["weather"] is not JsonObject waiting || !PhoneWeather.IsWaiting(waiting)) continue;
             if (await PhoneWeather.FetchAsync(waiting, default) is not { } found) return;
-            info["pocasi"] = found;
+            info["weather"] = found;
             WriteInfo(file.Name[..^5], info.ToJsonString(new() { WriteIndented = true }));
         }
     }
@@ -130,10 +130,13 @@ sealed class Downloads(Context context) : IRecordingStore, IFiles
             values.Put("_data", Path.Combine(OldFolder, file));
         }
         else values.Put("relative_path", Folder);
-        return resolver.Insert(Collection, values) ?? throw new IOException($"Soubor {file} nejde vytvorit.");
+        return resolver.Insert(Collection, values) ?? throw new IOException(Say.With($"The file {file} cannot be created."));
     }
 
     Android.Net.Uri? Find(string file) => Query(file).Select(f => f.Uri).FirstOrDefault();
+
+    /// <summary>Files whose name begins this way now or did formerly.</summary>
+    IEnumerable<(string Name, long Bytes, Android.Net.Uri Uri)> Named(string start, string rest) => Former.Names(start).Prepend(start).SelectMany(n => Query(n + rest));
 
     List<(string Name, long Bytes, Android.Net.Uri Uri)> Query(string pattern)
     {

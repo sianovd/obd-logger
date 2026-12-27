@@ -1,0 +1,6 @@
+{
+  "kind": "make",
+  "name": "Dacia and Renault",
+  "protocols": ["6"],
+  "ident_request": "2180"
+}

@@ -10,7 +10,7 @@ public abstract class RecordingTest
         Func<CancellationToken, Task<JsonObject>>? weather = null)
     {
         var store = new MemoryStore();
-        var recording = new Recording(car.Connect, store, () => "test", weather ?? (_ => Task.FromResult(new JsonObject { ["teplota_C"] = 3 })), Garage.Of(Cars.Dacia));
+        var recording = new Recording(car.Connect, store, () => "test", weather ?? (_ => Task.FromResult(new JsonObject { ["temperature_C"] = 3 })), Garage.Of(Cars.Dacia));
         if (watch is not null) recording.Changed += watch;
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
         await recording.RunAsync(stop.Token).WaitAsync(TimeSpan.FromSeconds(seconds + 25));
@@ -24,10 +24,10 @@ public abstract class RecordingTest
     private protected static async Task BadReply(Trouble trouble, string status)
     {
         var store = await Run(new FakeCar { OnFast = n => n == 40 ? trouble : Trouble.None }, 5);
-        var bad = Of(store, "otacky").Where(r => r[8] != "ok").ToList();
+        var bad = Of(store, "engine_speed").Where(r => r[8] != "ok").ToList();
         Assert.Equal(status, Assert.Single(bad)[8]);
         Assert.Equal("", bad[0][6]);
-        Assert.Equal("ok", Of(store, "otacky")[^1][8]);
+        Assert.Equal("ok", Of(store, "engine_speed")[^1][8]);
     }
 }
 
@@ -39,16 +39,16 @@ public class WholeRecordingTests : RecordingTest
         var states = new List<RecordingState>();
         var store = await Run(new FakeCar(), 4, p => { lock (states) states.Add(p.State); });
         foreach (var s in Cars.Dacia.Standard.Concat(Cars.Dacia.Makers)) Assert.Contains(Of(store, s.Name), r => r[8] == "ok");
-        Assert.True(Of(store, "otacky").Count / 4.0 >= 5, "fast values too slow");
+        Assert.True(Of(store, "engine_speed").Count / 4.0 >= 5, "fast values too slow");
         Assert.Equal(6, store.Rows.GroupBy(r => r[3]).Max(g => g.Count()));
-        Assert.Equal("258", Of(store, "vynechani_valec_3")[0][6]);
+        Assert.Equal("258", Of(store, "misfires_cylinder_3")[0][6]);
         var info = JsonNode.Parse(store.Json)!;
-        Assert.Equal("P0420", (string)info["stav_na_zacatku"]!["chyby_ulozene"]!["kody"]![0]!);
-        Assert.Equal("P1300", (string)info["stav_na_konci"]!["freeze_frame"]!["02"]!["kod"]!);
-        Assert.Equal(42, (int)info["stav_na_konci"]!["mode_06"]![0]!["hodnota"]!);
-        Assert.Equal(3, (int)info["pocasi"]!["teplota_C"]!);
-        Assert.Equal("LPG", (string)info["palivo"]!);
-        Assert.Equal(28, (double)info["chladivo_na_zacatku_C"]!);
+        Assert.Equal("P0420", (string)info["state_at_start"]!["codes_stored"]!["codes"]![0]!);
+        Assert.Equal("P1300", (string)info["state_at_end"]!["freeze_frame"]!["02"]!["code"]!);
+        Assert.Equal(42, (int)info["state_at_end"]!["mode_06"]![0]!["value"]!);
+        Assert.Equal(3, (int)info["weather"]!["temperature_C"]!);
+        Assert.Equal("LPG", (string)info["fuel"]!);
+        Assert.Equal(28, (double)info["coolant_at_start_C"]!);
         Assert.Equal(RecordingState.Finished, states[^1]);
     }
 }
@@ -62,12 +62,12 @@ public class BrokenConnectionTests : RecordingTest
     {
         var car = new FakeCar { OnFast = n => n == 40 ? (Trouble)trouble : Trouble.None };
         var store = await Run(car, 5);
-        var gap = store.Rows.FindIndex(r => r[8] == "disconnected" && r[5] == "spojeni");
+        var gap = store.Rows.FindIndex(r => r[8] == "disconnected" && r[5] == "connection");
         Assert.True(gap > 0);
         Assert.Equal("", store.Rows[gap][6]);
-        Assert.Contains(store.Rows.Skip(gap), r => r[5] == "otacky" && r[8] == "ok");
+        Assert.Contains(store.Rows.Skip(gap), r => r[5] == "engine_speed" && r[8] == "ok");
         Assert.Equal(2, car.Connections);
-        Assert.Equal(1, (int)JsonNode.Parse(store.Json)!["pocet_obnoveni_spojeni"]!);
+        Assert.Equal(1, (int)JsonNode.Parse(store.Json)!["reconnects"]!);
     }
 }
 
@@ -89,8 +89,8 @@ public class ForgottenStopTests : RecordingTest
         _ = Task.Delay(6500).ContinueWith(_ => { car.IgnitionOn = false; car.Connects = false; });
         var store = await RunAlone(car);
         var info = JsonNode.Parse(store.Json)!;
-        Assert.StartsWith("samo", (string)info["ukonceni"]!);
-        Assert.Equal("P0420", (string)info["stav_na_konci"]!["chyby_ulozene"]!["kody"]![0]!);
+        Assert.StartsWith("by itself", (string)info["ended"]!);
+        Assert.Equal("P0420", (string)info["state_at_end"]!["codes_stored"]!["codes"]![0]!);
     }
 
     [Fact]
@@ -98,8 +98,8 @@ public class ForgottenStopTests : RecordingTest
     {
         var store = await RunAlone(new FakeCar { Connects = false });
         Assert.Single(store.Rows);
-        var only = Assert.Single(JsonNode.Parse(store.Json)!["udalosti"]!.AsArray());
-        Assert.True((int)only!["pocet"]! > 2);
+        var only = Assert.Single(JsonNode.Parse(store.Json)!["events"]!.AsArray());
+        Assert.True((int)only!["count"]! > 2);
     }
 
     [Fact]
@@ -121,9 +121,9 @@ public class BatteryTests : RecordingTest
         _ = Task.Delay(2500).ContinueWith(_ => car.Volts = 9.4);
         _ = Task.Delay(3300).ContinueWith(_ => { car.EngineRuns = true; car.Volts = 13.8; });
         var store = await Run(car, 5);
-        var start = Assert.Single(JsonNode.Parse(store.Json)!["baterie"]!["starty"]!.AsArray())!;
-        Assert.Equal(9.4, (double)start["nejmene_pri_startu_V"]!);
-        Assert.True((int)start["pocet_mereni"]! >= 5);
+        var start = Assert.Single(JsonNode.Parse(store.Json)!["battery"]!["starts"]!.AsArray())!;
+        Assert.Equal(9.4, (double)start["lowest_at_start_V"]!);
+        Assert.True((int)start["readings"]! >= 5);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class BatteryTests : RecordingTest
         b.Voltage(TimeSpan.FromSeconds(1), 13.8);
         b.Speed(TimeSpan.FromSeconds(2), 900);
         Assert.Null(b.LowestAtStart);
-        Assert.Empty(b.Summary()["starty"]!.AsArray());
+        Assert.Empty(b.Summary()["starts"]!.AsArray());
     }
 
     [Fact]
@@ -147,12 +147,12 @@ public class BatteryTests : RecordingTest
         for (var s = 101; s <= 140; s++) At(s, 0, s < 131 ? 12.8 : 12.4);
         At(141, 300, 10.9); At(142, 800, 12);
         var sum = b.Summary();
-        var starts = sum["starty"]!.AsArray();
-        Assert.Equal(12.2, (double)starts[0]!["pred_startem_V"]!);
-        Assert.Equal(9.8, (double)starts[0]!["nejmene_pri_startu_V"]!);
-        Assert.Equal(10.9, (double)starts[1]!["nejmene_pri_startu_V"]!);
-        Assert.Equal(13.7, (double)sum["dobijeni_V"]!);
-        Assert.Equal(12.4, (double)sum["po_zhasnuti_V"]!);
+        var starts = sum["starts"]!.AsArray();
+        Assert.Equal(12.2, (double)starts[0]!["before_start_V"]!);
+        Assert.Equal(9.8, (double)starts[0]!["lowest_at_start_V"]!);
+        Assert.Equal(10.9, (double)starts[1]!["lowest_at_start_V"]!);
+        Assert.Equal(13.7, (double)sum["charging_V"]!);
+        Assert.Equal(12.4, (double)sum["after_stop_V"]!);
     }
 }
 
@@ -160,26 +160,26 @@ public class NoteTests
 {
     static readonly DateTimeOffset Saved = new(2026, 12, 27, 7, 30, 20, TimeSpan.FromHours(1));
 
-    static Progress Car(RecordingState state) => new("dacia-x", state, TimeSpan.FromSeconds(100), 0,
-        new Dictionary<string, double> { ["otacky"] = 812.25 }, new Dictionary<string, double>());
+    static Progress Car(RecordingState state) => new("drive-x", state, TimeSpan.FromSeconds(100), 0,
+        new Dictionary<string, double> { ["engine_speed"] = 812.25 }, new Dictionary<string, double>());
 
     [Fact]
     public void It_carries_the_moment_of_the_first_letter_and_the_values_of_the_car()
     {
-        var n = OwnerNote.Create(" Cuká \"hodně\", do kopce\n", Saved.AddSeconds(-20), Saved, "dacia-x", Car(RecordingState.Recording));
+        var n = OwnerNote.Create(" Jerks \"a lot\", uphill\n", Saved.AddSeconds(-20), Saved, "drive-x", Car(RecordingState.Recording));
         n = JsonNode.Parse(n.ToJsonString())!.AsObject();
-        Assert.Equal("Cuká \"hodně\", do kopce", (string)n["text"]!);
-        Assert.Equal(80, (double)n["zacatek_psani_v_zaznamu_s"]!);
-        Assert.Equal(812.25, (double)n["hodnoty_z_auta"]!["otacky"]!);
-        Assert.Equal("dacia-x-poznamka-2026-12-27_07-30-20", OwnerNote.FileName("dacia-x", Saved.DateTime));
+        Assert.Equal("Jerks \"a lot\", uphill", (string)n["text"]!);
+        Assert.Equal(80, (double)n["typing_began_in_recording_s"]!);
+        Assert.Equal(812.25, (double)n["values_from_car"]!["engine_speed"]!);
+        Assert.Equal("drive-x-note-2026-12-27_07-30-20", OwnerNote.FileName("drive-x", Saved.DateTime));
     }
 
     [Fact]
     public void Stale_values_are_left_out()
     {
-        Assert.Null(OwnerNote.Create("a", Saved, Saved, "dacia-x", Car(RecordingState.Connecting))["hodnoty_z_auta"]);
-        Assert.Null(OwnerNote.Create("a", Saved, Saved, null, Car(RecordingState.Recording))["hodnoty_z_auta"]);
-        Assert.Equal("poznamka-2026-12-27_07-30-20", OwnerNote.FileName(null, Saved.DateTime));
+        Assert.Null(OwnerNote.Create("a", Saved, Saved, "drive-x", Car(RecordingState.Connecting))["values_from_car"]);
+        Assert.Null(OwnerNote.Create("a", Saved, Saved, null, Car(RecordingState.Recording))["values_from_car"]);
+        Assert.Equal("note-2026-12-27_07-30-20", OwnerNote.FileName(null, Saved.DateTime));
     }
 }
 
@@ -201,8 +201,8 @@ public class LimitedCarTests : RecordingTest
     public async Task An_adapter_that_cannot_join_requests_is_read_one_by_one()
     {
         var store = await Run(new FakeCar { JoinsRequests = false }, 4);
-        Assert.Contains(Of(store, "sonda_zadni"), r => r[8] == "ok");
-        Assert.Contains(Of(store, "chladivo"), r => r[8] == "ok");
+        Assert.Contains(Of(store, "rear_sensor"), r => r[8] == "ok");
+        Assert.Contains(Of(store, "coolant"), r => r[8] == "ok");
         Assert.Equal(1, store.Rows.GroupBy(r => r[3]).Max(g => g.Count()));
     }
 
@@ -212,9 +212,9 @@ public class LimitedCarTests : RecordingTest
         var car = new FakeCar { KnowsRenault = false };
         var store = await Run(car, 3);
         Assert.Single(car.Received, c => c == "222841");
-        Assert.Contains("odmitnuto, kod 12", store.Json);
-        Assert.Equal("nezjisteno", (string)JsonNode.Parse(store.Json)!["palivo"]!);
-        Assert.Contains(Of(store, "otacky"), r => r[8] == "ok");
+        Assert.Contains("refused, code 12", store.Json);
+        Assert.Equal("unknown", (string)JsonNode.Parse(store.Json)!["fuel"]!);
+        Assert.Contains(Of(store, "engine_speed"), r => r[8] == "ok");
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public class LimitedCarTests : RecordingTest
     {
         var car = new FakeCar { IgnitionOn = false };
         _ = Task.Delay(1500).ContinueWith(_ => car.IgnitionOn = true);
-        Assert.NotEmpty(Of(await Run(car, 5), "otacky"));
+        Assert.NotEmpty(Of(await Run(car, 5), "engine_speed"));
     }
 
     [Fact]
@@ -231,7 +231,7 @@ public class LimitedCarTests : RecordingTest
         var path = Path.Combine(Path.GetTempPath(), $"obd-{Guid.NewGuid():N}.csv");
         var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
         var csv = new CsvLog(stream, "s");
-        for (var i = 0; i < 30; i++) { csv.Write(csv.Elapsed, i, "0C", "otacky", i, "", "ok", ""); await Task.Delay(50); }
+        for (var i = 0; i < 30; i++) { csv.Write(csv.Elapsed, i, "0C", "engine_speed", i, "", "ok", ""); await Task.Delay(50); }
         var end = csv.Elapsed.TotalMilliseconds;
         // Read while the writer is still open and unflushed: what another process would find.
         using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
@@ -249,9 +249,9 @@ public class WeatherTests : RecordingTest
     [Fact]
     public async Task Failing_weather_does_not_touch_the_recording()
     {
-        var store = await Run(new FakeCar(), 2.5, weather: _ => throw new HttpRequestException("bez internetu"));
-        Assert.Contains(Of(store, "otacky"), r => r[8] == "ok");
-        Assert.Contains("nezjisteno: bez internetu", store.Json);
+        var store = await Run(new FakeCar(), 2.5, weather: _ => throw new HttpRequestException("no internet"));
+        Assert.Contains(Of(store, "engine_speed"), r => r[8] == "ok");
+        Assert.Contains("unknown: no internet", store.Json);
     }
 
     [Fact]
@@ -260,8 +260,8 @@ public class WeatherTests : RecordingTest
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var store = await Run(new FakeCar(), 2, weather: _ => new TaskCompletionSource<JsonObject>().Task);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(9), watch.Elapsed.ToString());
-        Assert.Contains("nezjisteno vcas", store.Json);
-        Assert.Contains("stav_na_konci", store.Json);
+        Assert.Contains("not found in time", store.Json);
+        Assert.Contains("state_at_end", store.Json);
     }
 
     static string Report(int hours) => new JsonObject
@@ -279,8 +279,8 @@ public class WeatherTests : RecordingTest
     public void Weather_covers_the_hour_and_the_day_before()
     {
         var w = Weather.Summarize(Report(48), new DateTime(2026, 12, 25, 7, 30, 0))!;
-        Assert.Equal(31, (double)w["teplota_C"]!);
-        Assert.Equal(12, (double)w["srazky_24h_mm"]!);
+        Assert.Equal(31, (double)w["temperature_C"]!);
+        Assert.Equal(12, (double)w["precipitation_24h_mm"]!);
         Assert.Null(Weather.Summarize(Report(24), new DateTime(2026, 12, 25, 7, 30, 0)));
         Assert.Null(Weather.Summarize("{\"error\":true}", DateTime.UtcNow));
         Assert.Null(Weather.Summarize("<html>", DateTime.UtcNow));
@@ -293,7 +293,7 @@ public class WeatherTests : RecordingTest
     [Fact]
     public void Only_adapters_are_tried_and_the_last_one_first()
     {
-        PairedDevice[] paired = [new("JBL Tune", "1"), new("KONNWEI", "2"), new("Vgate iCar Pro", "3"), new("Hodinky", "4"), new("OBDII", "5")];
+        PairedDevice[] paired = [new("JBL Tune", "1"), new("KONNWEI", "2"), new("Vgate iCar Pro", "3"), new("Watch", "4"), new("OBDII", "5")];
         Assert.Equal(["3", "2", "5"], AdapterChoice.Candidates(paired, "3").Select(d => d.Address));
         Assert.Empty(AdapterChoice.Candidates([new("JBL Tune", "1")], null));
     }

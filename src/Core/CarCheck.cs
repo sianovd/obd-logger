@@ -29,7 +29,7 @@ public sealed class CarCheck(Func<CancellationToken, Task<ILink>> connect, Garag
 
         for (var losses = 0; Car is null || waiting.Count > 0; losses++)
         {
-            Report("Připojuji se k adaptéru");
+            Report(Say.It("Connecting to the adapter"));
             ILink? link = null;
             try
             {
@@ -37,7 +37,7 @@ public sealed class CarCheck(Func<CancellationToken, Task<ILink>> connect, Garag
                 var elm = new ElmChannel(link);
                 IReadOnlyList<string> expected = protocol is null ? garage.Expected.Protocols : [protocol];
                 await Adapter.SetUpAsync(elm, expected[0], stop);
-                Report("Adaptér odpovídá. Zapni zapalování");
+                Report(Say.It("The adapter answers. Switch the ignition on"));
                 (protocol, var first) = await Adapter.WaitForCarAsync(elm, expected, Car is null ? garage.OtherProtocols : [], null, stop);
                 if (Car is null)
                 {
@@ -49,8 +49,8 @@ public sealed class CarCheck(Func<CancellationToken, Task<ILink>> connect, Garag
                 supported ??= await Adapter.SupportedAsync(elm, first, 0x40, [], stop);
                 while (waiting.TryPeek(out var value))
                 {
-                    Report("Zkouším hodnoty");
-                    if (!value.IsMakers && !supported.Contains(value.Id[2..])) Results[value.Id] = new(Ability.No, null, "neni v seznamu jednotky");
+                    Report(Say.It("Trying the values"));
+                    if (!value.IsMakers && !supported.Contains(value.Id[2..])) Results[value.Id] = new(Ability.No, null, "not in the list of the unit");
                     else Results[value.Id] = await TryAsync(elm, value, stop);
                     waiting.Dequeue();
                 }
@@ -62,7 +62,7 @@ public sealed class CarCheck(Func<CancellationToken, Task<ILink>> connect, Garag
             }
             finally { link?.Dispose(); }
         }
-        Changed?.Invoke(new("Hotovo", total, total, true));
+        Changed?.Invoke(new(Say.It("Done"), total, total, true));
     }
 
     static async Task<Checked> TryAsync(ElmChannel elm, CarValue value, CancellationToken stop)
@@ -87,21 +87,21 @@ public sealed class CarCheck(Func<CancellationToken, Task<ILink>> connect, Garag
             var r = results.GetValueOrDefault(v.Id);
             values[v.Id] = new JsonObject
             {
-                ["nazev"] = v.Name, ["skupina"] = v.Group,
-                ["stav"] = !v.Safe ? v.Private ? "soukrome, necte se" : "necte se kvuli bezpecnosti" : r?.Ability.ToString() ?? "Untried",
-                ["hodnota"] = r?.Value is { } n ? Math.Round(n, 4) : null, ["jednotka"] = v.Unit, ["raw"] = r?.Raw,
+                ["name"] = v.Name, ["group"] = v.Group,
+                ["state"] = !v.Safe ? v.Private ? "private, not read" : "not read for safety" : r?.Ability.ToString() ?? "Untried",
+                ["value"] = r?.Value is { } n ? Math.Round(n, 4) : null, ["unit"] = v.Unit, ["raw"] = r?.Raw,
             };
         }
-        return new JsonObject { ["auto"] = car.Name, ["cas"] = at.ToString("yyyy-MM-dd'T'HH:mm:ss"), ["hodnoty"] = values };
+        return new JsonObject { ["car"] = car.Name, ["time"] = at.ToString("yyyy-MM-dd'T'HH:mm:ss"), ["values"] = values };
     }
 
     public static Dictionary<string, Checked> FromJson(string json)
     {
         var found = new Dictionary<string, Checked>();
-        if (JsonNode.Parse(json)?["hodnoty"] is not JsonObject values) return found;
+        if (Former.Json(JsonNode.Parse(json))?["values"] is not JsonObject values) return found;
         foreach (var (id, v) in values)
-            if (Enum.TryParse<Ability>((string?)v?["stav"], out var ability) && ability != Ability.Untried)
-                found[id] = new(ability, (double?)v!["hodnota"], (string?)v["raw"] ?? "");
+            if (Enum.TryParse<Ability>((string?)v?["state"], out var ability) && ability != Ability.Untried)
+                found[id] = new(ability, (double?)v!["value"], (string?)v["raw"] ?? "");
         return found;
     }
 }

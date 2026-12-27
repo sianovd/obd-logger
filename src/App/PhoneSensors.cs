@@ -35,7 +35,7 @@ sealed class PhoneSensors : Java.Lang.Object, ISensorEventListener
         {
             if (e.Timestamp - pressureTold < 5 * Second) return;
             pressureTold = e.Timestamp;
-            tell("tlak_vzduchu_telefon", v[0], "hPa", "");
+            tell("phone_air_pressure", v[0], "hPa", "");
             return;
         }
         if (shaking.Count == 0) began = e.Timestamp;
@@ -44,7 +44,7 @@ sealed class PhoneSensors : Java.Lang.Object, ISensorEventListener
         var (x, y, z) = (shaking.Average(s => s.X), shaking.Average(s => s.Y), shaking.Average(s => s.Z));
         var strength = Math.Sqrt(shaking.Average(s => (s.X - x) * (s.X - x) + (s.Y - y) * (s.Y - y) + (s.Z - z) * (s.Z - z)));
         // Every sample is kept, in centimetres per second squared: nobody knows today what will be looked for in them.
-        tell("otresy", strength, "m/s2", string.Join(' ', shaking.Select(s => string.Create(CultureInfo.InvariantCulture, $"{s.X * 100:0};{s.Y * 100:0};{s.Z * 100:0}"))));
+        tell("shaking", strength, "m/s2", string.Join(' ', shaking.Select(s => string.Create(CultureInfo.InvariantCulture, $"{s.X * 100:0};{s.Y * 100:0};{s.Z * 100:0}"))));
         shaking.Clear();
     }
 

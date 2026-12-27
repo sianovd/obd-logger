@@ -10,16 +10,16 @@ namespace ObdLogger.App;
 static class PhoneWeather
 {
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
-    const string Waiting = "ceka na internet";
+    const string Waiting = "waiting for internet";
 
-    public static bool IsWaiting(JsonObject weather) => (string?)weather["stav"] == Waiting;
+    public static bool IsWaiting(JsonObject weather) => (string?)weather["state"] == Waiting;
 
     public static async Task<JsonObject> FindAsync(Context context, CancellationToken stop)
     {
         if (context.CheckSelfPermission(Android.Manifest.Permission.AccessCoarseLocation) != Permission.Granted)
-            return new JsonObject { ["stav"] = "poloha nepovolena" };
+            return new JsonObject { ["state"] = "position not allowed" };
         var now = DateTime.UtcNow;
-        if (await LocateAsync(context, false, stop) is not { } place) return new JsonObject { ["stav"] = "poloha nezjistena" };
+        if (await LocateAsync(context, false, stop) is not { } place) return new JsonObject { ["state"] = "position not found" };
 
         var waiting = WaitingAt(place, now);
         ServiceBook.RememberPlace(context, place.Latitude, place.Longitude);
@@ -34,10 +34,10 @@ static class PhoneWeather
     /// <summary>A weather report still to be fetched; the place in it is rounded to about 10 km.</summary>
     static JsonObject WaitingAt(Location place, DateTime utc) => new()
     {
-        ["stav"] = Waiting,
-        ["sirka"] = Math.Round(place.Latitude, 1),
-        ["delka"] = Math.Round(place.Longitude, 1),
-        ["cas_utc"] = utc.ToString("O", CultureInfo.InvariantCulture),
+        ["state"] = Waiting,
+        ["latitude"] = Math.Round(place.Latitude, 1),
+        ["longitude"] = Math.Round(place.Longitude, 1),
+        ["time_utc"] = utc.ToString("O", CultureInfo.InvariantCulture),
     };
 
     /// <summary>Adds the exact place, which stays in the phone, and the weather to a note.</summary>
@@ -47,27 +47,27 @@ static class PhoneWeather
         var allowed = context.CheckSelfPermission(Android.Manifest.Permission.AccessCoarseLocation) == Permission.Granted;
         if (!allowed || await LocateAsync(context, true, default) is not { } place)
         {
-            note["poloha"] = new JsonObject { ["stav"] = allowed ? "nezjistena" : "nepovolena" };
+            note["position"] = new JsonObject { ["state"] = allowed ? "not found" : "not allowed" };
             return;
         }
-        note["poloha"] = new JsonObject
+        note["position"] = new JsonObject
         {
-            ["sirka"] = Math.Round(place.Latitude, 6),
-            ["delka"] = Math.Round(place.Longitude, 6),
-            ["presnost_m"] = Math.Round(place.Accuracy),
-            ["nadmorska_vyska_m"] = place.HasAltitude ? Math.Round(place.Altitude) : null,
-            ["stari_s"] = Math.Round((Java.Lang.JavaSystem.CurrentTimeMillis() - place.Time) / 1000.0),
+            ["latitude"] = Math.Round(place.Latitude, 6),
+            ["longitude"] = Math.Round(place.Longitude, 6),
+            ["accuracy_m"] = Math.Round(place.Accuracy),
+            ["altitude_m"] = place.HasAltitude ? Math.Round(place.Altitude) : null,
+            ["age_s"] = Math.Round((Java.Lang.JavaSystem.CurrentTimeMillis() - place.Time) / 1000.0),
         };
         var waiting = WaitingAt(place, now);
-        note["pocasi"] = await FetchAsync(waiting, default) ?? waiting;
+        note["weather"] = await FetchAsync(waiting, default) ?? waiting;
     }
 
     public static async Task<JsonObject?> FetchAsync(JsonObject waiting, CancellationToken stop)
     {
         try
         {
-            var time = DateTime.Parse((string)waiting["cas_utc"]!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-            var url = Weather.Url((double)waiting["sirka"]!, (double)waiting["delka"]!, time);
+            var time = DateTime.Parse((string)waiting["time_utc"]!, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            var url = Weather.Url((double)waiting["latitude"]!, (double)waiting["longitude"]!, time);
             return Weather.Summarize(await Http.GetStringAsync(url, stop), time);
         }
         catch (Exception) { return null; }

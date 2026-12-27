@@ -45,19 +45,19 @@ public sealed class RouteLog(Func<Place?> place)
         var here = place();
         points.Add(new JsonObject
         {
-            ["cas"] = now.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
-            ["cas_s"] = Math.Round(at.TotalSeconds, 1),
-            ["km_celkem"] = Mileage,
-            ["ujeto_km"] = Math.Round(travelled, 2),
-            ["sirka"] = here is null ? null : Math.Round(here.Latitude, 6),
-            ["delka"] = here is null ? null : Math.Round(here.Longitude, 6),
-            ["presnost_m"] = here is null ? null : Math.Round(here.AccuracyM),
-            ["poloha_stari_s"] = here is null ? null : Math.Round((now - here.At).TotalSeconds),
+            ["time"] = now.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture),
+            ["at_s"] = Math.Round(at.TotalSeconds, 1),
+            ["total_km"] = Mileage,
+            ["driven_km"] = Math.Round(travelled, 2),
+            ["latitude"] = here is null ? null : Math.Round(here.Latitude, 6),
+            ["longitude"] = here is null ? null : Math.Round(here.Longitude, 6),
+            ["accuracy_m"] = here is null ? null : Math.Round(here.AccuracyM),
+            ["position_age_s"] = here is null ? null : Math.Round((now - here.At).TotalSeconds),
         });
     }
 
     public JsonArray ToJson() => new([.. points.Select(p => p.DeepClone())]);
 
     public (double From, double To)? Range() =>
-        points.Select(p => (double?)p["km_celkem"]).OfType<double>().ToList() is { Count: > 0 } km ? (km[0], km[^1]) : null;
+        points.Select(p => (double?)p["total_km"]).OfType<double>().ToList() is { Count: > 0 } km ? (km[0], km[^1]) : null;
 }

@@ -1,0 +1,7 @@
+{
+  "kind": "equipment",
+  "name": "Key with remote control",
+  "upkeep": [
+    { "id": "key_battery", "name": "Key battery", "area": "Electrics", "every_months": 48 }
+  ]
+}

@@ -1,0 +1,1132 @@
+English	Czech
+
+# Sentences and labels
+the Bluetooth search cannot be started	hledani Bluetooth nejde spustit
+pairing cannot be started	parovani nejde spustit
+, it did not ask for the code	, na kod se nezeptal
+{0}: no reply	{0}: bez odpovedi
+paired successfully	sparovano
+refused ({0})	odmitnuto ({0})
+‹ Back to the drive	‹ Zpět na jízdu
+Adapter	Adaptér
+Plug the adapter into the car and tap it in the list. If the system asks for a code, it is usually 1234.	Zastrč adaptér do auta a klepni na něj v seznamu. Kdyby se systém ptal na kód, bývá to 1234.
+Search nearby	Hledat v okolí
+A recording is running. The adapter can be changed only after the drive.	Právě nahrávám. Adaptér jde změnit až po jízdě.
+Nothing in sight yet. Try Search nearby.	Zatím nic nevidím. Zkus Hledat v okolí.
+Other devices. Try only one you know to be the adapter.	Ostatní zařízení. Zkoušej jen to, o kterém víš, že je to adaptér.
+the one in use	tenhle používám
+paired	spárovaný
+within reach	je v okolí
+address ends with {0}	konec adresy {0}
+Searching, it takes about 15 seconds…	Hledám, trvá to asi 15 sekund…
+No Bluetooth device is within reach. Is the adapter plugged in and location switched on?	V okolí nevidím žádné Bluetooth. Je adaptér zastrčený a zapnutá poloha?
+Found it. Tap it.	Našel jsem ho. Klepni na něj.
+No known adapter is within reach. Is it plugged in and not connected elsewhere?	Známý adaptér v okolí není. Je zastrčený a není připojený jinam?
+Connecting to {0}…	Připojuji {0}…
+Done, {0} works ({1}). From now on it is tried first.	Hotovo, {0} funguje ({1}). Od teď zkouším první jeho.
+Switch Bluetooth on.	Zapni Bluetooth.
+It did not work. Is the adapter plugged in and not connected to another device?\n{0}	Nepovedlo se to. Je adaptér zastrčený a není připojený v jiném zařízení?\n{0}
+Warning. {0}.	Pozor. {0}.
+{0}: {1}; pairing: {2}	{0}: {1}; parovani: {2}
+the connection ended	spojeni se ukoncilo
+the device has no known adapter service	zarizeni nema znamou sluzbu adapteru
+the adapter refused to send data ({0})	adapter odmitl odber dat ({0})
+writing failed ({0})	zapis selhal ({0})
+the write was not accepted	zapis nebyl prijat
+closed	zavreno
+The car can be changed once the recording ends.	Auto jde změnit, až záznam skončí.
+Which car?	Které auto?
+{0} (records drives only)	{0} (jen záznam jízdy)
+‹ Back	‹ Zpět
+Upkeep: {0}	Údržba: {0}
+Switch car	Přepnout auto
+The upkeep of somebody else's car is not kept.	U cizího auta údržbu nehlídám.
+About {0} km	Asi {0} km
+Mileage not known	Nevím, kolik má najeto
+Tap to enter the odometer reading. If the car can send it, a recording fills it in by itself.	Klepnutím zapíšeš stav z tachometru. Když ho auto umí poslat, doplní se při záznamu sám.
+Write down a repair	Zapsat opravu
+⚠ Do now	⚠ Řešit teď
+Soon	Brzy
+Fill in	Doplnit
+In order	V pořádku
+Not watched	Nehlídám
+Add another thing to watch	Přidat další věc k hlídání
+What was done to the car	Co se na autě dělalo
+Send the whole service book	Poslat celou údržbu
+Check at the garage ({0})	Zkontrolovat při servisu ({0})
+Parts that wear with time. Tap to see the list for the mechanic.	Díly, které se časem opotřebují. Klepni a uvidíš seznam pro mechanika.
+Check at the garage	Zkontrolovat při servisu
+It does not mean they are bad. Either they have served their time, or it is not known when they were changed.	Neznamená to, že jsou vadné. Buď už mají odslouženo, nebo nevím, kdy se měnily.
+Repair	Oprava
+Upkeep	Údržba
+Checked on 	Zkontrolováno 
+Close	Zavřít
+Delete the entry	Smazat zápis
+ or 	 nebo 
+Watched every {0}. 	Hlídám po {0}. 
+Changed, write it down	Vyměněno, zapsat
+Done, write it down	Hotovo, zapsat
+Checked, it is fine	Zkontrolováno, je v pořádku
+Change the usual life	Změnit obvyklou výdrž
+Change the interval	Změnit interval
+Stop watching	Nehlídat
+Watch again	Zase hlídat
+Written down	Zapsáno
+month^after	měsíci
+{0} months^after	{0} měsících
+year^after	roce
+{0} years^after	{0} letech
+Fitting {0} tyres	Mám {0} pneumatiky
+d MMM yyyy	d. M. yyyy
+When: {0}	Kdy: {0}
+About {0} km today. Leave it empty if you do not know.	Dnes asi {0} km. Když nevíš, nech prázdné.
+If you do not know, delete it.	Když nevíš, smaž to.
+Mileage at that time. {0}	Kolik měl najeto. {0}
+What was repaired, where and for how much	Co se opravovalo, kde a za kolik
+Note: brand, garage, price	Poznámka: značka, servis, cena
+Save	Uložit
+Write what was repaired.	Napiš, co se opravovalo.
+For an earlier date rewrite the mileage too, or delete it.	Pro starší datum přepiš i kilometry, nebo je smaž.
+This mileage does not agree with what is written down for another day.	Tyhle kilometry nesedí s tím, co už mám zapsané k jinému dni.
+Odometer today	Stav tachometru dnes
+Kilometres	Kilometry
+Enter a whole number from the odometer, not less than the last one written down.	Zadej celé číslo z tachometru, ne menší než poslední zapsané.
+What else to watch	Co ještě hlídat
+Name	Název
+Every how many kilometres (optional)	Po kolika kilometrech (nemusí být)
+Every how many months (optional)	Po kolika měsících (nemusí být)
+Fill in the name and at least the kilometres or the months.	Vyplň název a aspoň kilometry, nebo měsíce.
+Time {0}. Tap again and the charts go on.	Čas {0}. Klepni znovu a grafy zase poběží.
+Touch a chart to see the values at that moment. Vertical line: red is a misfire, yellow is your note.	Dotkni se grafu a uvidíš hodnoty v tom okamžiku. Svislá čára: červená je vynechání, žlutá je tvoje poznámka.
+Chart: {0}	Graf: {0}
+No values yet	Zatím žádné hodnoty
+Whole drive	Celá jízda
+Live charts	Živé grafy
+Charts	Grafy
+Charts of the last drive	Grafy poslední jízdy
+The file {0} cannot be created.	Soubor {0} nejde vytvorit.
+Car	Auto
+Values	Hodnoty
+Record	Zápis
+⚠ Something is strange	⚠ Něco je divné
+What is going on? Write anything	Co se děje? Napiš cokoliv
+The time, place, weather and values from the car are saved too. The chart shows the moment you began to write. While driving, write only as a passenger.	Uloží se i čas, místo, počasí a hodnoty z auta. V grafu uvidíš chvíli, kdy jsi začal psát. Za jízdy piš jen jako spolujezdec.
+Save the note	Uložit poznámku
+Revs	Otáčky
+Speed	Rychlost
+Engine temperature	Teplota motoru
+Battery	Baterie
+Engine misfires	Vynechání motoru
+Fuel	Palivo
+Summary of the drive	Shrnutí jízdy
+Waiting for: {0}. Another car of yours is recognized by itself.	Čekám: {0}. Jiné svoje auto poznám sám.
+Car: {0}  ▾	Auto: {0}  ▾
+This car is not known, only the drive is recorded. Choose the car here afterwards.	Auto nepoznávám, zapisuji jen jízdu. Pak ho tu vyber.
+Car: {0}	Auto: {0}
+choose	vybrat
+Adapter: {0}  ▾	Adaptér: {0}  ▾
+✓ Every drive is recorded by itself	✓ Nahrávám každou jízdu sám
+Record every drive by itself: off	Nahrávat každou jízdu samo: vypnuto
+Waiting for the car	Čekám na auto
+Finding out what the car can do	Zjišťuji, co auto umí
+Ready	Připraveno
+Looking for the adapter	Hledám adaptér
+The adapter answers	Adaptér odpovídá
+The car answers	Auto odpovídá
+Recording	Zapisuji
+Saving the recording	Ukládám záznam
+The adapter is fine. Switch the ignition on, recording starts by itself.	Adaptér je v pořádku. Zapni zapalování, nahrávat začnu sám.
+There is nothing to press. Recording starts by itself once the car answers.{0}	Nemusíš nic mačkat. Až auto odpoví, začnu nahrávat sám.{0}
+The progress is under Values.	Průběh uvidíš v Hodnotách.
+Plug the adapter in and press Start. Do not start the engine yet.	Zastrč adaptér a zmáčkni Start. Motor zatím nestartuj.
+Setting it up.	Nastavuji ho.
+The adapter is fine. Switch the ignition on, leave the engine off.	Adaptér je v pořádku. Zapni zapalování, motor nech stát.
+Trying the values and reading stored faults. Wait a little before starting the engine.	Zkouším hodnoty a čtu uložené chyby. Se startem ještě počkej.
+{0:hh\:mm\:ss}, {1:0} values a second.	{0:hh\:mm\:ss}, {1:0} hodnot za sekundu.
+ You can start the engine.	 Můžeš nastartovat.
+Do not unplug the adapter yet.	Ještě chvíli nevytahuj adaptér.
+Petrol	Benzín
+\nBattery at rest {0} V.	\nBaterie v klidu {0} V.
+\nBattery at rest {0} V, 	\nBaterie v klidu {0} V, 
+that is about {0} % charged.	to je asi {0} % nabití.
+that is less than half charged.	to je pod polovinou nabití.
+ This holds only if the car stood for at least 6 hours.	 Platí to, jen když auto stálo aspoň 6 hodin.
+flash drive	flashka
+Copying…	Kopíruji…
+The flash drive is not plugged in now. The drives are in the memory and will be copied once you plug it in.	Flashka teď není zastrčená. Jízdy jsou v paměti a zkopírují se, až ji zastrčíš.
+Everything is on it, last copied at {0:H:mm}.	Všechno je na ní, naposledy v {0:H:mm}.
+Copying failed, the drives stay in the memory: {0}	Kopírování se nepovedlo, jízdy zůstávají v paměti: {0}
+it is missing	chybi
+the folder cannot be created	slozka nejde vytvorit
+the flash drive is missing	flashka chybi
+{0} cannot be created	{0} nejde vytvorit
+{0} cannot be opened	{0} nejde otevrit
+the file cannot be opened	soubor nejde otevrit
+Drive	Jízda
+Recordings	Záznamy
+The service book cannot be read: {0}	Údržbu nejde načíst: {0}
+The note could not be saved: {0}	Poznámku se nepodařilo uložit: {0}
+Note saved	Poznámka uložena
+Without that permission it is not possible to search nearby.	Bez toho povolení nemůžu hledat v okolí.
+Without that permission it is not possible to write to the flash drive.	Bez toho povolení nemůžu na flashku zapisovat.
+Without that permission it is not possible to record. Allow it in the Android settings of the application OBD Logger.	Bez toho povolení nemůžu zapisovat. Povol ho v nastavení Androidu u aplikace Dacia záznam.
+No flash drive is visible. Plug it into USB, wait a while and try again. It has to be formatted as FAT32.	Nevidím žádnou flashku. Zastrč ji do USB, chvíli počkej a zkus to znovu. Musí být naformátovaná jako FAT32.
+OK	Rozumím
+Choose a folder by hand	Vybrat složku ručně
+The flash drive will open. Create a folder Dacia on it, open it and confirm Use this folder.	Otevře se flashka. Vytvoř na ní složku Dacia, otevři ji a potvrď Použít tuto složku.
+Open	Otevřít
+The system does not allow writing to the flash drive. The drives stay in the memory.	Na flashku mi systém zapisovat nedovolil. Jízdy dál zůstávají v paměti.
+Packing the drives, it takes a while	Balím jízdy, chvilku to trvá
+Send	Poslat
+It could not be prepared: {0}	Nepodařilo se to připravit: {0}
+Automatic recording cannot be started: {0}	Samočinné nahrávání nejde spustit: {0}
+Connecting to the adapter	Připojuji se k adaptéru
+Automatic recording ended with an error: {0}	Samočinné nahrávání skončilo chybou: {0}
+The check ended with an error: {0}	Zjišťování skončilo chybou: {0}
+The recording ended with an error: {0}	Záznam skončil chybou: {0}
+The car behaves strangely	Auto se chová divně
+The service book could not be written: {0}	Údržbu se nepodařilo zapsat: {0}
+The simulated car is standing.	Napodobené auto stojí.
+No adapter is known yet. Tap Adapter at the top.	Žádný adaptér zatím neznám. Klepni nahoře na Adaptér.
+{0}, try {1}	{0}, pokus {1}
+The adapter does not answer. Is it plugged in and not connected to a phone?	Adaptér neodpovídá. Je zastrčený a není připojený v telefonu?
+Looking for an adapter nearby	Hledám adaptér v okolí
+No adapter is within reach. Visible: {0}.	Adaptér v okolí nevidím. Vidím: {0}.
+Recording in progress	Probíhající záznam
+Recording data from the car	Zapisuji data z auta
+The drive will be recorded by itself.	Jízda se začne nahrávat sama.
+They are saved in the folder Download/Dacia.	Jsou uložené ve složce Stažené (Download)/Dacia.
+Also copying to the flash drive: {0}	Kopíruji i na flashku: {0}
+Choose another flash drive	Vybrat jinou flashku
+Stop copying	Přestat kopírovat
+Plug a flash drive into USB and every drive is copied to it by itself. Then just connect it to a computer.	Zastrč flashku do USB a každá jízda se na ni sama zkopíruje. V počítači ji pak jen připojíš.
+Save to a flash drive too	Ukládat i na flashku
+There is none yet. The first one comes with the first drive.	Zatím žádný nemáš. Vznikne po první jízdě.
+Send all drives ({0})	Poslat všechny jízdy ({0})
+Send only new ones ({0})	Poslat jen nové ({0})
+{0}{1} MB. Tap to open the summary and charts.	{0}{1} MB. Klepnutím otevřeš shrnutí a grafy.
+A note outside a drive. Tap to send it.	Poznámka mimo jízdu. Klepnutím ji pošleš.
+‹ Back to the list	‹ Zpět na seznam
+Send the recording	Poslat záznam
+Loading…	Načítám…
+The recording cannot be read: {0}	Záznam nejde načíst: {0}
+The recording is gone.	Záznam už tu není.
+d MMM yyyy H:mm	d. M. yyyy H:mm
+Car upkeep	Údržba auta
+{0}, to deal with: {1}	{0}, k řešení: {1}
+All	Všechny
+Read	Čtu
+Available, not read	Umí, nečtu
+Not available	Neumí
+Not tried	Nezkoušeno
+Find out what the car can do	Zjistit, co auto umí
+Send the result	Poslat výsledek
+Nothing here yet.	Tady zatím nic není.
+Values: {0}	Hodnoty: {0}
+Stop the check	Zastavit zjišťování
+Find out again what the car can do	Zjistit znovu, co auto umí
+The check cannot run during a recording.	Během záznamu zjišťovat nejde.
+Plug the adapter in, switch the ignition on and leave the engine off and the car standing. Nothing is written to the car.	Zastrč adaptér, zapni zapalování a nech motor i auto stát. Nic se do auta nezapisuje.
+{0} values are known. Which of them your car has is not known yet.	Znám {0} hodnot. Které z nich tvoje auto umí, zatím nevím.
+The car has {0}, lacks {1}, {2} are read, {3} are left out for safety.	Auto umí {0}, neumí {1}, čtu {2}, z bezpečnosti nečtu {3}.
+Engine speed is always read, the recording depends on it.	Otáčky čtu vždycky, záznam se podle nich řídí.
+The immobilizer and the numbers of the car are never read.	Imobilizér a čísla auta nečtu nikdy.
+If the adapter lost the beginning of this request, the rest could be a command that changes something in the car. That is why it is not sent.	Kdyby se v adaptéru ztratil začátek tohoto dotazu, zbytek by mohl být příkaz ke změně v autě. Proto ho neposílám.
+The car did not give this value.	Tuhle hodnotu auto nedalo.
+The car returned something, but it cannot be translated to a number.	Auto něco vrátilo, ale neumím to přeložit na číslo.
+It applies from the next recording.	Platí od příštího záznamu.
+Never read, private	Nečtu nikdy, soukromé
+Not read, for safety	Nečtu z bezpečnosti
+Available: {0}	Umí: {0}
+Available, meaning unknown	Umí, ale nevím, co znamená
+No answer	Neodpovědělo
+✓ Read	✓ Číst
+Skip	Vynechat
+First the spark plug, its lead and the coil, then the injector. If it misfires only on LPG, then the gas injector.	Nejdřív svíčka, kabel ke svíčce a cívka, potom vstřikovač. Když vynechává jen na LPG, tak plynový vstřikovač.
+Do not buy a catalyst right away. First deal with misfires and exhaust leaks, then compare both sensors.	Nekupuj hned katalyzátor. Nejdřív vyřeš vynechávání a těsnost výfuku, potom porovnej obě sondy.
+Look for false air in the intake and an exhaust leak before the sensor, then check the fuel pressure.	Hledej falešný vzduch v sání a netěsný výfuk před sondou, potom tlak paliva.
+Check the air filter, the injectors and the front sensor.	Zkontroluj vzduchový filtr, vstřikovače a přední sondu.
+Check the connector and the cable of the front sensor and the exhaust before it for leaks, only then the sensor.	Zkontroluj konektor a kabel přední sondy a těsnost výfuku před ní, teprve potom sondu.
+Check the connector and the cable of the rear sensor, only then the sensor.	Zkontroluj konektor a kabel zadní sondy, teprve potom sondu.
+Check the fuel cap and the hoses of the tank ventilation. The car can be driven with it.	Zkontroluj víčko nádrže a hadičky odvětrání. Jet se s tím dá.
+Check the connector of the throttle and whether the throttle is dirty.	Zkontroluj konektor klapky a jestli klapka není zanesená.
+Cylinder {0} misfires. {1}	Vynechává válec {0}. {1}
+The mixture is lean. {0}	Směs je chudá. {0}
+The mixture is rich. {0}	Směs je bohatá. {0}
+Check the connector and the hose of the intake pressure sensor and look for false air.	Zkontroluj konektor a hadičku snímače tlaku v sání a falešný vzduch.
+Check the connector of the intake air temperature sensor.	Zkontroluj konektor snímače teploty nasávaného vzduchu.
+Check the connector of the engine temperature sensor and the coolant level. Until it is repaired, watch that the engine does not overheat.	Zkontroluj konektor snímače teploty motoru a hladinu chladicí kapaliny. Do opravy sleduj, jestli se motor nepřehřívá.
+The engine warms up slowly. Check the thermostat and the coolant level.	Motor se zahřívá pomalu. Zkontroluj termostat a hladinu chladicí kapaliny.
+Check the connector and the cable of the injector of cylinder {0}.	Zkontroluj konektor a kabel vstřikovače válce {0}.
+Check the connector and the tightening of the knock sensor.	Zkontroluj konektor a utažení snímače klepání.
+Check the connector of the engine speed sensor and whether it is clean. Because of it the engine can die or not start.	Zkontroluj konektor a čistotu snímače otáček. Motor kvůli němu může zhasnout nebo nenastartovat.
+Check the connector of the camshaft sensor and the valve timing.	Zkontroluj konektor snímače vačky a nastavení rozvodů.
+Check the coil, its connector and the spark plug leads.	Zkontroluj cívku, její konektor a kabely ke svíčkám.
+Check the radiator fan, its fuse and relay. Watch the engine temperature in a jam.	Zkontroluj ventilátor chladiče, jeho pojistku a relé. V koloně sleduj teplotu motoru.
+Check the speed sensor and its cable.	Zkontroluj snímač rychlosti a jeho kabel.
+Check for a dirty throttle and false air in the intake.	Zkontroluj zanesenou klapku a falešný vzduch v sání.
+Measure the battery and the charging, check the terminals and the ground.	Změř baterii a dobíjení, zkontroluj svorky a kostru.
+The adapter answers. Switch the ignition on	Adaptér odpovídá. Zapni zapalování
+Trying the values	Zkouším hodnoty
+Done	Hotovo
+Intake pressure (engine load)	Tlak v sání (zatížení motoru)
+Intake pressure	Tlak v sání
+Air flow (engine load)	Průtok vzduchu (zatížení motoru)
+Air flow	Průtok vzduchu
+Oxygen sensors	Kyslíkové sondy
+Front	Přední
+Rear	Zadní
+Mixture correction	Oprava směsi
+Short-term	Okamžitá
+Long-term	Naučená
+Ignition advance	Předstih zapalování
+Advance	Předstih
+Temperature	Teplota
+Engine	Motor
+Intake air	Nasávaný vzduch
+Battery voltage	Napětí baterie
+Voltage	Napětí
+The engine sucks less than before	Motor hůř saje než dřív
+The engine is overheating	Motor se přehřívá
+The engine has {0:0} °C, usually it is around 85 °C. Stop as soon as it is safe and switch the engine off. Do not open the coolant cap while it is hot.	Motor má {0:0} °C, běžně kolem 85 °C. Zastav, jakmile to půjde bezpečně, a vypni motor. Víčko chlazení za horka neotvírej.
+The battery is not charging	Baterie se nedobíjí
+While driving the voltage is only {0} V. It may be the alternator or its belt. Do not switch the engine off until you are home or at a garage.	Za jízdy je napětí jen {0} V. Může to být alternátor nebo jeho řemen. Motor nevypínej, dokud nebudeš v cíli nebo v servisu.
+The voltage is too high	Napětí je moc vysoké
+While driving the voltage is {0} V. The regulator of the alternator may be faulty.	Za jízdy je napětí {0} V. Regulátor alternátoru může být vadný.
+Engine emergency mode	Nouzový režim motoru
+The control unit reports emergency mode, the engine may have less power.	Řídicí jednotka hlásí nouzový režim, motor může mít menší výkon.
+The engine lamp is blinking	Bliká kontrolka motoru
+Blinking means heavy misfires, which destroy the catalyst. Ease off the throttle and drive gently.	Blikání znamená silné vynechávání, které ničí katalyzátor. Uber plyn a jeď zlehka.
+The engine nearly stalls	Motor skoro zhasíná
+Within a minute the engine speed fell {0}× below {1:0} and rose again. Check for a dirty throttle, false air in the intake and the spark plugs with their leads.	Otáčky za minutu {0}× spadly pod {1:0} a zase se zvedly. Zkontroluj zanesenou klapku, falešný vzduch v sání a svíčky s kabely.
+The engine did not warm up	Motor se neohřál
+After 20 minutes of driving the engine has at most {0:0} °C. The thermostat may be staying open, have it checked.	Po 20 minutách jízdy má motor nejvýš {0:0} °C. Termostat může zůstávat otevřený, nech ho zkontrolovat.
+The engine died while driving	Motor zhasl za jízdy
+The engine stopped at {0:0} km/h.	Motor se zastavil při {0:0} km/h.
+The mixture is too lean	Směs je moc chudá
+The mixture is too rich	Směs je moc bohatá
+For {0:0} s the control unit has been correcting the fuel by {1} %. 	Jednotka už {0:0} s upravuje palivo o {1} %. 
+It may be false air, an exhaust leak before the sensor or too little fuel.	Může to být falešný vzduch, netěsný výfuk před sondou nebo málo paliva.
+It may be too much fuel or a faulty sensor.	Může to být moc paliva nebo vadná sonda.
+The engine misfires	Motor vynechává
+In the last minute the engine misfired {0}×, and not on a closing throttle. Last in cylinder {1}. Drive gently. {2}	Za poslední minutu motor vynechal {0}×, a ne při ubrání plynu. Naposledy válec {1}. Jeď zlehka. {2}
+New fault {0}	Nová chyba {0}
+The control unit has stored a new fault {0}.	Řídicí jednotka si uložila novou chybu {0}.
+It is not known here, send the recording of the drive for analysis.	Neznám ji, pošli záznam z jízdy k rozboru.
+Test failed: {0}	Neprošel test: {0}
+The car's own test ({0}) gave {1}, allowed is {2} to {3}.	Vlastní test auta ({0}) vyšel {1}, povoleno je {2} až {3}.
+front sensor	přední sonda
+rear sensor	zadní sonda
+catalyst	katalyzátor
+front sensor heater	topení přední sondy
+rear sensor heater	topení zadní sondy
+tank ventilation	odvětrání nádrže
+fuel system	palivová soustava
+misfires	vynechávání
+misfires of cylinder {0}	vynechávání válce {0}
+number {0}	číslo {0}
+engine did not run	motor neběžel
+no misfires	bez vynechání
+, {0}× of them not on a closing throttle	, z toho {0}× bez ubrání plynu
+, always on a closing throttle	, vždy při ubrání plynu
+misfired {0}×{1}	vynechal {0}×{1}
+engine at most {0:0} °C	motor nejvíc {0:0} °C
+charging {0} V	dobíjení {0} V
+at starting {0} V	při startu {0} V
+catalyst test {0}	test katalyzátoru {0}
+rear sensor swings at {0} % of the front one	zadní sonda kmitá na {0} % přední
+idle vacuum {0:0} kPa	podtlak na volnoběh {0:0} kPa
+faults {0}	chyby {0}
+No drive with a running engine yet.	Zatím žádná jízda s běžícím motorem.
+⚠ {0}: in {1} of {2} drives, last on {3}. {4}	⚠ {0}: v {1} z {2} jízd, naposledy {3}. {4}
+Nothing strange was found while driving in {0} drives.	V {0} jízdách jsem za jízdy nenašel nic divného.
+The engine did not warm up to {0:0} °C in {1} of {2} drives.	Motor se nezahřál na {0:0} °C v {1} z {2} jízd.
+Newly stored faults on {0}: {1}.	Nově uložené chyby {0}: {1}.
+Last stored faults: {0}.	Poslední uložené chyby: {0}.
+The result of the catalyst test kept changing (above the limit is bad): {0}.	Výsledek testu katalyzátoru se měnil (nad limit je špatně): {0}.
+In steady driving the rear sensor swings at {0} % of the front one. The calmer it is, the more oxygen the catalyst stores; if the number grew from drive to drive, the catalyst would be getting weaker.	Zadní sonda při klidné jízdě kmitá na {0} % přední. Čím klidnější, tím víc kyslíku katalyzátor ukládá; kdyby číslo jízdu od jízdy rostlo, slábne.
+on petrol	na benzín
+on LPG	na LPG
+Intake vacuum at idle {0}: {1} kPa. The higher, the better the engine seals; if it fell from drive to drive, the engine would be sealing worse.	Podtlak v sání na volnoběh {0}: {1} kPa. Čím větší, tím líp motor těsní; kdyby jízdu od jízdy klesal, těsní hůř.
+ What is normal will be known after {0} such drives.	 Co je normální, budu vědět po {0} takových jízdách.
+⚠ The engine sucks less than before. {0}	⚠ Motor hůř saje než dřív. {0}
+an unknown day	neznámý den
+on a closing throttle or a gear change	při ubrání plynu nebo řazení
+on pressing the throttle	při šlápnutí na plyn
+at idle	na volnoběh
+in steady driving	při klidné jízdě
+The engine did not run during the recording.	Motor během záznamu neběžel.
+The engine ran for {0:0} min, top speed {1:0} km/h.	Motor běžel {0:0} min, nejvyšší rychlost {1:0} km/h.
+Mileage: {0} km.	Stav kilometrů: {0} km.
+Mileage: {0} km at the beginning, {1} km at the end.	Stav kilometrů: na začátku {0} km, na konci {1} km.
+⚠ {0} ({1}:{2:00} from the beginning). {3}	⚠ {0} ({1}:{2:00} od začátku). {3}
+Misfires were not read.	Vynechávání jsem nepřečetl.
+The engine did not misfire once.	Motor nevynechal ani jednou.
+The engine misfired {0}×: 	Motor vynechal {0}×: 
+cylinder {0}: {1}×	válec {0}: {1}×
+When it was: 	Kdy to bylo: 
+Notes: {0}. 	Poznámky: {0}. 
+At the same moment the engine misfired: {0}×.	Ve stejné chvíli motor vynechal: {0}×.
+The engine did not misfire at that moment.	Motor v tu chvíli nevynechal.
+Engine temperature: {0:0} °C at the beginning, {1:0} °C at most.	Teplota motoru: na začátku {0:0} °C, nejvíc {1:0} °C.
+On petrol all the time.	Celou dobu na benzín.
+On LPG {0:0} % of the time.	Na LPG {0:0} % času.
+{0} V at rest	v klidu {0} V
+at least {0} V at starting	při startu nejméně {0} V
+{0} V while driving	za jízdy {0} V
+Battery: 	Baterie: 
+New faults: {0}.	Nové chyby: {0}.
+No new fault. Stored: {0}.	Žádná nová chyba. Uložené: {0}.
+No stored fault.	Žádná uložená chyba.
+At idle the vacuum is {0:0} kPa, before it was {1:0} kPa. It may be false air, valve adjustment or weaker compression. Have it checked.	Na volnoběh má podtlak {0:0} kPa, dřív {1:0} kPa. Může to být falešný vzduch, seřízení ventilů nebo slabší komprese. Nech to zkontrolovat.
+{0:0} kPa on petrol	{0:0} kPa na benzín
+{0:0} kPa on LPG	{0:0} kPa na LPG
+Intake vacuum at idle: {0}. The higher, the better the engine seals.	Podtlak v sání na volnoběh: {0}. Čím větší, tím líp motor těsní.
+winter	zimní
+summer	letní
+all-season	celoroční
+MMM yyyy	M'/'yyyy
+Not watched.	Nehlídám.
+At the last start it fell to {0} V. Have it measured.	Při posledním startu klesla na {0} V. Nech ji změřit.
+At least {0} V at the last start.	Při posledním startu nejméně {0} V.
+Measured at a start with the recording on.	Změří se při startu se zapnutým záznamem.
+In the last drive the engine misfired {0}×. Check the spark plugs, the leads and the coil. {1}	Při poslední jízdě motor vynechal {0}×. Zkontroluj svíčky, kabely a cívku. {1}
+Checked	Zkontrolováno
+Changed	Vyměněno
+It has served its time, have it checked. {0}	Už má odslouženo, nech ho zkontrolovat. {0}
+Changed according to its condition.	Mění se podle stavu.
+Usually lasts about {0}.	Obvykle vydrží asi {0}.
+{0} It is not known how much the car has done.	{0} Nevím, kolik má auto odslouženo.
+{0} It is not known when it was changed.	{0} Nevím, kdy se měnilo.
+{0} The car has not done that much yet.	{0} Tolik auto ještě nemá.
+1 year	rok
+{0} years^few	{0} roky
+{0} years	{0} let
+{0} months	{0} měsíců
+There is no record of the last time.	Nemám zapsané, kdy to bylo naposled.
+Fill in when it was done last.	Doplň, kdy to bylo naposled.
+about {0}	asi {0}
+overdue by {0}	přejeto o {0}
+{0} left	zbývá {0}
+was due {0}	termín byl {0}
+by {0}	do {0}
+Fill in the mileage at which it was done last.	Doplň, při kolika kilometrech to bylo naposled.
+Write down which ones are on the car now.	Zapiš, které máš teď na autě.
+All-season, not swapped.	Celoroční, nepřezouvá se.
+ Next week the average will be {0:0} °C.	 Příští týden bude v průměru {0:0} °C.
+You have {0} ones.{1}	Máš {0}.{1}
+You have {0} ones, it is time for {1} ones.{2}	Máš {0}, je čas na {1}.{2}
+The engine is cold	Motor je studený
+The engine is warming up	Motor se zahřívá
+{0}: {1:0} °C, warm is from {2:0} °C.	{0}: {1:0} °C, zahřátý bude od {2:0} °C.
+The engine is warm. The oil will probably be warm after about {0:0} min of driving.	Motor je zahřátý. Olej se nejspíš prohřeje asi za {0:0} min jízdy.
+The engine is warm, probably the oil too.	Motor je zahřátý, nejspíš i olej.
+The engine did not warm up: {0:0} °C at most, warm is from {1:0} °C.	Motor se nezahřál: nejvíc měl {0:0} °C, zahřátý je od {1:0} °C.
+The engine was warm from the beginning	Motor byl zahřátý už na začátku
+The engine warmed up after {0:0} min	Motor se zahřál po {0:0} min
+, {0:0} °C at most. 	, nejvíc měl {0:0} °C. 
+The oil probably did not get warm.	Olej se nejspíš prohřát nestihl.
+The oil probably got warm too.	Nejspíš se prohřál i olej.
+The adapter did not answer in time.	Adaptér se neozval včas.
+The service book cannot be read: {0}\nFile: {1}	Údržbu nejde načíst: {0}\nSoubor: {1}
+Save a copy of the service book	Uložit kopii údržby
+Service book|*.json	Údržba|*.json
+The copy could not be saved: {0}	Kopii se nepodařilo uložit: {0}
+{0}\n{1}\n{2}\n\nDelete this entry?	{0}\n{1}\n{2}\n\nChceš tenhle zápis smazat?
+Watched: {0}. 	Hlídám: {0}. 
+When	Kdy
+Choose the day when it was.	Vyber den, kdy to bylo.
+Enter the mileage as a whole number, or delete it.	Kilometry napiš jako celé číslo, nebo je smaž.
+Enter the kilometres and months as whole numbers, or delete them.	Kilometry a měsíce napiš jako celá čísla, nebo je smaž.
+Add a chart of another value	Přidat graf další hodnoty
+Add a chart of another value ({0})	Přidat graf další hodnoty ({0})
+Time {0}	Čas {0}
+. A double click shows the whole recording again.	. Dvojklik vrátí celý záznam.
+A double click on a chart shows the whole recording again.	Dvojklik do grafu vrátí celý záznam.
+Move the mouse over a chart to see the values at that moment. Drag to zoom in. Vertical line: red is a misfire, yellow is your note.	Najeď myší a uvidíš hodnoty v tom okamžiku. Tažením úsek přiblížíš. Svislá čára: červená je vynechání, žlutá je tvoje poznámka.
+There are no values here	Tady nejsou žádné hodnoty
+Open the Bluetooth settings of Windows	Otevřít nastavení Bluetooth ve Windows
+Note	Poznámka
+The time and values from the car are saved too. The chart shows the moment you began to write. While driving, write only as a passenger.	Uloží se i čas a hodnoty z auta. V grafu uvidíš chvíli, kdy jsi začal psát. Za jízdy piš jen jako spolujezdec.
+Saved at {0:H:mm}.	Uloženo v {0:H:mm}.
+unknown car	neznámé auto
+Recording: {0}	Zapisuji: {0}
+Plug the adapter into the car and press Start. Do not start the engine yet.	Zastrč adaptér do auta a zmáčkni Start. Motor zatím nestartuj.
+ This car is not known, only the drive is recorded. Choose it at the top left afterwards.	 Auto nepoznávám, zapisuji jen jízdu. Vyber ho pak vlevo nahoře.
+{0}: this is not a recording of the application.	{0}: tohle není záznam z aplikace.
+the content is not from the application.	obsah není z aplikace.
+the car {0} is not known.	auto {0} neznám.
+the file is damaged or not from the application.	soubor je poškozený nebo není z aplikace.
+OBD Logger	Dacia záznam
+Car, click to change	Auto, klepnutím změníš
+Change car	Změnit auto
+Bluetooth is off, or this computer does not have it. Without it the adapter cannot be reached. Recordings from the phone and the radio can be opened all the same.\n\nOpen the Bluetooth settings?	Bluetooth je vypnuté, nebo ho tenhle počítač nemá. Bez něj se k adaptéru nepřipojím. Záznamy z telefonu a rádia ale otevřeš i tak.\n\nOtevřít nastavení Bluetooth?
+No adapter is paired in Windows yet. Plug it into the car, choose Add device, Bluetooth in the settings, pick KONNWEI and enter the code 1234.\n\nOpen the Bluetooth settings?	Ve Windows ještě není spárovaný žádný adaptér. Zastrč ho do auta, v nastavení zvol Přidat zařízení, Bluetooth, vyber KONNWEI a zadej kód 1234.\n\nOtevřít nastavení Bluetooth?
+The adapter was not recognized. Which one is it?	Adaptér jsem nepoznal. Který to je?
+drives	jízdy
+notes	poznámky
+tables of values	tabulky hodnot
+service book	údržba
+Loaded: {0}.	Načteno: {0}.
+Nothing new, this is already here.	Nic nového, tohle už tu je.
+The service book stayed as it was.	Údržba zůstala, jak byla.
+Nothing from the application OBD Logger was found in the files.	V souborech jsem nenašel nic z aplikace Dacia záznam.
+\n\nFailed:\n{0}	\n\nNepovedlo se:\n{0}
+Flash drive from the car. {0}	Flashka z auta. {0}
+Loading failed: {0}	Načtení se nepovedlo: {0}
+The car is being read now. Stop it, save and close the application?	Právě se čte z auta. Ukončit to, uložit a zavřít aplikaci?
+Something went wrong: {0}	Něco se nepovedlo: {0}
+The application is already open, or the folder {0} cannot be written to.	Aplikace už je otevřená, nebo nejde zapisovat do složky {0}.
+The settings in the folder {0} cannot be read: {1}	Nastavení ve složce {0} nejde načíst: {1}
+Files from the phone, radio or flash drive can also be dragged anywhere into the window.	Soubory z telefonu, rádia nebo flashky můžeš taky přetáhnout myší kamkoliv do okna.
+Load files	Načíst soubory
+Files of the application OBD Logger	Soubory z aplikace Dacia záznam
+Files of the application|*.zip;*.csv;*.json|All files|*.*	Soubory z aplikace|*.zip;*.csv;*.json|Všechny soubory|*.*
+Load a whole folder	Načíst celou složku
+The folder Dacia from the phone, radio or flash drive	Složka Dacia z telefonu, rádia nebo flashky
+Show the saved files	Ukázat uložené soubory
+There is none here yet.	Zatím tu žádný není.
+Notes outside drives	Poznámky mimo jízdu
+The radio did not have the right time ({0})	Rádio nemělo správný čas ({0})
+Comparing the drives…	Porovnávám jízdy…
+Over all drives{0}	Přes všechny jízdy{0}
+Show the file	Ukázat soubor
+fault	chyb
+It was {0} °C outside.	Venku bylo {0} °C.
+Your notes	Tvoje poznámky
+Stored faults: {0}.	Uložené chyby: {0}.
+Bluetooth is off, or this computer does not have it.	Bluetooth je vypnuté, nebo ho tenhle počítač nemá.
+The adapter is not paired in Windows.	Adaptér není ve Windows spárovaný.
+The adapter does not answer. Is it plugged in and not connected to the phone or radio?\n{0}	Adaptér neodpovídá. Je zastrčený a není připojený k telefonu nebo rádiu?\n{0}
+Search by name:	Hledat podle názvu:
+Search for a value	Hledat hodnotu
+Click a value to decide whether it is read while driving.	Klepnutím na hodnotu rozhodneš, jestli se má při jízdě číst.
+Search by name: there is nothing like that here.	Hledat podle názvu: nic takového tu není.
+The change applies from the next recording.	Změna platí od příštího záznamu.
+Fitted: {0}	Mám {0}
+{0}: {1} of {2}	{0}: {1} z {2}
+Replace the service book of {0} with the one from the file?\n\nThere are {1} entries here, {2} in the file. The present book will stay in the folder {3}.	Nahradit údržbu auta {0} tou ze souboru?\n\nTady je {1} zápisů, v souboru {2}. Nynější údržba zůstane ve složce {3}.
+adapter voltage	napeti adapteru
+voltage at start	napeti pri startu
+shaking	otresy
+gps speed	rychlost gps
+gps altitude	vyska gps
+phone air pressure	tlak vzduchu telefon
+The mileage is an estimate.	Kilometry jsou odhad.
+
+# Car profiles
+Type CR2016.	Typ CR2016.
+Other car	Jiné auto
+Renault D4F 1.2 16V, Valeo V42 unit	Renault D4F 1.2 16V, jednotka Valeo V42
+Renault's formula (x-63)/2.666, x is in raw; not verified on this car by direct measurement.	Vzorec Renaultu (x-63)/2.666, x je v raw; na tomto aute neovereno primym merenim.
+Values: DDT4All, definition V42_2A_56_V05. That the car has exactly this unit is not confirmed.	Hodnoty: DDT4All, definice V42_2A_56_V05. Že auto má přesně tuhle jednotku, není potvrzené.
+Haynes for D4F-734: spark plugs and timing.	Haynes pro D4F-734: svíčky a rozvody.
+auto-abc.eu for 1.2 16V: oil, air filter, coolant, belt.	auto-abc.eu pro 1.2 16V: olej, vzduchový filtr, chladicí kapalina, řemen.
+Timing belt with pulley	Rozvodový řemen s kladkou
+If it breaks, it destroys the engine. Until you know when it was changed, treat it as not changed. Ask whether the water pump should be changed with it.	Když praskne, zničí motor. Dokud nevíš, kdy se měnil, ber ho jako nevyměněný. Zeptej se, jestli se s ním má měnit i vodní pumpa.
+Check the valve clearance	Zkontrolovat vůli ventilů
+This engine does not adjust it by itself. Measured cold: intake 0.10 mm, exhaust 0.15 mm.	Tenhle motor ji nemá samočinnou. Měří se za studena: sání 0,10 mm, výfuk 0,15 mm.
+Alternator and air conditioning belt	Řemen alternátoru a klimatizace
+Have it checked together with the tensioner.	Nech ho zkontrolovat i s napínákem.
+Spark plugs	Zapalovací svíčky
+Coolant	Chladicí kapalina
+Engine speed, temperature, intake pressure.	Otáčky, teplota, tlak v sání.
+Ignition coil	Zapalovací cívka
+Ignition and exhaust	Zapalování a výfuk
+Spark plug leads	Kabely ke svíčkám
+Air flow instead of intake pressure: factory manual, not verified on the car.	Průtok vzduchu místo tlaku v sání: tovární manuál, na autě neověřeno.
+Valves bent after the belt breaks: twokarburators.ru, askmotor.ru.	Ohnuté ventily po prasknutí řemene: twokarburators.ru, askmotor.ru.
+Timing belt interval: avtodozorshop.ru (30,000 to 45,000 km), motorist.expert (60,000 km at most).	Interval rozvodů: avtodozorshop.ru (30 000 až 45 000 km), motorist.expert (nejvýš 60 000 km).
+Oil and filters: lada-10.ru. Spark plugs: motorist.expert.	Olej a filtry: lada-10.ru. Svíčky: motorist.expert.
+The engine takes about 3.5 l.	Do motoru jde asi 3,5 l.
+Timing belt with pulleys and water pump	Rozvodový řemen s kladkami a vodní pumpou
+If it breaks, it bends the valves. Until you know when it was changed, treat it as not changed. Sources give 30,000 to 45,000 km, 60,000 km at most.	Když praskne, ohne ventily. Dokud nevíš, kdy se měnil, ber ho jako nevyměněný. Zdroje uvádějí 30 000 až 45 000 km, nejvýš 60 000 km.
+Sources give 15,000 to 30,000 km.	Zdroje uvádějí 15 000 až 30 000 km.
+There is about 7.8 l of it. No interval was found, have its freezing point measured.	Je jí asi 7,8 l. Interval jsem nenašel, nech změřit bod tuhnutí.
+Ignition module	Zapalovací modul
+It sits on the cylinder head. It fails for pairs of cylinders, 1 and 4 or 2 and 3.	Je na hlavě válců. Odchází po dvojicích válců 1 a 4 nebo 2 a 3.
+They can arc in damp weather.	Za vlhka můžou probíjet.
+Mainly the crankshaft, temperature and air flow sensors.	Hlavně snímač klikového hřídele, teploty a množství vzduchu.
+Idle regulator	Regulátor volnoběhu
+You can tell by an unsteady idle and stalling when you stop.	Poznáš podle kolísavého volnoběhu a zhasínání při zastavení.
+Euro 3 should have two, the second behind the catalyst.	Euro 3 má mít dvě, druhou za katalyzátorem.
+Haynes: brake fluid, chassis check, brake limits.	Haynes: brzdová kapalina, prohlídka podvozku, meze brzd.
+kolesa.ru and zr.ru (Logan I): gearbox oil, engine mounts, bushings.	kolesa.ru a zr.ru (Logan I): olej v převodovce, uložení motoru, silentbloky.
+Brake fluid	Brzdová kapalina
+ADAC gives 2 years as usual.	ADAC uvádí jako obvyklé už 2 roky.
+Gearbox oil	Olej v převodovce
+Gearbox and drive	Převodovka a pohon
+The manufacturer prescribes no change, garages recommend it after 60,000 to 80,000 km.	Výrobce výměnu nepředepisuje, servisy ji doporučují po 60 000 až 80 000 km.
+Clutch cable	Lanko spojky
+You can tell by a stiff pedal and poor gear changes.	Poznáš podle tuhého pedálu a špatného řazení.
+On this car the ball joint is changed with the whole arm.	Čep se u tohohle auta mění s celým ramenem.
+On older Logans they are among the first to go.	U starších Loganů odcházejí mezi prvními.
+The smallest allowed thickness is 19.8 mm.	Nejmenší dovolená tloušťka je 19,8 mm.
+The limit of the drums is 229.5 mm.	Bubny mají mez 229,5 mm.
+motorist.expert for 2110 to 2112: brake pads, fuel filter, clutch.	motorist.expert pro 2110 až 2112: destičky, palivový filtr, spojka.
+lada-10.ru: levels every 500 to 600 km, oil, filters.	lada-10.ru: hladiny po 500 až 600 km, olej, filtry.
+Factory manual 2110/2112 and Za rulem 2000/04: parking brake, brake regulator, clutch cable.	Tovární manuál 2110/2112 a Za rulem 2000/04: ruční brzda, regulátor brzd, lanko spojky.
+At each check look at the coolant and the brake fluid too.	Při každé kontrole se podívej i na chladicí a brzdovou kapalinu.
+Fuel filter	Palivový filtr
+You can tell by humming and weak power. The strainer under it is changed too.	Poznáš podle hučení a slabého výkonu. Mění se i sítko pod ním.
+The interval is the experience of owners, there is no figure from the manufacturer. It takes about 3.3 l, GL-4.	Interval je zkušenost majitelů, výrobcův údaj nemám. Je ho asi 3,3 l, GL-4.
+It is adjusted by hand. A pedal that bites only at the top means a worn plate or a wrong adjustment.	Seřizuje se ručně. Pedál, který zabírá až nahoře, znamená opotřebenou lamelu nebo špatné seřízení.
+The front ones usually last 20,000 to 40,000 km. The thickness decides.	Přední obvykle vydrží 20 000 až 40 000 km. Rozhoduje tloušťka.
+With R14 wheels they tend to be vented, 260 mm in diameter. Measure them before buying.	S koly R14 bývají větrané, průměr 260 mm. Před nákupem je změř.
+The inner diameter of the drum is 200 mm.	Vnitřní průměr bubnu je 200 mm.
+It should hold after 2 to 4 clicks. Most often the cable seizes.	Má držet na 2 až 4 cvaknutí. Nejčastěji se zadře lanko.
+Rear brake pressure regulator	Regulátor tlaku zadních brzd
+Brakes	Brzdy
+It is at the rear left, joined to the axle by a lever. After the rear is raised it has to be adjusted, otherwise the rear brakes brake less.	Je vzadu vlevo a pákou spojený s nápravou. Po zvýšení zadku se musí seřídit, jinak zadní brzdy brzdí méně.
+All cars	Všechna auta
+Values: SAE J1979.	Hodnoty: SAE J1979.
+Usual life of parts: kfz-dietrich.com, auto-motor-und-sport.de, adac.de.	Obvyklá výdrž dílů: kfz-dietrich.com, auto-motor-und-sport.de, adac.de.
+Check the oil level	Zkontrolovat hladinu oleje
+Engine oil and oil filter	Motorový olej a olejový filtr
+Air filter	Vzduchový filtr
+Cabin filter	Kabinový filtr
+Check of the chassis, exhaust and hoses	Prohlídka podvozku, výfuku a hadic
+Take the list "Check at the garage" with you.	Vezmi s sebou seznam „Zkontrolovat při servisu“.
+Check the brakes	Zkontrolovat brzdy
+Pads, discs and rear drums.	Destičky, kotouče a zadní bubny.
+Swap the tyres	Přezout pneumatiky
+Watched by the temperature forecast for the week and by the winter period. When swapping, have the wheels balanced too.	Hlídá se podle předpovědi teploty na týden a podle zimního období. Při přezutí nech kola i vyvážit.
+Tyre pressure and tread	Tlak a vzorek pneumatik
+Winter tyres need at least 4 mm in the winter period.	Zimní pneumatiky musí mít v zimním období aspoň 4 mm.
+Watched by the voltage at starting. Usually lasts 4 to 6 years.	Hlídá se podle napětí při startu. Obvykle vydrží 4 až 6 let.
+Wipers	Stěrače
+Technical inspection	Technická kontrola (STK)
+Valve cover gasket and shaft seals	Těsnění krytu ventilů a gufera
+You can tell by an oily engine.	Poznáš podle mastného motoru.
+Crankcase ventilation hoses and oil separator	Hadice odvětrání motoru a odlučovač oleje
+When it clogs, the engine pushes oil out.	Když se ucpe, motor tlačí olej ven.
+Water pump	Vodní pumpa
+You can tell by coolant loss, noise or overheating.	Poznáš podle úbytku kapaliny, hluku nebo přehřívání.
+Thermostat	Termostat
+You can tell by slow warming up or overheating.	Poznáš podle dlouhého zahřívání nebo přehřívání.
+Radiator, fan and coolant hoses	Chladič, ventilátor a hadice chlazení
+You can tell by coolant loss and wet spots.	Poznáš podle úbytku kapaliny a mokrých míst.
+Engine and gearbox mounts	Uložení motoru a převodovky
+You can tell by vibrations and jolts when moving off.	Poznáš podle vibrací a rázů při rozjezdu.
+Fuel pump with the filter in the tank	Palivové čerpadlo s filtrem v nádrži
+Throttle body	Škrticí klapka
+Cleaning is usually enough. You can tell by an unsteady idle.	Obvykle stačí vyčistit. Poznáš podle kolísavého volnoběhu.
+Engine sensors	Snímače motoru
+Changed only according to a fault code.	Mění se až podle chybového kódu.
+Lambda sensors	Lambda sondy
+The front one controls the mixture, the rear one watches the catalyst. Changed according to measurements.	Přední řídí směs, zadní hlídá katalyzátor. Mění se podle měření.
+Catalyst	Katalyzátor
+Do not change it before the cause that destroys it is dealt with.	Neměň ho dřív, než se vyřeší příčina, která ho ničí.
+Exhaust silencers and hangers	Tlumiče výfuku a závěsy
+You can tell by noise and rust.	Poznáš podle hluku a rzi.
+Clutch with bearing	Spojka s ložiskem
+Usually lasts 80,000 to 100,000 km. You can tell by slipping and a stiff pedal.	Obvykle vydrží 80 000 až 100 000 km. Poznáš podle prokluzování a tuhého pedálu.
+Drive shafts and their boots	Poloosy a jejich manžety
+A torn boot lets the grease out and the joint is destroyed. You can tell by clicking in turns.	Prasklá manžeta pustí tuk a kloub se zničí. Poznáš podle cvakání při zatáčení.
+Shock absorbers	Tlumiče
+Chassis and steering	Podvozek a řízení
+Usually last 80,000 to 120,000 km. Changed in pairs on an axle.	Obvykle vydrží 80 000 až 120 000 km. Mění se po dvojicích na nápravě.
+Upper strut mounts and springs	Horní uložení tlumičů a pružiny
+You can tell by knocking. The mounts are changed together with the shock absorbers.	Poznáš podle klepání. Uložení se mění spolu s tlumiči.
+Front control arms with ball joints and bushings	Přední ramena s čepy a silentbloky
+You can tell by knocking and play in the wheel.	Poznáš podle klepání a vůle v kole.
+Stabilizer links and bushings	Tyčky a gumy stabilizátoru
+You can tell by knocking on bumps.	Poznáš podle klepání na nerovnostech.
+Steering joints and boots	Čepy a manžety řízení
+You can tell by play in the steering wheel. After the change the wheel alignment is adjusted.	Poznáš podle vůle ve volantu. Po výměně se seřizuje geometrie.
+Wheel bearings	Ložiska kol
+You can tell by humming that grows with speed.	Poznáš podle hučení, které roste s rychlostí.
+Rear axle bushings	Silentbloky zadní nápravy
+Brake pads	Brzdové destičky
+Usually last 30,000 to 70,000 km. The thickness decides.	Obvykle vydrží 30 000 až 70 000 km. Rozhoduje tloušťka.
+Brake discs	Brzdové kotouče
+Usually last two sets of pads.	Obvykle vydrží dvoje destičky.
+Rear brake shoes, drums and cylinders	Zadní čelisti, bubny a válečky
+A wet cylinder means a change.	Mokrý váleček znamená výměnu.
+Brake hoses and pipes	Brzdové hadice a trubky
+Checked for cracks and rust.	Kontroluje se popraskání a rez.
+Parking brake cables	Lanka ruční brzdy
+You can tell by a weak or stuck parking brake.	Poznáš podle slabé nebo zaseknuté ruční brzdy.
+Age of the tyres	Stáří pneumatik
+Wheels	Kola
+Usually last 6 to 8 years. The week and year of manufacture are on the side after the letters DOT.	Obvykle vydrží 6 až 8 let. Týden a rok výroby je na boku za písmeny DOT.
+Alternator	Alternátor
+Electrics	Elektrika
+You can tell by the battery lamp.	Poznáš podle kontrolky baterie.
+Starter	Startér
+You can tell by clicking or slow cranking.	Poznáš podle cvakání nebo pomalého točení.
+Bulbs	Žárovky
+Walk around the car with the lights on.	Obejdi auto se zapnutými světly.
+Tailgate struts	Vzpěry pátých dveří
+Bodywork	Karoserie
+You can tell by the door falling by itself.	Poznáš podle toho, že dveře samy padají.
+Door seals and water drains	Těsnění dveří a odtoky vody
+Washers and wiper mechanism	Ostřikovače a mechanismus stěračů
+Rust on the chassis and bodywork	Rez na podvozku a karoserii
+AGM battery	Baterie AGM
+Charge by voltage: technical guide of Banner.	Nabití podle napětí: technická příručka Banner.
+Key with remote control	Klíč s ovladačem
+Key battery	Baterie v klíči
+Air conditioning	Klimatizace
+Air conditioning service	Servis klimatizace
+Landi Renzo Omegas 4.12 and 4.13: valve clearance, tank.	Landi Renzo Omegas 4.12 a 4.13: vůle ventilů, nádrž.
+idgarages.com and roulez-serein.fr: LPG filters.	idgarages.com a roulez-serein.fr: filtry LPG.
+Letter from Renault to the ministry of 9 August 2023: yearly check.	Dopis Renaultu ministerstvu z 9. 8. 2023: roční revize.
+LPG gas phase filter	Filtr plynné fáze LPG
+Sources give 20,000 to 30,000 km.	Zdroje uvádějí 20 000 až 30 000 km.
+LPG liquid phase filter	Filtr kapalné fáze LPG
+It is at the reducer. A clogged one causes jerking and stalling on gas.	Je u reduktoru. Zanesený dělá cukání a zhasínání na plyn.
+Check LPG for leaks	Zkontrolovat těsnost LPG
+According to a letter from Renault CZ to the ministry from 2023, yearly check papers are not issued for factory LPG. Have it checked for leaks all the same.	Roční revizní papíry se u LPG z výroby podle dopisu Renault ČR ministerstvu z roku 2023 nevydávají. Těsnost nech přesto zkontrolovat.
+On LPG they are changed sooner than on petrol. The maker of the LPG system even recommends 20,000 km.	Na LPG se mění dřív než na benzín. Výrobce LPG systému radí dokonce po 20 000 km.
+On LPG it gets smaller. Without adjustment a valve can burn.	Na LPG se zmenšuje. Bez seřízení se může propálit ventil.
+Do not drive with petrol under a quarter of the tank, it harms the pump even when running on gas.	Nejezdi s benzínem pod čtvrt nádrže, čerpadlu to škodí i při jízdě na plyn.
+LPG tank	Nádrž LPG
+Find the date of manufacture on its label. The maker of the LPG system gives a life of 10 years. Renault writes that the rules for conversions do not apply to factory LPG, but does not mention changing the tank. Ask before the technical inspection.	Najdi na jejím štítku datum výroby. Výrobce LPG systému uvádí životnost 10 let. Renault píše, že pro LPG z výroby neplatí pravidla pro přestavby, výměnu nádrže ale nezmiňuje. Zeptej se před STK.
+LPG reducer	Reduktor LPG
+You can tell by jerking, stalling and a smell of gas.	Poznáš podle cukání, zhasínání a zápachu plynu.
+LPG injectors	Vstřikovače LPG
+You can tell by misfires only on gas.	Poznáš podle vynechávání jen na plyn.
+LPG hoses	Hadice LPG
+Checked for leaks and cracks.	Kontroluje se těsnost a popraskání.
+Tyre repair sealant	Lepidlo na opravu pneumatiky
+The car has no spare wheel. If you carry a repair kit, the date is on the bottle.	Rezervu auto nemá. Pokud vozíš lepicí sadu, datum je na lahvičce.
+Water from a leaking tailgate runs down to the valve of the LPG tank.	Voda z netěsných pátých dveří stéká k ventilu nádrže LPG.
+Power steering	Posilovač řízení
+Power steering fluid and hoses	Kapalina a hadice posilovače řízení
+Checked for level and leaks.	Kontroluje se hladina a úniky.
+Dacia and Renault	Dacia a Renault
+Ladas with the Bosch MP7.0 Euro 3 unit talk OBD over the K-Line: science.donntu.edu.ua (Novikov), elm327-obd2.ru.	Lady s jednotkou Bosch MP7.0 Euro 3 mluví OBD po K-Line: science.donntu.edu.ua (Novikov), elm327-obd2.ru.
+
+# Values, their groups and states
+Common diagnostics	Běžná diagnostika
+Driving and engine	Jízda a motor
+Ignition and misfires	Zapalování a vynechávání
+Fuel and mixture	Palivo a směs
+Oxygen sensors and catalyst	Sondy a katalyzátor
+Air and throttle	Vzduch a klapka
+Electrics and battery	Elektrika a baterie
+Oil	Olej
+Speed and position sensors	Snímače otáček a polohy
+Air conditioning and heating	Klimatizace a topení
+Pedals and gearbox	Pedály a převodovka
+Torque	Točivý moment
+Car equipment	Výbava auta
+Internal states and tests	Vnitřní stavy a testy
+off	vypnuto
+on	zapnuto
+blinking	bliká
+no	ne
+yes	ano
+petrol	benzín
+absent	není
+present	je
+pressed	sešlápnuto
+released	nesešlápnuto
+unavailable	nedostupné
+not detected	nezjištěno
+detected	zjištěno
+rpm	ot./min
+rev	ot.
+Mixture control state	Stav řízení směsi
+Coolant temperature	Teplota chladicí kapaliny
+Short-term mixture correction	Krátkodobá oprava směsi
+Long-term mixture correction	Dlouhodobá oprava směsi
+Engine speed	Otáčky motoru
+Car speed	Rychlost auta
+Intake air temperature	Teplota nasávaného vzduchu
+Throttle position	Poloha klapky
+Front sensor	Přední sonda
+Rear sensor	Zadní sonda
+Control unit voltage	Napětí řídicí jednotky
+Absolute engine load	Absolutní zatížení motoru
+Calculated engine load	Vypočtené zatížení motoru
+Number of stored faults	Počet uložených chyb
+Fuel pressure	Tlak paliva
+Placement of oxygen sensors	Umístění sond
+OBD standard	Norma OBD
+Time since start	Doba od nastartování
+Km with the lamp on	Km s rozsvícenou kontrolkou
+Fuel rail pressure	Tlak paliva ve vstřikování
+Exhaust gas recirculation	Zpětné vedení spalin
+Tank ventilation	Odvětrání nádrže
+Fuel level	Hladina paliva
+Warm-ups since faults were cleared	Počet zahřátí od smazání chyb
+Km since faults were cleared	Km od smazání chyb
+Atmospheric pressure	Atmosférický tlak
+Catalyst temperature	Teplota katalyzátoru
+Temperature behind the catalyst	Teplota za katalyzátorem
+Tests in this drive	Testy v této jízdě
+Requested mixture	Požadovaná směs
+Relative throttle position	Relativní poloha klapky
+Outside temperature	Venkovní teplota
+Accelerator position	Poloha plynového pedálu
+Requested throttle position	Požadovaná poloha klapky
+Minutes with the lamp on	Minuty s rozsvícenou kontrolkou
+Minutes since faults were cleared	Minuty od smazání chyb
+Type of fuel	Druh paliva
+Share of alcohol in the fuel	Podíl lihu v palivu
+Oil temperature	Teplota oleje
+Fuel consumption	Spotřeba paliva
+Total mileage	Celkový počet km
+Engine state	Stav motoru
+Requested idle speed	Požadované volnoběžné otáčky
+Idle control state	Stav řízení volnoběhu
+Emergency mode	Nouzový režim
+Engine lamp	Kontrolka motoru
+Idle speed requested by accessories	Volnoběh požadovaný příslušenstvím
+Reasons for a request to stop the engine	Důvody žádosti o vypnutí motoru
+Learned idle correction	Naučená oprava volnoběhu
+Idle correction by the regulator	Oprava volnoběhu regulátorem
+Number of engine stalls	Počet zhasnutí motoru
+Counting of stalls allowed	Počítání zhasnutí povoleno
+Number of idle control failures	Počet selhání řízení volnoběhu
+Stored mileage	Zapsaný stav km
+Engine temperature at the stored fault	Teplota motoru při uložené chybě
+Engine speed at the stored fault	Otáčky při uložené chybě
+Car speed at the stored fault	Rychlost při uložené chybě
+Engine temperature (OBD)	Teplota motoru (OBD)
+Engine speed (OBD)	Otáčky (OBD)
+Car speed (OBD)	Rychlost (OBD)
+Engine temperature sensor voltage	Napětí snímače teploty motoru
+Ignition advance (OBD)	Předstih zapalování (OBD)
+Largest advance correction for knocking	Největší oprava předstihu kvůli klepání
+Average knock noise	Průměrný hluk klepání
+Misfires in total	Vynechání celkem
+Highest engine speed for misfire detection	Nejvyšší otáčky pro hlídání vynechávání
+Misfire test	Test vynechávání
+Misfires, cylinder 1	Vynechání, válec 1
+Knocking, cylinder 1	Klepání, válec 1
+Misfires, cylinder 2	Vynechání, válec 2
+Knocking, cylinder 2	Klepání, válec 2
+Misfires, cylinder 3	Vynechání, válec 3
+Knocking, cylinder 3	Klepání, válec 3
+Misfires, cylinder 4	Vynechání, válec 4
+Knocking, cylinder 4	Klepání, válec 4
+Injection time, cylinder 1	Doba vstřiku, válec 1
+Injection angle, cylinder 1	Úhel vstřiku, válec 1
+Second injection time, cylinder 1	Doba druhého vstřiku, válec 1
+Second injection angle, cylinder 1	Úhel druhého vstřiku, válec 1
+Fuel amount, cylinder 1, injection 1	Množství paliva, válec 1, 1. vstřik
+Fuel amount, cylinder 1, injection 2	Množství paliva, válec 1, 2. vstřik
+Injection time, cylinder 2	Doba vstřiku, válec 2
+Injection angle, cylinder 2	Úhel vstřiku, válec 2
+Second injection time, cylinder 2	Doba druhého vstřiku, válec 2
+Second injection angle, cylinder 2	Úhel druhého vstřiku, válec 2
+Fuel amount, cylinder 2, injection 1	Množství paliva, válec 2, 1. vstřik
+Fuel amount, cylinder 2, injection 2	Množství paliva, válec 2, 2. vstřik
+Injection time, cylinder 3	Doba vstřiku, válec 3
+Injection angle, cylinder 3	Úhel vstřiku, válec 3
+Second injection time, cylinder 3	Doba druhého vstřiku, válec 3
+Second injection angle, cylinder 3	Úhel druhého vstřiku, válec 3
+Fuel amount, cylinder 3, injection 1	Množství paliva, válec 3, 1. vstřik
+Fuel amount, cylinder 3, injection 2	Množství paliva, válec 3, 2. vstřik
+Injection time, cylinder 4	Doba vstřiku, válec 4
+Injection angle, cylinder 4	Úhel vstřiku, válec 4
+Second injection time, cylinder 4	Doba druhého vstřiku, válec 4
+Second injection angle, cylinder 4	Úhel druhého vstřiku, válec 4
+Fuel amount, cylinder 4, injection 1	Množství paliva, válec 4, 1. vstřik
+Fuel amount, cylinder 4, injection 2	Množství paliva, válec 4, 2. vstřik
+Main injection time	Hlavní doba vstřiku
+Immediate mixture correction	Okamžitá oprava směsi
+Learned mixture correction, factor	Naučená oprava směsi, násobek
+Learned mixture correction, offset	Naučená oprava směsi, posun
+Smallest deviation of the mixture from the base	Nejmenší odchylka směsi od základu
+Largest deviation of the mixture from the base	Největší odchylka směsi od základu
+Zones in which the mixture was learned	Pásma, kde se směs naučila
+Mixture learned in 4 of 5 zones	Směs naučená ve 4 z 5 pásem
+Counter of mixture learning	Počítadlo učení směsi
+Injection correction for unusual fuel	Oprava vstřiku pro neobvyklé palivo
+Average mixture correction for the test	Průměrná oprava směsi pro test
+Learned share of alcohol	Naučený podíl lihu
+Counter of alcohol share learning	Počítadlo učení podílu lihu
+Lower limit of the alcohol share	Dolní mez podílu lihu
+Upper limit of the alcohol share	Horní mez podílu lihu
+Low petrol	Málo benzínu
+Remembered petrol level	Zapamatovaná hladina benzínu
+Fuel pump switched on	Zapnutí palivového čerpadla
+Fuel pressure build-up after switching the key on	Natlakování paliva po zapnutí klíčku
+Fuel pressure build-up done	Natlakování paliva hotové
+Tank ventilation valve	Ventil odvětrání nádrže
+High-pressure pump flow control	Řízení průtoku vysokotlakého čerpadla
+Requested flow regulator current	Požadovaný proud regulátoru průtoku
+Actual flow regulator current	Skutečný proud regulátoru průtoku
+Fuel pressure regulator control	Řízení regulátoru tlaku paliva
+Requested pressure regulator current	Požadovaný proud regulátoru tlaku
+Actual pressure regulator current	Skutečný proud regulátoru tlaku
+Auxiliary tank valve	Ventil přídavné nádrže
+Auxiliary tank pump	Čerpadlo přídavné nádrže
+Mixture state at the stored fault	Stav směsi při uložené chybě
+Short-term mixture correction at the stored fault	Krátkodobá oprava směsi při uložené chybě
+Long-term mixture correction at the stored fault	Dlouhodobá oprava směsi při uložené chybě
+Tank pressure at the stored fault	Tlak v nádrži při uložené chybě
+Mixture control state (OBD)	Stav řízení směsi (OBD)
+Short-term mixture correction (OBD)	Krátkodobá oprava směsi (OBD)
+Long-term mixture correction (OBD)	Dlouhodobá oprava směsi (OBD)
+Fuel cap test	Test víčka nádrže
+Large fuel vapour leak test	Test velkého úniku par paliva
+Small fuel vapour leak test	Test malého úniku par paliva
+Fuel system test	Test palivové soustavy
+Running on LPG	Jede na LPG
+Running on petrol	Jede na benzín
+Change from petrol to LPG	Přechod z benzínu na LPG
+Change from LPG to petrol	Přechod z LPG na benzín
+LPG switch	Přepínač LPG
+Low LPG	Málo LPG
+Gas temperature	Teplota plynu
+Gas pressure	Tlak plynu
+Car has an LPG unit	Auto má jednotku LPG
+Front sensor voltage	Napětí přední sondy
+Rear sensor voltage	Napětí zadní sondy
+Front sensor heater	Topení přední sondy
+Rear sensor heater	Topení zadní sondy
+Time until the front sensor heater is switched on	Čas do zapnutí topení přední sondy
+Time until the rear sensor heater is switched on	Čas do zapnutí topení zadní sondy
+Course of sensor heating	Průběh topení sond
+State of sensor heating	Stav topení sond
+Result of the catalyst service test	Výsledek servisního testu katalyzátoru
+Result of the front sensor service test	Výsledek servisního testu přední sondy
+Front sensor (OBD)	Přední sonda (OBD)
+Rear sensor (OBD)	Zadní sonda (OBD)
+Front sensor test	Test přední sondy
+Catalyst test	Test katalyzátoru
+Rear sensor heater test	Test topení zadní sondy
+Front sensor heater test	Test topení přední sondy
+Front wideband sensor	Přední širokopásmová sonda
+Rear wideband sensor	Zadní širokopásmová sonda
+Pressure before the turbo	Tlak před turbem
+Particulate filter test	Test filtru pevných částic
+Exhaust gas recirculation test	Test zpětného vedení spalin
+Exhaust temperature behind the cooler	Teplota spalin za chladičem
+Intake pressure from the sensor	Tlak v sání ze snímače
+Intake pressure as calculated	Tlak v sání podle výpočtu
+Air temperature in the intake	Teplota vzduchu v sání
+Air temperature before the throttle	Teplota vzduchu před klapkou
+Amount of air in the cylinder	Množství vzduchu ve válci
+Engine load by air	Zatížení motoru vzduchem
+Boost pressure	Plnicí tlak
+Requested boost pressure	Požadovaný plnicí tlak
+Throttle position, sensor 1	Poloha klapky, snímač 1
+Throttle position, sensor 2	Poloha klapky, snímač 2
+Throttle voltage, sensor 1	Napětí klapky, snímač 1
+Throttle voltage, sensor 2	Napětí klapky, snímač 2
+Throttle motor control	Řízení motorku klapky
+Throttle motor voltage	Napětí motorku klapky
+Closed throttle, sensor 1	Zavřená klapka, snímač 1
+Closed throttle, sensor 2	Zavřená klapka, snímač 2
+Emergency throttle position, sensor 1	Nouzová poloha klapky, snímač 1
+Emergency throttle position, sensor 2	Nouzová poloha klapky, snímač 2
+Open throttle, sensor 1	Otevřená klapka, snímač 1
+Open throttle, sensor 2	Otevřená klapka, snímač 2
+Throttle has learned its positions	Klapka se naučila polohy
+Table of the throttle area	Tabulka plochy klapky
+Emergency throttle position	Nouzová poloha klapky
+First throttle learning done	První učení klapky hotové
+Throttle offset faults	Chyby posunu klapky
+Request for new throttle learning	Žádost o nové učení klapky
+Throttle spring faults	Chyby pružiny klapky
+Throttle first position faults	Chyby první polohy klapky
+Throttle oscillation faults	Chyby kmitání klapky
+Intake pressure at the stored fault	Tlak v sání při uložené chybě
+Air temperature at the stored fault	Teplota vzduchu při uložené chybě
+Intake pressure (OBD)	Tlak v sání (OBD)
+Air temperature (OBD)	Teplota vzduchu (OBD)
+Throttle position (OBD)	Poloha klapky (OBD)
+Intake pressure sensor voltage	Napětí snímače tlaku v sání
+Air temperature sensor voltage	Napětí snímače teploty vzduchu
+Alternator power	Výkon alternátoru
+Alternator load	Zatížení alternátoru
+Counter of current shortage	Počítadlo nedostatku proudu
+Sensor supply 1	Napájení snímačů 1
+Sensor supply 2	Napájení snímačů 2
+Sensor supply 3	Napájení snímačů 3
+Key position	Poloha klíčku
+Starter state	Stav startéru
+Starter fault	Chyba startéru
+First start took place	První start proběhl
+Starting allowed	Startování povoleno
+Request for long starting	Žádost o dlouhé startování
+Engine revolutions since the oil change	Otáčky motoru od výměny oleje
+Mileage at the oil change	Stav km při výměně oleje
+Type of the last oil change	Druh poslední výměny oleje
+Number of the last oil change	Pořadí poslední výměny oleje
+Types of the last 4 oil changes	Druhy posledních 4 výměn oleje
+Mileages at the last 4 oil changes	Stavy km při posledních 4 výměnách oleje
+Revolutions at the last 4 oil changes	Otáčky při posledních 4 výměnách oleje
+Km left at the last 4 oil changes	Zbývající km při posledních 4 výměnách oleje
+Km left until the oil change	Zbývající km do výměny oleje
+Car asks for an oil change	Auto žádá výměnu oleje
+Mileage at oil dilution by fuel	Stav km při ředění oleje palivem
+Mileage at the early oil warning	Stav km při předběžném varování oleje
+Mileage at the oil warning	Stav km při varování oleje
+Mileage at oil fouling by soot	Stav km při zanesení oleje sazemi
+Oil temperature at the last switch-off	Teplota oleje při posledním vypnutí
+First limit of oil dilution exceeded	První mez ředění oleje překročena
+Second limit of oil dilution exceeded	Druhá mez ředění oleje překročena
+Mileage entry for the oil calculation	Zápis km pro výpočet oleje
+Request to change the area for the oil calculation	Žádost o změnu oblasti pro výpočet oleje
+Area for the oil calculation	Oblast pro výpočet oleje
+New setting after an oil change	Nové nastavení po výměně oleje
+Oil counter setting 0	Nastavení počítadla oleje 0
+Oil counter setting 1	Nastavení počítadla oleje 1
+Oil counter setting 2	Nastavení počítadla oleje 2
+Oil counter setting 3	Nastavení počítadla oleje 3
+Losses of the engine speed signal	Ztráty signálu otáček
+Engine speed sensor signal	Signál snímače otáček
+Engine rotation angle	Úhel natočení motoru
+Match of crankshaft and camshaft	Shoda klikové a vačkové hřídele
+Match of the engine speed sensor	Shoda snímače otáček
+Requested camshaft angle	Požadované natočení vačky
+Actual camshaft angle	Skutečné natočení vačky
+Camshaft angle control	Řízení natočení vačky
+Camshaft signal	Signál vačkové hřídele
+Comparison of camshaft edges allowed	Porovnání hran vačky povoleno
+Stored camshaft edge 0	Uložená hrana vačky 0
+Stored camshaft edge 1	Uložená hrana vačky 1
+Stored camshaft edge 2	Uložená hrana vačky 2
+Stored camshaft edge 3	Uložená hrana vačky 3
+Successful cylinder recognitions at idle 1	Úspěšná rozpoznání válce na volnoběh 1
+Successful cylinder recognitions at idle 2	Úspěšná rozpoznání válce na volnoběh 2
+Confirmed cylinder recognitions while driving	Potvrzená rozpoznání válce za jízdy
+Failed cylinder recognitions	Neúspěšná rozpoznání válce
+Counter of cylinder recognition	Počítadlo rozpoznání válce
+Counter of cylinder recognition at idle	Počítadlo rozpoznání válce na volnoběh
+Undecided cylinder recognitions	Nerozhodnutá rozpoznání válce
+Undecided cylinder recognitions while driving	Nerozhodnutá rozpoznání válce za jízdy
+Corrections of the cylinder order while driving	Opravy pořadí válců za jízdy
+Crankshaft correction, half turn 1	Oprava kliky, půlotáčka 1
+Crankshaft correction, half turn 2	Oprava kliky, půlotáčka 2
+Crankshaft correction confirmed	Oprava kliky potvrzena
+Counter of crankshaft learning	Počítadlo učení kliky
+Correction of the force calculation, cylinders 1 and 4	Oprava výpočtu síly, válce 1 a 4
+Correction of the force calculation, cylinders 2 and 3	Oprava výpočtu síly, válce 2 a 3
+State of crankshaft learning	Stav učení kliky
+Counter of slow crankshaft learning	Počítadlo pomalého učení kliky
+Counter of fast crankshaft learning	Počítadlo rychlého učení kliky
+Last learned crankshaft value	Poslední naučená hodnota kliky
+Slow crankshaft learning, cylinders 1 and 4	Pomalé učení kliky, válce 1 a 4
+Slow crankshaft learning, cylinders 2 and 3	Pomalé učení kliky, válce 2 a 3
+Counter of half turn learning	Počítadlo učení půlotáček
+State of half turn learning	Stav učení půlotáček
+Smoothed learned crankshaft value	Vyhlazená naučená hodnota kliky
+Learned crankshaft correction	Naučená oprava kliky
+Fast crankshaft learning done	Rychlé učení kliky hotové
+Distance since the force measurement was set	Km od nastavení měření síly
+Crankshaft learning, speed zone 1, cylinders 1 and 4	Učení kliky, pásmo otáček 1, válce 1 a 4
+Crankshaft learning, speed zone 1, cylinders 2 and 3	Učení kliky, pásmo otáček 1, válce 2 a 3
+Crankshaft learning, speed zone 2, cylinders 1 and 4	Učení kliky, pásmo otáček 2, válce 1 a 4
+Crankshaft learning, speed zone 2, cylinders 2 and 3	Učení kliky, pásmo otáček 2, válce 2 a 3
+Crankshaft learning, speed zone 3, cylinders 1 and 4	Učení kliky, pásmo otáček 3, válce 1 a 4
+Crankshaft learning, speed zone 3, cylinders 2 and 3	Učení kliky, pásmo otáček 3, válce 2 a 3
+Crankshaft learning, speed zone 4, cylinders 1 and 4	Učení kliky, pásmo otáček 4, válce 1 a 4
+Crankshaft learning, speed zone 4, cylinders 2 and 3	Učení kliky, pásmo otáček 4, válce 2 a 3
+Crankshaft learning, speed zone 5, cylinders 1 and 4	Učení kliky, pásmo otáček 5, válce 1 a 4
+Crankshaft learning, speed zone 5, cylinders 2 and 3	Učení kliky, pásmo otáček 5, válce 2 a 3
+Crankshaft learning, speed zone 6, cylinders 1 and 4	Učení kliky, pásmo otáček 6, válce 1 a 4
+Crankshaft learning, speed zone 6, cylinders 2 and 3	Učení kliky, pásmo otáček 6, válce 2 a 3
+Air conditioning state	Stav klimatizace
+Request for air conditioning	Žádost o klimatizaci
+Detected request for air conditioning	Zjištěná žádost o klimatizaci
+Air conditioning pressure	Tlak v klimatizaci
+Air conditioning pressure sensor voltage	Napětí snímače tlaku klimatizace
+Air conditioning pressure trial	Zkouška tlaku klimatizace
+Air conditioning blocked by the car	Zákazy klimatizace od auta
+Air conditioning blocked by the engine	Zákazy klimatizace od motoru
+Raised idle for air conditioning	Zvýšený volnoběh kvůli klimatizaci
+Requests for the radiator fan	Žádosti o ventilátor chladiče
+Auxiliary heating 1	Přídavné topení 1
+Auxiliary heating 2	Přídavné topení 2
+Auxiliary heating 3	Přídavné topení 3
+Auxiliary heating level	Stupeň přídavného topení
+Request to hold auxiliary heating	Žádost o podržení přídavného topení
+Request to switch auxiliary heating off	Žádost o vypnutí přídavného topení
+Auxiliary heating power	Příkon přídavného topení
+Cabin fan for auxiliary heating	Ventilátor kabiny pro přídavné topení
+Cabin fan request	Žádost ventilátoru kabiny
+Number of auxiliary heating relays	Počet relé přídavného topení
+Raised idle for auxiliary heating	Zvýšený volnoběh kvůli přídavnému topení
+Auxiliary heating switched off	Vypnutí přídavného topení
+Accelerator voltage, sensor 1	Napětí plynového pedálu, snímač 1
+Accelerator voltage, sensor 2	Napětí plynového pedálu, snímač 2
+Feet off the pedals	Nohy mimo pedály
+Overall brake pedal state	Souhrnný stav brzdového pedálu
+Brake pedal, switch 1	Brzdový pedál, spínač 1
+Brake pedal, switch 2	Brzdový pedál, spínač 2
+Stuck brake switch 1	Zaseknutý spínač brzdy 1
+Stuck brake switch 2	Zaseknutý spínač brzdy 2
+Conflicts of accelerator and brake	Neshody plynu a brzdy
+Clutch pedal	Spojkový pedál
+Beginning of clutch travel, safeguard	Začátek sešlápnutí spojky, pojistka
+Beginning of clutch travel	Začátek sešlápnutí spojky
+Requested gear	Požadovaný převodový stupeň
+Engaged gear	Zařazený převodový stupeň
+Full throttle with automatic gearbox	Plný plyn u automatu
+Automatic gearbox allows starting	Automat povoluje startování
+Automatic gearbox allows starting through the unit	Automat povoluje startování přes jednotku
+Cruise control buttons on the steering wheel	Tlačítka tempomatu na volantu
+Cruise control on	Tempomat zapnutý
+Speed limiter on	Omezovač rychlosti zapnutý
+Power steering pressure	Tlak posilovače řízení
+Estimated torque	Odhad točivého momentu
+Torque without gearbox intervention	Točivý moment bez zásahu převodovky
+Drive demand	Požadavek na pohon
+Target torque of the driver	Cílový točivý moment řidiče
+Requested torque of the driver	Požadovaný točivý moment řidiče
+Smallest torque	Nejmenší točivý moment
+Largest torque	Největší točivý moment
+Largest torque with limitation	Největší točivý moment s omezením
+Torque losses	Ztráty točivého momentu
+Resulting torque, gross	Výsledný točivý moment, hrubý
+Resulting torque, target	Výsledný točivý moment, cíl
+Resulting torque, demand	Výsledný točivý moment, požadavek
+Torque monitoring	Hlídání točivého momentu
+Near faults of torque execution	Skoro chyby provedení momentu
+Near faults of torque demand	Skoro chyby požadavku momentu
+Setting: air conditioning	Nastavení: klimatizace
+Setting: air conditioning pressure sensor	Nastavení: snímač tlaku klimatizace
+Speed unit on the display	Jednotka rychlosti na displeji
+Setting: clutch switch	Nastavení: spínač spojky
+Setting: brake switch	Nastavení: spínač brzdy
+Setting: automatic gearbox	Nastavení: automatická převodovka
+Setting: adaptive cruise control	Nastavení: adaptivní tempomat
+Setting: speed limiter	Nastavení: omezovač rychlosti
+Setting: fuse box in the engine bay	Nastavení: pojistková skříň v motoru
+Setting: body electronics	Nastavení: elektronika karoserie
+Setting: instrument panel	Nastavení: přístrojový štít
+Setting: ABS and ESP	Nastavení: ABS a ESP
+Setting: accessory idle	Nastavení: volnoběh příslušenství
+Highest speed for accessories	Nejvyšší rychlost pro příslušenství
+Accessory idle fault	Chyba volnoběhu příslušenství
+State of internal supervision	Stav vnitřního dohledu
+Protective mode	Ochranný režim
+Readiness of self-tests	Připravenost vlastních testů
+Detected impact from the airbag	Zjištěný náraz od airbagu
+Remembered impact from the airbag	Zapamatovaný náraz od airbagu
+Component trials allowed	Zkoušky dílů povoleny
+Reasons why component trials are blocked	Důvody zákazu zkoušek dílů
+Km for the lamp	Km pro kontrolku
+Km offset for tests	Posun km pro testy
+Km at the end of the test	Km při konci testu
+Fault the stored state belongs to	Chyba, ke které patří uložený stav
+Load at the stored fault	Zatížení při uložené chybě
+Km since faults were cleared (stored state)	Km od smazání chyb (uložený stav)
+Number of faults and the lamp	Počet chyb a kontrolka
+Engine load (OBD)	Zatížení motoru (OBD)
+Program checksums	Kontrolní čísla programu
+Internal check of the unit	Vnitřní kontrola jednotky
+Safety record 1, circumstances	Bezpečnostní záznam 1, okolnosti
+Safety record 1	Bezpečnostní záznam 1
+Safety record 2, circumstances	Bezpečnostní záznam 2, okolnosti
+Safety record 2	Bezpečnostní záznam 2
+Safety record 3	Bezpečnostní záznam 3
+Unit reset mark	Značka vynulování jednotky
+Immobilizer, connection fault	Imobilizér, chyba spojení
+Immobilizer, unit locked	Imobilizér, jednotka zamčená
+Immobilizer, unit protected	Imobilizér, jednotka chráněná
+Immobilizer, memory fault	Imobilizér, chyba paměti
+Immobilizer, key learned	Imobilizér, klíč naučený
+Spare part number	Číslo náhradního dílu
+Manufacturer assembly number	Číslo sestavy výrobce
+Car VIN	VIN auta
+Car VIN (OBD)	VIN auta (OBD)
+Program designation	Označení programu

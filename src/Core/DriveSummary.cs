@@ -11,7 +11,6 @@ public sealed record Misfire(TimeSpan At, int Cylinder, int Count, Situation Sit
 /// <summary>The short answer after a drive: how often the engine misfired, where and when.</summary>
 public sealed class DriveSummary
 {
-    static readonly CultureInfo Czech = CultureInfo.GetCultureInfo("cs-CZ");
     static readonly TimeSpan Window = TimeSpan.FromSeconds(4), NearMark = TimeSpan.FromSeconds(5);
 
     readonly Queue<(TimeSpan At, double Kpa)> pressure = new();
@@ -59,10 +58,10 @@ public sealed class DriveSummary
         Alerts.Value(name, at, value);
         Sensors.Value(name, at, value);
         Vacuum.Value(name, at, value);
-        if (name == "tlak_sani") Alerts.Vacuum(at, Vacuum, VacuumBefore);
+        if (name == "intake_pressure") Alerts.Vacuum(at, Vacuum, VacuumBefore);
         switch (name)
         {
-            case "otacky":
+            case "engine_speed":
                 if (value > 0 && ran is { } last && at - last < TimeSpan.FromSeconds(3))
                 {
                     running += at - last;
@@ -73,14 +72,14 @@ public sealed class DriveSummary
                 first ??= value > 0 ? at : null;
                 rpm = value;
                 break;
-            case "rychlost": speed = value; topSpeed = Math.Max(topSpeed, value); break;
-            case "chladivo": firstCoolant ??= value; topCoolant = Math.Max(topCoolant ?? value, value); Warmth.Coolant(value); break;
-            case "jede_na_lpg": (gas, fuelKnown) = (value == 1, true); break;
-            case "tlak_sani":
+            case "speed": speed = value; topSpeed = Math.Max(topSpeed, value); break;
+            case "coolant": firstCoolant ??= value; topCoolant = Math.Max(topCoolant ?? value, value); Warmth.Coolant(value); break;
+            case "on_lpg": (gas, fuelKnown) = (value == 1, true); break;
+            case "intake_pressure":
                 pressure.Enqueue((at, value));
                 while (at - pressure.Peek().At > Window) pressure.Dequeue();
                 break;
-            case "vynechani_valec_1" or "vynechani_valec_2" or "vynechani_valec_3" or "vynechani_valec_4":
+            case "misfires_cylinder_1" or "misfires_cylinder_2" or "misfires_cylinder_3" or "misfires_cylinder_4":
                 var cylinder = name[^1] - '0';
                 counterReadings++;
                 // The unit counts since some earlier moment and may start again from zero.
@@ -110,60 +109,81 @@ public sealed class DriveSummary
 
     static string Name(Situation s) => s switch
     {
-        Situation.ThrottleReleased => "při ubrání plynu nebo řazení",
-        Situation.UnderLoad => "při šlápnutí na plyn",
-        Situation.Idle => "na volnoběh",
-        _ => "při klidné jízdě",
+        Situation.ThrottleReleased => Say.It("on a closing throttle or a gear change"),
+        Situation.UnderLoad => Say.It("on pressing the throttle"),
+        Situation.Idle => Say.It("at idle"),
+        _ => Say.It("in steady driving"),
     };
 
     public bool NearMisfire(TimeSpan mark) => misfires.Any(m => (m.At - mark).Duration() <= NearMark);
 
+    /// <summary>The language a recording was summed up in; up to version 2.0 it was always Czech.</summary>
+    internal static string SaidIn(JsonNode? info) => (string?)info?["language"] ?? "cs";
+
+    /// <summary>What was read from the control unit during a drive, the newest first.</summary>
+    internal static IEnumerable<JsonNode> States(JsonNode? info) =>
+        new[] { info?["state_at_end"] }.Concat((info?["states_during_drive"] as JsonArray ?? []).Reverse()).Append(info?["state_at_start"]).OfType<JsonNode>();
+
+    /// <summary>The sentences saved with a recording, or null when it has none. Those said in another language are made again from what was saved.</summary>
+    public List<string>? Saved(JsonNode? info)
+    {
+        if (info?["summary"]?["sentences"] is not JsonArray told) return null;
+        if (SaidIn(info) == Say.Language) return [.. told.Select(l => (string?)l ?? "")];
+        static string[]? Codes(JsonNode? state) => state?["codes_stored"]?["codes"] is JsonArray codes ? [.. codes.Select(c => (string)c!)] : null;
+        if (Codes(info["state_at_start"]) is { } before) this.Codes(before, States(info).Select(Codes).First(c => c is not null)!);
+        if (info["kilometres"] is JsonArray route && route.Select(p => (double?)p?["total_km"]).OfType<double>().ToList() is { Count: > 0 } km) Mileage(km[0], km[^1]);
+        if (info["battery"] is { } b) Battery((double?)(b["starts"] as JsonArray)?.LastOrDefault()?["lowest_at_start_V"], (double?)b["charging_V"], (double?)b["resting_ignition_off_V"]);
+        return Lines(DriveAlerts.Told(info, Alerts.All));
+    }
+
     /// <summary>Plain sentences for the owner.</summary>
+    public List<string> Lines() => Lines(Alerts.All);
+
     /// <remarks>A number and its unit stay on one line.</remarks>
-    public List<string> Lines() => [.. Sentences().Select(l =>
+    List<string> Lines(IReadOnlyList<Alert> alerts) => [.. Sentences(alerts).Select(l =>
         System.Text.RegularExpressions.Regex.Replace(l, @"(\d) (°C|V|min|km/h|km)\b", "$1\u00A0$2").Replace("km/h", "km/\u2060h"))];
 
-    List<string> Sentences()
+    List<string> Sentences(IReadOnlyList<Alert> alerts)
     {
         var lines = new List<string>();
-        if (first is null) return ["Motor během záznamu neběžel."];
-        lines.Add($"Motor běžel {Math.Max(1, Math.Round(running.TotalMinutes)):0} min, nejvyšší rychlost {topSpeed:0} km/h.");
-        if (mileage is { } km) lines.Add(km.From == km.To ? $"Stav kilometrů: {km.From.ToString("N0", Czech)} km."
-            : $"Stav kilometrů: na začátku {km.From.ToString("N0", Czech)} km, na konci {km.To.ToString("N0", Czech)} km.");
-        foreach (var a in Alerts.All) lines.Add($"⚠ {a.Title} ({(int)a.At.TotalMinutes}:{a.At.Seconds:00} od začátku). {a.Text}");
-        if (counterReadings == 0) lines.Add("Vynechávání jsem nepřečetl.");
-        else if (Total == 0) lines.Add("Motor nevynechal ani jednou.");
+        if (first is null) return [Say.It("The engine did not run during the recording.")];
+        lines.Add(Say.With($"The engine ran for {Math.Max(1, Math.Round(running.TotalMinutes)):0} min, top speed {topSpeed:0} km/h."));
+        if (mileage is { } km) lines.Add(km.From == km.To ? Say.With($"Mileage: {km.From.ToString("N0", Say.Culture)} km.")
+            : Say.With($"Mileage: {km.From.ToString("N0", Say.Culture)} km at the beginning, {km.To.ToString("N0", Say.Culture)} km at the end."));
+        foreach (var a in alerts) lines.Add(Say.With($"⚠ {a.Title} ({(int)a.At.TotalMinutes}:{a.At.Seconds:00} from the beginning). {a.Text}"));
+        if (counterReadings == 0) lines.Add(Say.It("Misfires were not read."));
+        else if (Total == 0) lines.Add(Say.It("The engine did not misfire once."));
         else
         {
-            lines.Add($"Motor vynechal {Total}×: " + string.Join(", ", misfires.GroupBy(m => m.Cylinder).OrderBy(g => g.Key).Select(g => $"válec {g.Key}: {g.Sum(m => m.Count)}×")) + ".");
-            lines.Add("Kdy to bylo: " + string.Join(", ", misfires.GroupBy(m => m.Situation).OrderByDescending(g => g.Sum(m => m.Count)).Select(g => $"{Name(g.Key)} {g.Sum(m => m.Count)}×")) + ".");
+            lines.Add(Say.With($"The engine misfired {Total}×: ") + string.Join(", ", misfires.GroupBy(m => m.Cylinder).OrderBy(g => g.Key).Select(g => Say.With($"cylinder {g.Key}: {g.Sum(m => m.Count)}×"))) + ".");
+            lines.Add(Say.It("When it was: ") + string.Join(", ", misfires.GroupBy(m => m.Situation).OrderByDescending(g => g.Sum(m => m.Count)).Select(g => $"{Name(g.Key)} {g.Sum(m => m.Count)}×")) + ".");
         }
-        if (marks.Count > 0) lines.Add($"Poznámky: {marks.Count}. " + (marks.Count(NearMisfire) is > 0 and var near
-            ? $"Ve stejné chvíli motor vynechal: {near}×." : "Motor v tu chvíli nevynechal."));
-        if (topCoolant is { } top) lines.Add($"Teplota motoru: na začátku {firstCoolant:0} °C, nejvíc {top:0} °C.");
+        if (marks.Count > 0) lines.Add(Say.With($"Notes: {marks.Count}. ") + (marks.Count(NearMisfire) is > 0 and var near
+            ? Say.With($"At the same moment the engine misfired: {near}×.") : Say.It("The engine did not misfire at that moment.")));
+        if (topCoolant is { } top) lines.Add(Say.With($"Engine temperature: {firstCoolant:0} °C at the beginning, {top:0} °C at most."));
         if (Warmth.Told(topCoolant) is { } warmth) lines.Add(warmth);
         if (Vacuum.Told() is { } vacuum) lines.Add(vacuum);
-        if (fuelKnown && running > TimeSpan.Zero) lines.Add(onGas == TimeSpan.Zero ? "Celou dobu na benzín." : $"Na LPG {onGas / running * 100:0} % času.");
+        if (fuelKnown && running > TimeSpan.Zero) lines.Add(onGas == TimeSpan.Zero ? Say.It("On petrol all the time.") : Say.With($"On LPG {onGas / running * 100:0} % of the time."));
         var battery = new List<string>();
-        if (resting is { } r) battery.Add($"v klidu {r.ToString("0.0", Czech)} V");
-        if (lowestAtStart is { } l) battery.Add($"při startu nejméně {l.ToString("0.0", Czech)} V");
-        if (charging is { } c) battery.Add($"za jízdy {c.ToString("0.0", Czech)} V");
-        if (battery.Count > 0) lines.Add("Baterie: " + string.Join(", ", battery) + ".");
+        if (resting is { } r) battery.Add(Say.With($"{r.ToString("0.0", Say.Culture)} V at rest"));
+        if (lowestAtStart is { } l) battery.Add(Say.With($"at least {l.ToString("0.0", Say.Culture)} V at starting"));
+        if (charging is { } c) battery.Add(Say.With($"{c.ToString("0.0", Say.Culture)} V while driving"));
+        if (battery.Count > 0) lines.Add(Say.It("Battery: ") + string.Join(", ", battery) + ".");
         if (codesCompared)
         {
             var added = codesAfter.Except(codesBefore).ToList();
-            lines.Add(added.Count > 0 ? $"Nové chyby: {string.Join(", ", added)}." : codesAfter.Length > 0 ? $"Žádná nová chyba. Uložené: {string.Join(", ", codesAfter)}." : "Žádná uložená chyba.");
+            lines.Add(added.Count > 0 ? Say.With($"New faults: {string.Join(", ", added)}.") : codesAfter.Length > 0 ? Say.With($"No new fault. Stored: {string.Join(", ", codesAfter)}.") : Say.It("No stored fault."));
         }
         return lines;
     }
 
     public JsonObject ToJson() => new()
     {
-        ["vety"] = new JsonArray([.. Lines().Select(l => (JsonNode)l)]),
-        ["vynechani"] = new JsonArray([.. misfires.Select(m => (JsonNode)new JsonObject
+        ["sentences"] = new JsonArray([.. Lines().Select(l => (JsonNode)l)]),
+        ["misfires"] = new JsonArray([.. misfires.Select(m => (JsonNode)new JsonObject
         {
-            ["cas_s"] = Math.Round(m.At.TotalSeconds, 1), ["valec"] = m.Cylinder, ["pocet"] = m.Count, ["kdy"] = Name(m.Situation),
+            ["at_s"] = Math.Round(m.At.TotalSeconds, 1), ["cylinder"] = m.Cylinder, ["count"] = m.Count, ["when"] = m.Situation.ToString(),
         })]),
-        ["znacky_s"] = new JsonArray([.. marks.Select(m => (JsonNode)Math.Round(m.TotalSeconds, 1))]),
+        ["marks_s"] = new JsonArray([.. marks.Select(m => (JsonNode)Math.Round(m.TotalSeconds, 1))]),
     };
 }

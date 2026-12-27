@@ -13,7 +13,7 @@ public class AlertTests(Xunit.Abstractions.ITestOutputHelper output)
     static DriveSummary Running(double from = 0, double to = 100)
     {
         var d = new DriveSummary();
-        for (var s = from; s <= to; s++) d.Value("otacky", S(s), 1500);
+        for (var s = from; s <= to; s++) d.Value("engine_speed", S(s), 1500);
         return d;
     }
 
@@ -23,23 +23,23 @@ public class AlertTests(Xunit.Abstractions.ITestOutputHelper output)
     public void Heat_counts_only_when_it_lasts_and_is_told_once()
     {
         var d = Running();
-        d.Value("chladivo", S(100), 120);
+        d.Value("coolant", S(100), 120);
         Assert.Empty(d.Alerts.All);
-        foreach (var s in (double[])[105, 110, 115]) d.Value("chladivo", S(s), 112);
+        foreach (var s in (double[])[105, 110, 115]) d.Value("coolant", S(s), 112);
         var alert = Assert.Single(d.Alerts.All);
         Assert.True(alert.Urgent);
-        Assert.Contains(d.Lines(), l => l.Contains("Motor se přehřívá (1:45"));
+        Assert.Contains(d.Lines(), l => l.Contains("The engine is overheating (1:45"));
     }
 
     [Theory]
-    [InlineData(12.0, "nedobiji")]
-    [InlineData(15.6, "prebiji")]
+    [InlineData(12.0, "not_charging")]
+    [InlineData(15.6, "overcharging")]
     [InlineData(13.1, null)]
     [InlineData(14.8, null)]
     public void Charging(double volts, string? expected)
     {
         var d = Running();
-        for (var s = 101; s < 160; s += 5) { d.Value("otacky", S(s), 1500); d.Value("napeti_adapteru", S(s), volts); }
+        for (var s = 101; s < 160; s += 5) { d.Value("engine_speed", S(s), 1500); d.Value("adapter_voltage", S(s), volts); }
         Assert.Equal(expected is null ? [] : [expected], Ids(d));
     }
 
@@ -49,54 +49,54 @@ public class AlertTests(Xunit.Abstractions.ITestOutputHelper output)
         DriveSummary Drive(bool closes)
         {
             var d = Running();
-            d.Value("rychlost", S(100), 60);
+            d.Value("speed", S(100), 60);
             for (var i = 0; i < 6; i++)
             {
                 var at = 101 + i * 5;
-                d.Value("tlak_sani", S(at), 80);
-                d.Value("tlak_sani", S(at + 1), closes ? 30 : 80);
-                d.Value("vynechani_valec_3", S(at + 1.1), i);
+                d.Value("intake_pressure", S(at), 80);
+                d.Value("intake_pressure", S(at + 1), closes ? 30 : 80);
+                d.Value("misfires_cylinder_3", S(at + 1.1), i);
             }
             return d;
         }
         Assert.Empty(Drive(true).Alerts.All);
-        Assert.Equal(["vynechava"], Ids(Drive(false)));
+        Assert.Equal(["misfiring"], Ids(Drive(false)));
     }
 
     [Fact]
     public void Dying_and_nearly_dying_are_told_apart_from_the_key()
     {
         var d = Running();
-        foreach (var (s, rpm) in new[] { (101, 480), (102, 900), (106, 500), (107, 950) }) d.Value("otacky", S(s), rpm);
-        Assert.Equal(["skoro_zhasina"], Ids(d));
+        foreach (var (s, rpm) in new[] { (101, 480), (102, 900), (106, 500), (107, 950) }) d.Value("engine_speed", S(s), rpm);
+        Assert.Equal(["nearly_stalls"], Ids(d));
         var parked = Running();
-        parked.Value("rychlost", S(100), 0);
-        foreach (var (s, rpm) in new[] { (101, 400), (102, 0) }) parked.Value("otacky", S(s), rpm);
+        parked.Value("speed", S(100), 0);
+        foreach (var (s, rpm) in new[] { (101, 400), (102, 0) }) parked.Value("engine_speed", S(s), rpm);
         Assert.Empty(parked.Alerts.All);
         var rolling = Running();
-        rolling.Value("rychlost", S(100), 50);
-        rolling.Value("otacky", S(101), 0);
-        Assert.Equal(["zhasl"], Ids(rolling));
+        rolling.Value("speed", S(100), 50);
+        rolling.Value("engine_speed", S(101), 0);
+        Assert.Equal(["died"], Ids(rolling));
     }
 
     [Fact]
     public void The_lamp_test_with_the_engine_standing_is_no_warning()
     {
         var d = new DriveSummary();
-        d.Value("otacky", S(1), 0);
-        d.Value("kontrolka_motoru", S(1), 2);
+        d.Value("engine_speed", S(1), 0);
+        d.Value("engine_lamp", S(1), 2);
         Assert.Empty(d.Alerts.All);
-        d.Value("otacky", S(2), 900);
-        d.Value("kontrolka_motoru", S(3), 3);
+        d.Value("engine_speed", S(2), 900);
+        d.Value("engine_lamp", S(3), 3);
         Assert.Empty(d.Alerts.All);
-        d.Value("kontrolka_motoru", S(4), 2);
-        Assert.Equal(["kontrolka_blika"], Ids(d));
+        d.Value("engine_lamp", S(4), 2);
+        Assert.Equal(["lamp_blinking"], Ids(d));
     }
 
     [Fact]
     public void Old_troubles_are_silent_and_new_ones_are_told()
     {
-        static JsonArray Test(int value) => [new JsonObject { ["monitor"] = "21", ["test"] = "0A", ["jednotka"] = "20", ["hodnota"] = value, ["minimum"] = 0, ["maximum"] = 6 }];
+        static JsonArray Test(int value) => [new JsonObject { ["monitor"] = "21", ["test"] = "0A", ["unit"] = "20", ["value"] = value, ["minimum"] = 0, ["maximum"] = 6 }];
         var first = new DriveAlerts();
         first.Known(null);
         first.Codes(S(1), ["P0420"], []);
@@ -104,7 +104,7 @@ public class AlertTests(Xunit.Abstractions.ITestOutputHelper output)
         first.Learned();
         Assert.Empty(first.All);
         first.Codes(S(60), ["P0420"], ["P0301"]);
-        Assert.Equal("kod:P0301", Assert.Single(first.All).Id);
+        Assert.Equal("code:P0301", Assert.Single(first.All).Id);
 
         var next = new DriveAlerts();
         next.Known(first.Lasting);
@@ -114,10 +114,10 @@ public class AlertTests(Xunit.Abstractions.ITestOutputHelper output)
         // A repaired trouble that comes back is news again.
         next.SelfTests(S(2), Test(3));
         Assert.DoesNotContain("test:21/0A", next.Lasting);
-        Assert.Equal(first.All, DriveAlerts.FromJson(JsonNode.Parse(first.ToJson().ToJsonString())));
+        Assert.Equal(first.All, DriveAlerts.Told(JsonNode.Parse(new JsonObject { ["language"] = "en", ["warnings"] = first.ToJson() }.ToJsonString()), []));
     }
 
-    static string Private([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "..", "soukrome", "recordings");
+    static string Private([CallerFilePath] string here = "") => Path.Combine(Path.GetDirectoryName(here)!, "..", "private", "recordings");
 
     /// <summary>The owner's own drives stay out of the repository, so elsewhere this checks nothing.</summary>
     [Fact]
@@ -151,8 +151,8 @@ public class WarmthTests
         var d = new DriveSummary();
         for (var s = 0; s <= minutes * 60; s++)
         {
-            d.Value("otacky", TimeSpan.FromSeconds(s), 2000);
-            d.Value("chladivo", TimeSpan.FromSeconds(s), coolant(s / 60.0));
+            d.Value("engine_speed", TimeSpan.FromSeconds(s), 2000);
+            d.Value("coolant", TimeSpan.FromSeconds(s), coolant(s / 60.0));
         }
         return d;
     }
@@ -161,8 +161,8 @@ public class WarmthTests
     public void A_short_drive_does_not_warm_the_engine()
     {
         var d = Drive(5, m => 10 + 8 * m);
-        Assert.Contains("Motor se zahřívá: 50 °C", d.Warmth.Now);
-        Assert.Contains("nezahřál: nejvíc měl 50 °C", d.Warmth.Told(d.TopCoolant));
+        Assert.Contains("The engine is warming up: 50 °C", d.Warmth.Now);
+        Assert.Contains("did not warm up: 50 °C at most", d.Warmth.Told(d.TopCoolant));
     }
 
     [Fact]
@@ -171,13 +171,13 @@ public class WarmthTests
         static double Coolant(double m) => Math.Min(85, 10 + 8 * m);
         var half = Drive(15, Coolant);
         Assert.Equal(8.75, half.Warmth.Took!.Value.TotalMinutes, 0.1);
-        Assert.Contains("prohřát nestihl", half.Warmth.Told(half.TopCoolant));
-        Assert.Contains("nejspíš i olej", Drive(40, Coolant).Warmth.Now);
+        Assert.Contains("probably did not get warm", half.Warmth.Told(half.TopCoolant));
+        Assert.Contains("probably the oil too", Drive(40, Coolant).Warmth.Now);
     }
 
     [Fact]
     public void Cooling_down_starts_it_again() =>
-        Assert.Contains("studený", Drive(30, m => m < 25 ? 85 : 40).Warmth.Now);
+        Assert.Contains("cold", Drive(30, m => m < 25 ? 85 : 40).Warmth.Now);
 }
 
 public class AdviceTests
@@ -188,9 +188,9 @@ public class AdviceTests
         var a = new DriveAlerts();
         a.Known([]);
         a.Codes(TimeSpan.Zero, ["P0302", "P0420", "P1999"], []);
-        Assert.Contains("válec 2. Nejdřív svíčka", a.All[0].Text);
-        Assert.Contains("Nekupuj hned katalyzátor", a.All[1].Text);
-        Assert.Contains("Neznám ji", a.All[2].Text);
+        Assert.Contains("Cylinder 2 misfires. First the spark plug", a.All[0].Text);
+        Assert.Contains("Do not buy a catalyst right away", a.All[1].Text);
+        Assert.Contains("It is not known here", a.All[2].Text);
     }
 }
 
@@ -200,17 +200,17 @@ public class VacuumTests
     {
         var d = new DriveSummary { VacuumBefore = before ?? VacuumHistory.None };
         d.Alerts.Known(known ?? []);
-        d.Value("otacky", TimeSpan.Zero, 0);
-        d.Value("tlak_sani", TimeSpan.Zero, 99);
-        d.Value("jede_na_lpg", TimeSpan.Zero, gas ? 1 : 0);
-        d.Value("zvyseny_volnobeh_kvuli_klimatizaci", TimeSpan.Zero, cooling);
+        d.Value("engine_speed", TimeSpan.Zero, 0);
+        d.Value("intake_pressure", TimeSpan.Zero, 99);
+        d.Value("on_lpg", TimeSpan.Zero, gas ? 1 : 0);
+        d.Value("raised_idle_for_air_conditioning", TimeSpan.Zero, cooling);
         for (var s = 1.0; s < 20; s += 0.2)
         {
             var at = TimeSpan.FromSeconds(s);
-            d.Value("otacky", at, 740);
-            d.Value("rychlost", at, speed);
-            d.Value("chladivo", at, coolant);
-            d.Value("tlak_sani", at, kpa);
+            d.Value("engine_speed", at, 740);
+            d.Value("speed", at, speed);
+            d.Value("coolant", at, coolant);
+            d.Value("intake_pressure", at, kpa);
         }
         return d;
     }
@@ -223,7 +223,7 @@ public class VacuumTests
         var d = Idling(32);
         Assert.Equal(67, d.Vacuum.Petrol);
         Assert.Null(d.Vacuum.Gas);
-        Assert.Contains(d.Lines(), l => l.Contains("67 kPa na benzín"));
+        Assert.Contains(d.Lines(), l => l.Contains("67 kPa on petrol"));
         Assert.Equal(67, Idling(32, gas: true).Vacuum.Gas);
     }
 
@@ -277,11 +277,11 @@ public class CatalystTests
         for (var s = 0.0; s < 120; s += 0.2)
         {
             var at = TimeSpan.FromSeconds(s);
-            d.Value("rychlost", at, 80);
-            d.Value("chladivo", at, 85);
-            d.Value("tlak_sani", at, 60);
-            d.Value("sonda_predni", at, 0.45 + 0.3 * Math.Sin(s * 5));
-            d.Value("sonda_zadni", at, 0.6 + rearSwing * Math.Sin(s * 5));
+            d.Value("speed", at, 80);
+            d.Value("coolant", at, 85);
+            d.Value("intake_pressure", at, 60);
+            d.Value("front_sensor", at, 0.45 + 0.3 * Math.Sin(s * 5));
+            d.Value("rear_sensor", at, 0.6 + rearSwing * Math.Sin(s * 5));
         }
         return d.Sensors.Share;
     }
@@ -297,8 +297,8 @@ public class CatalystTests
     public void Finished_tests_of_the_drive()
     {
         // The Dacia answered 00 77 21 21 with the engine standing.
-        Assert.Equal("""{"katalyzator":"ceka","sondy":"ceka"}""", Signals.TestsOfDrive(0x21, 0x21).ToJsonString());
-        Assert.Equal("""{"katalyzator":"hotovo","sondy":"ceka"}""", Signals.TestsOfDrive(0x21, 0x20).ToJsonString());
+        Assert.Equal("""{"catalyst":"waiting","sensors":"waiting"}""", Signals.TestsOfDrive(0x21, 0x21).ToJsonString());
+        Assert.Equal("""{"catalyst":"done","sensors":"waiting"}""", Signals.TestsOfDrive(0x21, 0x20).ToJsonString());
     }
 
     /// <summary>The result is what the owner waits for, so it is read right after the test, not minutes later.</summary>
@@ -380,7 +380,7 @@ public class WatchTests : RecordingTest
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(9));
         await recording.RunAsync(stop.Token);
         Assert.Contains(Of(store, good.RecordedAs), r => r[8] == "ok");
-        Assert.Contains(bad.Id, JsonNode.Parse(store.Json)!["nepodporovane_hodnoty"]!.ToJsonString());
+        Assert.Contains(bad.Id, JsonNode.Parse(store.Json)!["values_unsupported"]!.ToJsonString());
         Assert.InRange(car.Received.Count(c => c.StartsWith(bad.Id)), 1, 3);
     }
 
@@ -396,11 +396,11 @@ public class WatchTests : RecordingTest
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(8));
         var run = recording.RunAsync(stop.Token);
         await Task.Delay(1000);
-        recording.Outside("otresy", 0.25, "m/s2", "1;2;981 3;4;980");
+        recording.Outside("shaking", 0.25, "m/s2", "1;2;981 3;4;980");
         await run;
         Assert.Contains(Of(store, unknown.RecordedAs), r => r[8] == "raw" && r[9].Contains("989FA2"));
         Assert.True(Of(store, unknown.RecordedAs).Count() > 1);
-        var felt = Assert.Single(Of(store, "otresy"));
+        var felt = Assert.Single(Of(store, "shaking"));
         Assert.Equal(("0.25", "ok", "1;2;981 3;4;980"), (felt[6], felt[8], felt[9]));
     }
 
@@ -416,8 +416,8 @@ public class WatchTests : RecordingTest
         var info = JsonNode.Parse(store.Json)!;
         stop.Cancel();
         await run;
-        Assert.StartsWith("preruseno", (string)info["ukonceni"]!);
-        Assert.NotNull(info["stav_na_zacatku"]);
-        Assert.NotEmpty(info["shrnuti"]!["vety"]!.AsArray());
+        Assert.StartsWith("interrupted", (string)info["ended"]!);
+        Assert.NotNull(info["state_at_start"]);
+        Assert.NotEmpty(info["summary"]!["sentences"]!.AsArray());
     }
 }

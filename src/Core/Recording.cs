@@ -29,7 +29,7 @@ public sealed class Recording(
     Garage garage, TimeSpan? idleLimit = null, Func<Place?>? place = null)
 {
     /// <summary>The file is opened before the car answers, so its name cannot say which car it is.</summary>
-    public const string NamePrefix = "jizda-";
+    public const string NamePrefix = "drive-";
     static readonly TimeSpan FinishLimit = TimeSpan.FromSeconds(20);
     static readonly TimeSpan RateWindow = TimeSpan.FromSeconds(5);
     const int FailuresBeforeReconnect = 5;
@@ -140,11 +140,12 @@ public sealed class Recording(
         using (csv = new CsvLog(store.CreateCsv(name), name))
         {
             info["session_id"] = name;
-            info["zacatek"] = started.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture);
-            info["udalosti"] = events;
-            info["pripojovani"] = phases;
-            info["ukonceni"] = "preruseno, zarizeni se vypnulo";
-            info["stavy_za_jizdy"] = during;
+            info["language"] = Say.Language;
+            info["started"] = started.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture);
+            info["events"] = events;
+            info["connecting"] = phases;
+            info["ended"] = "interrupted, the device was switched off";
+            info["states_during_drive"] = during;
             SaveInfo();
 
             using var weatherStop = new CancellationTokenSource();
@@ -166,9 +167,9 @@ public sealed class Recording(
                     }
                     catch (Exception e) when (e is LinkLostException or IOException or TimeoutException)
                     {
-                        Note($"spojeni ztraceno: {e.Message}");
+                        Note($"connection lost: {e.Message}");
                         // One row marks the whole gap, however many tries it takes.
-                        if (!disconnected) csv!.Write(csv!.Elapsed, ++request, "", "spojeni", null, "", "disconnected", "");
+                        if (!disconnected) csv!.Write(csv!.Elapsed, ++request, "", "connection", null, "", "disconnected", "");
                         disconnected = true;
                         csv!.Flush();
                         reconnects++;
@@ -188,13 +189,13 @@ public sealed class Recording(
             finally
             {
                 Report(RecordingState.Finishing);
-                info["ukonceni"] = stopPressed.IsCancellationRequested ? "Stop" : "samo, motor delsi dobu nebezel";
+                info["ended"] = stopPressed.IsCancellationRequested ? "Stop" : "by itself, the engine had not run for a while";
                 if (elm is not null && startSnapshotDone && !endSnapshotDone)
                 {
                     using var limit = new CancellationTokenSource(FinishLimit);
-                    try { info["stav_na_konci"] = await SnapshotAsync(elm, limit.Token); }
+                    try { info["state_at_end"] = await SnapshotAsync(elm, limit.Token); }
                     catch (Exception e) when (e is LinkLostException or OperationCanceledException)
-                    { Note($"zaverecne cteni neuplne: {e.Message}"); }
+                    { Note($"final reading incomplete: {e.Message}"); }
                 }
                 link?.Dispose();
                 Conclude();
@@ -204,7 +205,7 @@ public sealed class Recording(
                 weatherStop.CancelAfter(TimeSpan.FromSeconds(3));
                 await Task.WhenAny(weatherTask, Task.Delay(TimeSpan.FromSeconds(5)));
                 TakeWeather();
-                info["pocasi"] ??= new JsonObject { ["stav"] = "nezjisteno vcas" };
+                info["weather"] ??= new JsonObject { ["state"] = "not found in time" };
                 SaveInfo();
                 Report(RecordingState.Finished);
             }
@@ -216,46 +217,46 @@ public sealed class Recording(
     {
         info["adapter"] = adapterName();
         // Read from the car, so nobody has to fill anything in before starting.
-        info["palivo"] = fuels.Count == 0 ? Car?.Fuels.Count == 1 ? Car.Fuels[0] : "nezjisteno" : string.Join(" a ", fuels.Order(StringComparer.Ordinal));
-        info["chladivo_na_zacatku_C"] = first.TryGetValue("chladivo", out var coolant) ? coolant : null;
-        info["vzduch_na_zacatku_C"] = first.TryGetValue("nasavany_vzduch", out var air) ? air : null;
-        info["baterie"] = battery.Summary();
+        info["fuel"] = fuels.Count == 0 ? Car?.Fuels.Count == 1 ? Car.Fuels[0] : "unknown" : string.Join(" and ", fuels.Order(StringComparer.Ordinal));
+        info["coolant_at_start_C"] = first.TryGetValue("coolant", out var coolant) ? coolant : null;
+        info["air_at_start_C"] = first.TryGetValue("intake_air", out var air) ? air : null;
+        info["battery"] = battery.Summary();
         WriteMarks();
         if (state == RecordingState.Finishing) route.Finish(csv!.Elapsed);
-        info["kilometry"] = route.ToJson();
+        info["kilometres"] = route.ToJson();
         if (route.Range() is { } km) summary.Mileage(km.From, km.To);
         summary.Battery(battery.LowestAtStart, battery.Charging, battery.Resting);
-        if (Codes("stav_na_zacatku") is { } before) summary.Codes(before, Codes("stav_na_konci") ?? (lastCodes == "" ? before : lastCodes.Split('|')[0].Split(' ', StringSplitOptions.RemoveEmptyEntries)));
-        info["shrnuti"] = summary.ToJson();
-        info["delka_s"] = Math.Round(csv!.Elapsed.TotalSeconds, 1);
-        info["pocet_obnoveni_spojeni"] = reconnects;
-        info["upozorneni"] = summary.Alerts.ToJson();
+        if (Codes("state_at_start") is { } before) summary.Codes(before, Codes("state_at_end") ?? (lastCodes == "" ? before : lastCodes.Split('|')[0].Split(' ', StringSplitOptions.RemoveEmptyEntries)));
+        info["summary"] = summary.ToJson();
+        info["duration_s"] = Math.Round(csv!.Elapsed.TotalSeconds, 1);
+        info["reconnects"] = reconnects;
+        info["warnings"] = summary.Alerts.ToJson();
         TakeWeather();
     }
 
     void TakeWeather()
     {
-        if (weatherTask is { IsCompletedSuccessfully: true, Result: var found } && found.Parent is null) info["pocasi"] = found;
+        if (weatherTask is { IsCompletedSuccessfully: true, Result: var found } && found.Parent is null) info["weather"] = found;
     }
 
     /// <summary>Never fails: a missing weather report must not touch the recording.</summary>
     async Task<JsonObject> FindWeatherAsync(CancellationToken ct)
     {
         try { return await weather(ct); }
-        catch (Exception e) { return new JsonObject { ["stav"] = $"nezjisteno: {e.Message}" }; }
+        catch (Exception e) { return new JsonObject { ["state"] = $"unknown: {e.Message}" }; }
     }
 
     async Task PrepareAsync(ElmChannel elm, CancellationToken stop)
     {
         IReadOnlyList<string> expected = protocol is null ? garage.Expected.Protocols : [protocol];
-        info["adapter_verze"] = await Adapter.SetUpAsync(elm, expected[0], stop);
+        info["adapter_version"] = await Adapter.SetUpAsync(elm, expected[0], stop);
         Report(RecordingState.WaitingForCar);
         (protocol, var first) = await Adapter.WaitForCarAsync(elm, expected, Car is null ? garage.OtherProtocols : [], async () =>
         {
             // A silent unit before the first start means the ignition is off.
             if (startSnapshotDone || (await Adapter.VoltageAsync(elm, stop)).Volts is not { } volts) return;
             battery.Rest(volts);
-            latest["napeti_adapteru"] = volts;
+            latest["adapter_voltage"] = volts;
             Report(RecordingState.WaitingForCar);
         }, stop);
         if (Car is null) Meet(first);
@@ -265,7 +266,7 @@ public sealed class Recording(
         jobs ??= await FindJobsAsync(elm, first, stop);
         if (!startSnapshotDone)
         {
-            if (Car!.IdentRequest is { } ident) info[$"jednotka_{ident}"] = Adapter.Describe(await Adapter.AskAsync(elm, ident, stop));
+            if (Car!.IdentRequest is { } ident) info[$"ident_{ident}"] = Adapter.Describe(await Adapter.AskAsync(elm, ident, stop));
         }
         SaveInfo();
         Report(RecordingState.Recording);
@@ -278,10 +279,10 @@ public sealed class Recording(
         choice = garage.ChoiceFor(Car);
         summary.Alerts.Known(garage.KnownTroubles(Car));
         summary.VacuumBefore = garage.Vacuum(Car);
-        info["auto"] = Car.Name;
-        info["profil"] = new JsonArray([.. Car.Layers.Select(l => (JsonNode)l)]);
-        info["protokol"] = protocol;
-        info["otisk"] = Print;
+        info["car"] = Car.Name;
+        info["profile"] = new JsonArray([.. Car.Layers.Select(l => (JsonNode)l)]);
+        info["protocol"] = protocol;
+        info["print"] = Print;
         foreach (var (key, text) in Car.Remarks) info[key] = text;
     }
 
@@ -289,7 +290,7 @@ public sealed class Recording(
     {
         var bitmaps = new List<string>();
         var supported = await Adapter.SupportedAsync(elm, first, 0x40, bitmaps, stop);
-        info["mapy_hodnot"] = new JsonArray([.. bitmaps.Select(b => (JsonNode)b)]);
+        info["value_maps"] = new JsonArray([.. bitmaps.Select(b => (JsonNode)b)]);
         var main = Car!.Standard.Where(s => !choice.Skipped.Contains("01" + s.Id)).ToList();
 
         missing = new();
@@ -309,7 +310,7 @@ public sealed class Recording(
                     found.Add(new Job(command, joined, group.Key));
                     continue;
                 }
-                Note($"spojeny dotaz {command} neprosel, cte se po jedne hodnote");
+                Note($"joined request {command} failed, values are read one by one");
             }
             found.AddRange(group.Select(s => new Job(Signals.StandardCommand([s]), [s], s.Speed)));
         }
@@ -337,8 +338,8 @@ public sealed class Recording(
             else missing.Add($"{signal.Id} {signal.Name}: {Adapter.Describe(answer)}");
         }
         if (found.Count == 0) throw new LinkLostException("The control unit offered no readable value.");
-        info["ctene_hodnoty"] = new JsonArray([.. found.SelectMany(j => j.Signals).Select(s => (JsonNode)$"{s.Id} {s.Name}")]);
-        info["nepodporovane_hodnoty"] = missing;
+        info["values_read"] = new JsonArray([.. found.SelectMany(j => j.Signals).Select(s => (JsonNode)$"{s.Id} {s.Name}")]);
+        info["values_unsupported"] = missing;
         await SpeedUpAsync(elm, found, stop);
         extras = [.. found.Where(j => j.Speed == Speed.Extra)];
         rare = [.. found.Where(j => j.Speed == Speed.Rare)];
@@ -354,7 +355,7 @@ public sealed class Recording(
         if (tested is null || Shorter(tested) is not { } command) return;
         var plain = await TimeAsync(tested.Command, tested);
         var counted = await TimeAsync(command, tested);
-        info["rychlost_dotazu_ms"] = new JsonObject { ["bezne"] = plain?.TotalMilliseconds, ["s_poctem_odpovedi"] = counted?.TotalMilliseconds };
+        info["request_time_ms"] = new JsonObject { ["plain"] = plain?.TotalMilliseconds, ["with_reply_count"] = counted?.TotalMilliseconds };
         if (plain is { } usual) requestTime = usual;
         if (counted is not { } quick || plain is { } p && quick >= p) return;
         requestTime = quick;
@@ -407,7 +408,7 @@ public sealed class Recording(
             if (now >= nextVoltage)
             {
                 // Often while the engine stands: the dip under the starter lasts about a second.
-                nextVoltage = now + (latest.GetValueOrDefault("otacky") > BatteryWatch.RunningSpeed ? TimeSpan.FromSeconds(5) : TimeSpan.FromMilliseconds(300));
+                nextVoltage = now + (latest.GetValueOrDefault("engine_speed") > BatteryWatch.RunningSpeed ? TimeSpan.FromSeconds(5) : TimeSpan.FromMilliseconds(300));
                 await ReadAdapterVoltageAsync(elm, stop);
             }
 
@@ -473,9 +474,9 @@ public sealed class Recording(
             failures = Record(next, reply) ? 0 : failures + 1;
             if (failures == 0) disconnected = false;
             // The control unit goes silent with the ignition, so the final reading is taken as soon as the engine stops.
-            if (engineRan is { } ran && !endSnapshotDone && csv!.Elapsed - ran > EngineStopped && latest["otacky"] == 0)
+            if (engineRan is { } ran && !endSnapshotDone && csv!.Elapsed - ran > EngineStopped && latest["engine_speed"] == 0)
             {
-                info["stav_na_konci"] = await SnapshotAsync(elm, stop);
+                info["state_at_end"] = await SnapshotAsync(elm, stop);
                 endSnapshotDone = true;
                 Conclude();
                 SaveInfo();
@@ -497,14 +498,14 @@ public sealed class Recording(
     {
         while (pressed.TryDequeue(out var at))
         {
-            csv!.Write(at, ++request, "", "poznamka", 1, "", "ok", "");
-            History.Add("poznamka", at.TotalSeconds, 1);
+            csv!.Write(at, ++request, "", "note", 1, "", "ok", "");
+            History.Add("note", at.TotalSeconds, 1);
             summary.Mark(at);
         }
     }
 
     string[]? Codes(string snapshot) =>
-        info[snapshot]?["chyby_ulozene"]?["kody"] is JsonArray codes ? [.. codes.Select(c => (string)c!)] : null;
+        info[snapshot]?["codes_stored"]?["codes"] is JsonArray codes ? [.. codes.Select(c => (string)c!)] : null;
 
     bool Record(Job job, ElmReply reply)
     {
@@ -535,10 +536,10 @@ public sealed class Recording(
     async Task ReadAdapterVoltageAsync(ElmChannel elm, CancellationToken stop)
     {
         var (value, text) = await Adapter.VoltageAsync(elm, stop);
-        csv!.Write(csv!.Elapsed, ++request, "ATRV", "napeti_adapteru", value, "V", value is null ? "parse_error" : "ok", text);
-        if (value is not null) Arrived("napeti_adapteru", value.Value, csv!.Elapsed);
+        csv!.Write(csv!.Elapsed, ++request, "ATRV", "adapter_voltage", value, "V", value is null ? "parse_error" : "ok", text);
+        if (value is not null) Arrived("adapter_voltage", value.Value, csv!.Elapsed);
         if (value is not null) battery.Voltage(csv!.Elapsed, value.Value);
-        if (battery.LowestAtStart is { } lowest) latest["napeti_pri_startu"] = lowest;
+        if (battery.LowestAtStart is { } lowest) latest["voltage_at_start"] = lowest;
     }
 
     async Task<JsonObject> SnapshotAsync(ElmChannel elm, CancellationToken stop)
@@ -555,17 +556,17 @@ public sealed class Recording(
     {
         if (full) testsDue = csv!.Elapsed + TestsPeriod;
         Troubles(read);
-        var codes = string.Join('|', new[] { "chyby_ulozene", "chyby_cekajici", "chyby_trvale" }.Select(k => string.Join(' ', (read[k]?["kody"] as JsonArray ?? []).Select(c => (string)c!))));
+        var codes = string.Join('|', new[] { "codes_stored", "codes_pending", "codes_permanent" }.Select(k => string.Join(' ', (read[k]?["codes"] as JsonArray ?? []).Select(c => (string)c!))));
         // A new code brings its freeze frame, so that one is read right away.
         if (!full && codes != lastCodes) testsDue = TimeSpan.Zero;
         lastCodes = codes;
         // The result of the catalyst test is read right after the test, while it is known what the engine was doing.
-        var catalyst = (string?)read["testy_v_jizde"]?["katalyzator"];
+        var catalyst = (string?)read["tests_in_drive"]?["catalyst"];
         if (!full && catalyst == Signals.Done && lastCatalyst == Signals.Waits) testsDue = TimeSpan.Zero;
         lastCatalyst = catalyst ?? lastCatalyst;
         if (!startSnapshotDone)
         {
-            info["stav_na_zacatku"] = read;
+            info["state_at_start"] = read;
             startSnapshotDone = true;
             Changes(read);
         }
@@ -580,7 +581,7 @@ public sealed class Recording(
         var news = new JsonObject();
         foreach (var (key, value) in read)
         {
-            if (key is "cas_s" or "km_celkem" || value is null) continue;
+            if (key is "at_s" or "total_km" || value is null) continue;
             if (key == "mode_06")
             {
                 var tests = value.AsArray().OfType<JsonObject>().Where(t => Differs($"{t["monitor"]}/{t["test"]}", t)).Select(t => t.DeepClone()).ToArray();
@@ -589,7 +590,7 @@ public sealed class Recording(
             else if (Differs(key, value)) news[key] = value.DeepClone();
         }
         if (news.Count == 0) return null;
-        (news["cas_s"], news["km_celkem"]) = (read["cas_s"]!.DeepClone(), read["km_celkem"]?.DeepClone());
+        (news["at_s"], news["total_km"]) = (read["at_s"]!.DeepClone(), read["total_km"]?.DeepClone());
         return news;
 
         bool Differs(string key, JsonNode value)
@@ -603,10 +604,10 @@ public sealed class Recording(
 
     void Troubles(JsonObject read)
     {
-        IEnumerable<string> Of(string key) => (read[key]?["kody"] as JsonArray ?? []).Select(c => (string)c!);
+        IEnumerable<string> Of(string key) => (read[key]?["codes"] as JsonArray ?? []).Select(c => (string)c!);
         // An unanswered question says nothing about the codes.
-        if (((string?)read["chyby_ulozene"]?["odpoved"])?.StartsWith("43") != true) return;
-        summary.Alerts.Codes(csv!.Elapsed, Of("chyby_ulozene"), Of("chyby_cekajici"));
+        if (((string?)read["codes_stored"]?["reply"])?.StartsWith("43") != true) return;
+        summary.Alerts.Codes(csv!.Elapsed, Of("codes_stored"), Of("codes_pending"));
         if (read["mode_06"] is JsonArray tests) summary.Alerts.SelfTests(csv!.Elapsed, tests);
         if (read["freeze_frame"] is not null) summary.Alerts.Learned();
     }
@@ -615,8 +616,8 @@ public sealed class Recording(
     /// Gives the requests one by one and takes each reply from the field, so that the drive can be read in between.</summary>
     IEnumerable<string> Round(JsonObject result, bool full, Bus bus)
     {
-        (result["cas_s"], result["km_celkem"]) = (Math.Round(csv!.Elapsed.TotalSeconds, 1), route.Mileage);
-        foreach (var (command, label) in new[] { ("03", "chyby_ulozene"), ("07", "chyby_cekajici"), ("0A", "chyby_trvale") })
+        (result["at_s"], result["total_km"]) = (Math.Round(csv!.Elapsed.TotalSeconds, 1), route.Mileage);
+        foreach (var (command, label) in new[] { ("03", "codes_stored"), ("07", "codes_pending"), ("0A", "codes_permanent") })
         {
             // Lasting codes and today's form of the self-tests are younger than the K-Line.
             if (command == "0A" && bus == Bus.KLine) continue;
@@ -627,13 +628,13 @@ public sealed class Recording(
                 for (var i = 2; i + 1 < reply.Payload.Length; i += 2)
                     if (reply.Payload[i] != 0 || reply.Payload[i + 1] != 0)
                         codes.Add(Signals.FaultCode(reply.Payload[i], reply.Payload[i + 1]));
-            result[label] = new JsonObject { ["kody"] = codes, ["odpoved"] = Adapter.Describe(reply) };
+            result[label] = new JsonObject { ["codes"] = codes, ["reply"] = Adapter.Describe(reply) };
         }
 
         if (bus == Bus.Can)
         {
             yield return "0141";
-            if (answer is { Status: ReplyStatus.Ok, Payload: { Length: >= 6 } p }) result["testy_v_jizde"] = Signals.TestsOfDrive(p[4], p[5]);
+            if (answer is { Status: ReplyStatus.Ok, Payload: { Length: >= 6 } p }) result["tests_in_drive"] = Signals.TestsOfDrive(p[4], p[5]);
         }
 
         if (!full) yield break;
@@ -642,11 +643,11 @@ public sealed class Recording(
         {
             yield return $"02{id}00";
             var reply = answer;
-            var entry = new JsonObject { ["odpoved"] = Adapter.Describe(reply) };
+            var entry = new JsonObject { ["reply"] = Adapter.Describe(reply) };
             if (reply.Status == ReplyStatus.Ok && reply.Payload.Length > 3)
             {
                 var data = reply.Payload[3..];
-                if (id == "02" && data.Length >= 2) entry["kod"] = Signals.FaultCode(data[0], data[1]);
+                if (id == "02" && data.Length >= 2) entry["code"] = Signals.FaultCode(data[0], data[1]);
                 else if (Car!.Standard.FirstOrDefault(s => s.Id == id) is { } signal && data.Length >= signal.Length)
                     entry[signal.Name] = Math.Round(signal.Decode(data), 3);
             }
@@ -677,8 +678,8 @@ public sealed class Recording(
             for (var i = 1; i + 9 <= p.Length; i += 9)
                 tests.Add(new JsonObject
                 {
-                    ["monitor"] = p[i].ToString("X2"), ["test"] = p[i + 1].ToString("X2"), ["jednotka"] = p[i + 2].ToString("X2"),
-                    ["hodnota"] = p[i + 3] << 8 | p[i + 4], ["minimum"] = p[i + 5] << 8 | p[i + 6], ["maximum"] = p[i + 7] << 8 | p[i + 8],
+                    ["monitor"] = p[i].ToString("X2"), ["test"] = p[i + 1].ToString("X2"), ["unit"] = p[i + 2].ToString("X2"),
+                    ["value"] = p[i + 3] << 8 | p[i + 4], ["minimum"] = p[i + 5] << 8 | p[i + 6], ["maximum"] = p[i + 7] << 8 | p[i + 8],
                 });
         }
     }
@@ -688,8 +689,8 @@ public sealed class Recording(
         latest[signal] = value;
         History.Add(signal, at.TotalSeconds, value);
         summary.Value(signal, at, value);
-        if (signal == "otacky") battery.Speed(at, value);
-        if (signal == "otacky" && value > 0)
+        if (signal == "engine_speed") battery.Speed(at, value);
+        if (signal == "engine_speed" && value > 0)
         {
             engineRan = at;
             engineRanAt = DateTime.UtcNow;
@@ -697,7 +698,7 @@ public sealed class Recording(
             idle.CancelAfter(idleLimit);
         }
         first.TryAdd(signal, value);
-        if (signal == "jede_na_lpg") fuels.Add(value == 1 ? "LPG" : "benzin");
+        if (signal == "on_lpg") fuels.Add(value == 1 ? "LPG" : "petrol");
         if (!arrivals.TryGetValue(signal, out var times)) arrivals[signal] = times = new();
         times.Enqueue(at);
     }
@@ -708,22 +709,22 @@ public sealed class Recording(
         var at = Math.Round(csv!.Elapsed.TotalSeconds, 1);
         if (events.Count > 0 && events[^1] is JsonObject last && (string?)last["text"] == text)
         {
-            last["pocet"] = ((int?)last["pocet"] ?? 1) + 1;
-            last["naposledy_s"] = at;
+            last["count"] = ((int?)last["count"] ?? 1) + 1;
+            last["last_s"] = at;
         }
-        else events.Add(new JsonObject { ["cas_s"] = at, ["text"] = text });
+        else events.Add(new JsonObject { ["at_s"] = at, ["text"] = text });
     }
 
     void SaveRoute()
     {
-        info["kilometry"] = route.ToJson();
+        info["kilometres"] = route.ToJson();
         SaveInfo();
     }
 
     void SaveInfo()
     {
         // A car radio without its clock starts in the past; the satellites know better.
-        if (place?.Invoke() is { } p && p.At - DateTimeOffset.Now is var behind && behind > TimeSpan.FromMinutes(2)) info["hodiny_pozadu_s"] = Math.Round(behind.TotalSeconds);
+        if (place?.Invoke() is { } p && p.At - DateTimeOffset.Now is var behind && behind > TimeSpan.FromMinutes(2)) info["clock_behind_s"] = Math.Round(behind.TotalSeconds);
         store.WriteInfo(name, info.ToJsonString(new() { WriteIndented = true }));
     }
 
@@ -732,7 +733,7 @@ public sealed class Recording(
         if (state != now || phases.Count == 0)
         {
             // Shows afterwards where a slow start lost its time.
-            if (phases.Count < 200) phases.Add(new JsonObject { ["cas_s"] = Math.Round(csv!.Elapsed.TotalSeconds, 1), ["krok"] = now.ToString() });
+            if (phases.Count < 200) phases.Add(new JsonObject { ["at_s"] = Math.Round(csv!.Elapsed.TotalSeconds, 1), ["step"] = now.ToString() });
             state = now;
         }
         if (Changed is null) return;

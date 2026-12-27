@@ -6,7 +6,7 @@ namespace ObdLogger.App;
 /// <summary>The table of every value the car should have: whether it can be read and whether it is recorded.</summary>
 sealed class ValuesPage : IPage
 {
-    static readonly string[] Filters = ["Všechny", "Čtu", "Umí, nečtu", "Neumí", "Nezkoušeno"];
+    static string[] Filters => [Say.It("All"), Say.It("Read"), Say.It("Available, not read"), Say.It("Not available"), Say.It("Not tried")];
 
     readonly MainActivity activity;
     readonly TextView title, counts, step, empty;
@@ -30,14 +30,14 @@ sealed class ValuesPage : IPage
         title = Ui.Text(page, 24, Ui.Ink, "", true);
         counts = Ui.Text(page, 15, Ui.Soft);
         counts.SetPadding(0, activity.Dp(2), 0, activity.Dp(10));
-        check = Ui.Button(page, "Zjistit, co auto umí", 18, Ui.Blue, 56, () => { if (RecordingService.Running) activity.Stop(); else activity.Start(false, true); });
+        check = Ui.Button(page, Say.It("Find out what the car can do"), 18, Ui.Blue, 56, () => { if (RecordingService.Running) activity.Stop(); else activity.Start(false, true); });
         step = Ui.Text(page, 15, Ui.Ink);
         step.SetPadding(0, 0, 0, activity.Dp(12));
         progress = new ProgressBar(activity, null, Android.Resource.Attribute.ProgressBarStyleHorizontal);
         page.AddView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { BottomMargin = activity.Dp(10) });
-        send = Ui.Button(page, "Poslat výsledek", 16, Ui.Raised, 48, () => activity.Send(ValueStore.File(car)));
+        send = Ui.Button(page, Say.It("Send the result"), 16, Ui.Raised, 48, () => activity.Send(ValueStore.Copy(activity, car)));
         Ui.Choices(page, Filters, filter, i => { filter = i; Fill(); list!.SetSelection(0); });
-        empty = Ui.Text(page, 16, Ui.Soft, "Tady zatím nic není.");
+        empty = Ui.Text(page, 16, Ui.Soft, Say.It("Nothing here yet."));
         rows = new Rows(this);
         list = new ListView(activity) { Adapter = rows, DividerHeight = 0, Divider = null };
         list.ItemClick += (_, e) => Toggle(e.Position);
@@ -48,7 +48,7 @@ sealed class ValuesPage : IPage
     public void Reload()
     {
         car = CarStore.Current(activity);
-        title.Text = $"Hodnoty: {car.Name}";
+        title.Text = Say.With($"Values: {car.Title}");
         results = ValueStore.Results(activity, car);
         decisions = ValueStore.Decisions(activity, car);
         Fill();
@@ -59,7 +59,7 @@ sealed class ValuesPage : IPage
     {
         var running = RecordingService.Running;
         var now = running ? RecordingService.Check : null;
-        check.Text = now is not null ? "Zastavit zjišťování" : results.Count > 0 ? "Zjistit znovu, co auto umí" : "Zjistit, co auto umí";
+        check.Text = now is not null ? Say.It("Stop the check") : results.Count > 0 ? Say.It("Find out again what the car can do") : Say.It("Find out what the car can do");
         check.Enabled = !running || now is not null;
         check.Alpha = check.Enabled ? 1 : 0.4f;
         step.Visibility = now is null && RecordingService.Problem.Length == 0 && results.Count > 0 ? ViewStates.Gone : ViewStates.Visible;
@@ -69,9 +69,9 @@ sealed class ValuesPage : IPage
         {
             progress.Max = now.Total;
             progress.Progress = now.Done;
-            step.Text = now.Done == 0 ? $"{now.Step}. {(RecordingService.Problem.Length > 0 ? RecordingService.Problem : RecordingService.Trying)}".Trim() : $"{now.Step}: {now.Done} z {now.Total}";
+            step.Text = now.Done == 0 ? $"{now.Step}. {(RecordingService.Problem.Length > 0 ? RecordingService.Problem : RecordingService.Trying)}".Trim() : Say.With($"{now.Step}: {now.Done} of {now.Total}");
         }
-        else step.Text = running ? "Během záznamu zjišťovat nejde." : RecordingService.Problem.Length > 0 ? RecordingService.Problem : "Zastrč adaptér, zapni zapalování a nech motor i auto stát. Nic se do auta nezapisuje.";
+        else step.Text = running ? Say.It("The check cannot run during a recording.") : RecordingService.Problem.Length > 0 ? RecordingService.Problem : Say.It("Plug the adapter in, switch the ignition on and leave the engine off and the car standing. Nothing is written to the car.");
         if (running && now is null) { step.Visibility = ViewStates.Visible; rows.NotifyDataSetChanged(); }
     }
 
@@ -94,47 +94,47 @@ sealed class ValuesPage : IPage
                 _ => true,
             };
             if (!fits) continue;
-            if (v.Group != group) rows.Items.Add((group = v.Group, null));
-            rows.Items.Add((v.Name, v));
+            if (v.Group != group) rows.Items.Add((Say.It(group = v.Group), null));
+            rows.Items.Add((v.Title, v));
         }
         rows.NotifyDataSetChanged();
         empty.Visibility = rows.Items.Count == 0 ? ViewStates.Visible : ViewStates.Gone;
         var safe = car.Values.Where(v => v.Safe).ToList();
         counts.Text = results.Count == 0
-            ? $"Znám {car.Values.Count} hodnot. Které z nich tvoje auto umí, zatím nevím."
-            : $"Auto umí {safe.Count(v => Of(v) is Ability.Yes or Ability.RawOnly)}, neumí {safe.Count(v => Of(v) is Ability.No or Ability.NoAnswer)}, čtu {safe.Count(Reads)}, z bezpečnosti nečtu {car.Values.Count - safe.Count}.";
+            ? Say.With($"{car.Values.Count} values are known. Which of them your car has is not known yet.")
+            : Say.With($"The car has {safe.Count(v => Of(v) is Ability.Yes or Ability.RawOnly)}, lacks {safe.Count(v => Of(v) is Ability.No or Ability.NoAnswer)}, {safe.Count(Reads)} are read, {car.Values.Count - safe.Count} are left out for safety.");
     }
 
     void Toggle(int at)
     {
         if (rows.Items[at].Value is not { } v) return;
-        if (v.Id == CarProfile.EngineSpeed) { Say("Otáčky čtu vždycky, záznam se podle nich řídí."); return; }
-        if (v.Private) { Say("Imobilizér a čísla auta nečtu nikdy."); return; }
-        if (!v.Safe) { Say("Kdyby se v adaptéru ztratil začátek tohoto dotazu, zbytek by mohl být příkaz ke změně v autě. Proto ho neposílám."); return; }
-        if (Of(v) is Ability.No or Ability.NoAnswer) { Say("Tuhle hodnotu auto nedalo."); return; }
-        if (!v.HasNumber || Of(v) == Ability.RawOnly) { Say("Auto něco vrátilo, ale neumím to přeložit na číslo."); return; }
+        if (v.Id == CarProfile.EngineSpeed) { Tell(Say.It("Engine speed is always read, the recording depends on it.")); return; }
+        if (v.Private) { Tell(Say.It("The immobilizer and the numbers of the car are never read.")); return; }
+        if (!v.Safe) { Tell(Say.It("If the adapter lost the beginning of this request, the rest could be a command that changes something in the car. That is why it is not sent.")); return; }
+        if (Of(v) is Ability.No or Ability.NoAnswer) { Tell(Say.It("The car did not give this value.")); return; }
+        if (!v.HasNumber || Of(v) == Ability.RawOnly) { Tell(Say.It("The car returned something, but it cannot be translated to a number.")); return; }
         decisions[v.Id] = !Choice.Wanted(v, decisions);
         ValueStore.Decide(activity, car, v.Id, decisions[v.Id]);
         rows.NotifyDataSetChanged();
-        if (RecordingService.Running) Say("Platí od příštího záznamu.");
+        if (RecordingService.Running) Tell(Say.It("It applies from the next recording."));
     }
 
-    void Say(string text) => Toast.MakeText(activity, text, ToastLength.Long)!.Show();
+    void Tell(string text) => Toast.MakeText(activity, text, ToastLength.Long)!.Show();
 
     string State(CarValue v)
     {
-        if (v.Private) return "Nečtu nikdy, soukromé";
-        if (!v.Safe) return "Nečtu z bezpečnosti";
+        if (v.Private) return Say.It("Never read, private");
+        if (!v.Safe) return Say.It("Not read, for safety");
         // While recording, the table is alive.
-        if (RecordingService.Running && RecordingService.Latest is { } p && Name(v) is { } name && p.Latest.TryGetValue(name, out var live)) return $"Umí: {v.Show(live)}";
+        if (RecordingService.Running && RecordingService.Latest is { } p && Name(v) is { } name && p.Latest.TryGetValue(name, out var live)) return Say.With($"Available: {v.Show(live)}");
         var r = results.GetValueOrDefault(v.Id);
         return r?.Ability switch
         {
-            Ability.Yes => $"Umí: {v.Show(r.Value!.Value)}",
-            Ability.RawOnly => "Umí, ale nevím, co znamená",
-            Ability.No => "Neumí",
-            Ability.NoAnswer => "Neodpovědělo",
-            _ => "Nezkoušeno",
+            Ability.Yes => Say.With($"Available: {v.Show(r.Value!.Value)}"),
+            Ability.RawOnly => Say.It("Available, meaning unknown"),
+            Ability.No => Say.It("Not available"),
+            Ability.NoAnswer => Say.It("No answer"),
+            _ => Say.It("Not tried"),
         };
     }
 
@@ -183,7 +183,7 @@ sealed class ValuesPage : IPage
             var decision = (TextView)row.GetChildAt(1)!;
             var able = value.Safe && value.HasNumber && page.Of(value) is Ability.Yes or Ability.Untried && value.Safe && value.HasNumber;
             var reads = page.Reads(value);
-            decision.Text = !able ? "–" : reads ? "✓ Číst" : "Vynechat";
+            decision.Text = !able ? "–" : reads ? Say.It("✓ Read") : Say.It("Skip");
             decision.SetTextColor(reads ? Color.White : Ui.Soft);
             decision.Background = !able ? null : Ui.Fill(c, reads ? Ui.Go : Ui.Raised, 18);
             return row;

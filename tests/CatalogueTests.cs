@@ -16,7 +16,7 @@ public class CatalogueTests
         Assert.Equal(20, D("222007", 0x0B, 0x72)!.Value, 6);
         Assert.Null(D("222005", 0x04));
         Assert.Equal("LPG", Cars.Dacia.Find("2228AE")!.Show(1));
-        Assert.Equal("12,34 V", Cars.Dacia.Find("222005")!.Show(12.34));
+        Assert.Equal("12.34 V", Cars.Dacia.Find("222005")!.Show(12.34));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class SummaryTests
         var d = new DriveSummary();
         void At(double s, double kpa, double count)
         {
-            d.Value("otacky", T(s), 2500); d.Value("rychlost", T(s), 60); d.Value("tlak_sani", T(s), kpa); d.Value("vynechani_valec_3", T(s), count);
+            d.Value("engine_speed", T(s), 2500); d.Value("speed", T(s), 60); d.Value("intake_pressure", T(s), kpa); d.Value("misfires_cylinder_3", T(s), count);
         }
         At(1, 80, 7); At(2, 80, 7); At(3, 30, 8);           // throttle closed
         for (var s = 4; s < 12; s++) At(s, 85, 8);
@@ -109,18 +109,18 @@ public class SummaryTests
         Assert.Equal([Situation.ThrottleReleased, Situation.UnderLoad], d.Misfires.Select(m => m.Situation));
         Assert.Equal(3, d.Total);
         var text = string.Join('\n', d.Lines());
-        Assert.Contains("Motor vynechal 3×: válec 3: 3×.", text);
-        Assert.Contains("Poznámky: 2. Ve stejné chvíli motor vynechal: 1×.", text);
+        Assert.Contains("The engine misfired 3×: cylinder 3: 3×.", text);
+        Assert.Contains("Notes: 2. At the same moment the engine misfired: 1×.", text);
     }
 
     [Fact]
     public void Nothing_read_is_not_reported_as_nothing_wrong()
     {
         var d = new DriveSummary();
-        Assert.Equal(["Motor během záznamu neběžel."], d.Lines());
-        d.Value("otacky", T(1), 800);
-        Assert.Contains("Vynechávání jsem nepřečetl.", d.Lines());
-        Assert.DoesNotContain(d.Lines(), l => l.Contains("ani jednou"));
+        Assert.Equal(["The engine did not run during the recording."], d.Lines());
+        d.Value("engine_speed", T(1), 800);
+        Assert.Contains("Misfires were not read.", d.Lines());
+        Assert.DoesNotContain(d.Lines(), l => l.Contains("misfire once"));
     }
 
     [Fact]
@@ -165,8 +165,8 @@ public class NewRecordingTests : RecordingTest
     public async Task The_quick_way_of_asking_is_used_where_the_adapter_knows_it()
     {
         var (store, _, car, _) = await Run(new FakeCar(), 6);
-        var speed = JsonNode.Parse(store.Json)!["rychlost_dotazu_ms"]!;
-        Assert.True((double)speed["s_poctem_odpovedi"]! < (double)speed["bezne"]!);
+        var speed = JsonNode.Parse(store.Json)!["request_time_ms"]!;
+        Assert.True((double)speed["with_reply_count"]! < (double)speed["plain"]!);
         Assert.Contains(car.Received.TakeLast(100), c => c.StartsWith("01") && c.Length % 2 == 1);
     }
 
@@ -174,9 +174,9 @@ public class NewRecordingTests : RecordingTest
     public async Task An_adapter_without_it_is_read_the_usual_way()
     {
         var (store, _, car, _) = await Run(new FakeCar { KnowsCount = false }, 5);
-        Assert.Null(JsonNode.Parse(store.Json)!["rychlost_dotazu_ms"]!["s_poctem_odpovedi"]);
+        Assert.Null(JsonNode.Parse(store.Json)!["request_time_ms"]!["with_reply_count"]);
         Assert.Equal(2, car.Received.Count(c => c.Length % 2 == 1 && !c.StartsWith("AT")));
-        Assert.Contains(Of(store, "otacky"), r => r[8] == "ok");
+        Assert.Contains(Of(store, "engine_speed"), r => r[8] == "ok");
     }
 
     [Fact]
@@ -184,10 +184,10 @@ public class NewRecordingTests : RecordingTest
     {
         var choice = Choice.From(Cars.Dacia, new Dictionary<string, bool> { ["010B"] = false, ["222841"] = false }, id => id.StartsWith("222847") || Cars.Dacia.Find(id)!.IsMain);
         var (store, _, _, _) = await Run(new FakeCar(), 6, choice);
-        Assert.Contains(Of(store, "klepani_valec_1"), r => r[8] == "ok");
-        Assert.Empty(Of(store, "tlak_sani"));
-        Assert.Empty(Of(store, "vynechani_valec_1"));
-        Assert.True(Of(store, "klepani_valec_1").Count < Of(store, "otacky").Count);
+        Assert.Contains(Of(store, "knocking_cylinder_1"), r => r[8] == "ok");
+        Assert.Empty(Of(store, "intake_pressure"));
+        Assert.Empty(Of(store, "misfires_cylinder_1"));
+        Assert.True(Of(store, "knocking_cylinder_1").Count < Of(store, "engine_speed").Count);
     }
 
     [Fact]
@@ -198,15 +198,15 @@ public class NewRecordingTests : RecordingTest
         var choice = Choice.From(Cars.Dacia, new Dictionary<string, bool>(), id => id == RouteLog.Odometer);
         var (store, _, _, last) = await Run(car, 14, choice, place: () => new(49.8, 15.4, 5, DateTimeOffset.Now));
         var info = JsonNode.Parse(store.Json)!;
-        var rows = info["kilometry"]!.AsArray();
+        var rows = info["kilometres"]!.AsArray();
         Assert.True(rows.Count >= 3, rows.ToJsonString());
-        var km = rows.Select(r => (double)r!["km_celkem"]!).ToList();
+        var km = rows.Select(r => (double)r!["total_km"]!).ToList();
         Assert.InRange(km[0], 157968, 157969); // the car moves on with every question, the probe included
         Assert.All(km.Zip(km.Skip(1)), p => Assert.True(p.Second >= p.First));
         Assert.True(km[^1] > km[0]);
-        Assert.Equal(49.8, (double)rows[1]!["sirka"]!);
-        Assert.Equal(km[0], (double)info["stav_na_zacatku"]!["km_celkem"]!);
-        Assert.Contains("Stav kilometrů: na začátku 157", string.Join(' ', last.Summary!));
+        Assert.Equal(49.8, (double)rows[1]!["latitude"]!);
+        Assert.Equal(km[0], (double)info["state_at_start"]!["total_km"]!);
+        Assert.Contains("Mileage: 157", string.Join(' ', last.Summary!));
     }
 
     [Fact]
@@ -216,12 +216,12 @@ public class NewRecordingTests : RecordingTest
         var added = Enumerable.Range(0, 121).Count(s => route.Speed(TimeSpan.FromSeconds(s), 90));
         Assert.InRange(added, 3, 4); // the start, kilometres 1 and 2, and 3 just at the end
         var rows = route.ToJson();
-        Assert.Null(rows[1]!["km_celkem"]);
-        Assert.InRange((double)rows[1]!["ujeto_km"]!, 1, 1.03);
+        Assert.Null(rows[1]!["total_km"]);
+        Assert.InRange((double)rows[1]!["driven_km"]!, 1, 1.03);
         // A gap adds nothing.
         route.Speed(TimeSpan.FromSeconds(1000), 90);
         route.Finish(TimeSpan.FromSeconds(1000));
-        Assert.InRange((double)route.ToJson()[^1]!["ujeto_km"]!, 2.9, 3.1);
+        Assert.InRange((double)route.ToJson()[^1]!["driven_km"]!, 2.9, 3.1);
         Assert.Null(route.Range());
     }
 
@@ -229,15 +229,15 @@ public class NewRecordingTests : RecordingTest
     public async Task A_note_marks_the_moment_typing_began_and_the_summary_is_saved()
     {
         var (store, recording, _, last) = await Run(new FakeCar(), 6, during: r => _ = Task.Delay(4000).ContinueWith(_ => r.Mark(DateTimeOffset.Now.AddSeconds(-1))));
-        Assert.InRange(double.Parse(Assert.Single(Of(store, "poznamka"))[2]), 2800, 3800);
-        Assert.Contains("Poznámky: 1.", string.Join(' ', last.Summary!));
+        Assert.InRange(double.Parse(Assert.Single(Of(store, "note"))[2]), 2800, 3800);
+        Assert.Contains("Notes: 1.", string.Join(' ', last.Summary!));
         Assert.Equal(1, last.Marks);
-        Assert.Single(JsonNode.Parse(store.Json)!["shrnuti"]!["znacky_s"]!.AsArray());
+        Assert.Single(JsonNode.Parse(store.Json)!["summary"]!["marks_s"]!.AsArray());
         Assert.Single(recording.History.Events(0, 100).Marks);
         store.Csv.ToArray();
         var again = History.FromCsv(new StreamReader(new MemoryStream(store.Csv.ToArray())));
         Assert.Single(again.Summary.Marks);
-        Assert.NotEmpty(again.History.Window("otacky", 0, 100, 50));
+        Assert.NotEmpty(again.History.Window("engine_speed", 0, 100, 50));
     }
 
     [Fact]
@@ -247,9 +247,9 @@ public class NewRecordingTests : RecordingTest
         _ = Task.Delay(2500).ContinueWith(_ => car.IgnitionOn = true);
         var (store, _, _, _) = await Run(car, 7);
         var info = JsonNode.Parse(store.Json)!;
-        Assert.Equal(12.6, (double)info["baterie"]!["klid_vypnute_zapalovani_V"]!);
+        Assert.Equal(12.6, (double)info["battery"]!["resting_ignition_off_V"]!);
         Assert.Equal(["Connecting", "Preparing", "WaitingForCar", "Checking", "Recording"],
-            info["pripojovani"]!.AsArray().Select(p => (string)p!["krok"]!).Take(5));
+            info["connecting"]!.AsArray().Select(p => (string)p!["step"]!).Take(5));
     }
 
     [SkippableDrive]

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace ObdLogger;
 
@@ -14,7 +15,6 @@ public sealed record Alert(TimeSpan At, string Id, string Title, string Text, bo
 /// </summary>
 public sealed class DriveAlerts
 {
-    static readonly CultureInfo Czech = CultureInfo.GetCultureInfo("cs-CZ");
     static readonly TimeSpan Minute = TimeSpan.FromMinutes(1);
 
     /// <summary>Radiator fans start around 100 °C, so up to there a hot engine in a jam is normal.</summary>
@@ -59,40 +59,42 @@ public sealed class DriveAlerts
         (double Normal, double Now)? Worse(double? value, IReadOnlyList<double> drives) => value is { } v ? IdleVacuum.Weakened([.. drives, v]) : null;
         if (now.Petrol is null && now.Gas is null) return;
         if ((Worse(now.Petrol, before.Petrol) ?? Worse(now.Gas, before.Gas)) is { } weak)
-            Standing(at, IdleVacuum.Trouble, "Motor hůř saje než dřív", IdleVacuum.Advice(weak));
+            Standing(OfVacuum(at, weak));
         else lasting.Remove(IdleVacuum.Trouble);
     }
+
+    static Alert OfVacuum(TimeSpan at, (double Normal, double Now) weak) => new(at, IdleVacuum.Trouble, Say.It("The engine sucks less than before"), IdleVacuum.Advice(weak), false);
 
     public void Value(string name, TimeSpan at, double value)
     {
         switch (name)
         {
-            case "otacky": Turns(at, value); break;
-            case "rychlost":
+            case "engine_speed": Turns(at, value); break;
+            case "speed":
                 speed = value;
                 if (value > 0) movedLast = at;
                 break;
-            case "chladivo":
+            case "coolant":
                 (coolantRead, topCoolant) = (true, Math.Max(topCoolant, value));
-                if (Lasts("horky", at, value >= Hot, TimeSpan.FromSeconds(4)))
-                    Raise(at, "horky", "Motor se přehřívá", $"Motor má {value:0} °C, běžně kolem 85 °C. Zastav, jakmile to půjde bezpečně, a vypni motor. Víčko chlazení za horka neotvírej.", true);
+                if (Lasts("hot", at, value >= Hot, TimeSpan.FromSeconds(4)))
+                    Raise(at, "hot", Say.It("The engine is overheating"), Say.With($"The engine has {value:0} °C, usually it is around 85 °C. Stop as soon as it is safe and switch the engine off. Do not open the coolant cap while it is hot."), true);
                 break;
-            case "napeti_adapteru":
+            case "adapter_voltage":
                 var runs = started is { } s && at - s > Minute && rpm > 1000;
-                if (Lasts("nedobiji", at, runs && value < NotCharging, TimeSpan.FromSeconds(40)))
-                    Raise(at, "nedobiji", "Baterie se nedobíjí", $"Za jízdy je napětí jen {value.ToString("0.0", Czech)} V. Může to být alternátor nebo jeho řemen. Motor nevypínej, dokud nebudeš v cíli nebo v servisu.", true);
-                if (Lasts("prebiji", at, runs && value > Overcharging, TimeSpan.FromSeconds(20)))
-                    Raise(at, "prebiji", "Napětí je moc vysoké", $"Za jízdy je napětí {value.ToString("0.0", Czech)} V. Regulátor alternátoru může být vadný.", true);
+                if (Lasts("not_charging", at, runs && value < NotCharging, TimeSpan.FromSeconds(40)))
+                    Raise(at, "not_charging", Say.It("The battery is not charging"), Say.With($"While driving the voltage is only {value.ToString("0.0", Say.Culture)} V. It may be the alternator or its belt. Do not switch the engine off until you are home or at a garage."), true);
+                if (Lasts("overcharging", at, runs && value > Overcharging, TimeSpan.FromSeconds(20)))
+                    Raise(at, "overcharging", Say.It("The voltage is too high"), Say.With($"While driving the voltage is {value.ToString("0.0", Say.Culture)} V. The regulator of the alternator may be faulty."), true);
                 break;
-            case "korekce_kratka": shortTrim = value; Mixture(at); break;
-            case "korekce_dlouha": longTrim = value; break;
-            case "stav_regulace": loop = value; break;
-            case "nouzovy_rezim":
-                if (value == 1 && rpm > 0) Raise(at, "nouzovy_rezim", "Nouzový režim motoru", "Řídicí jednotka hlásí nouzový režim, motor může mít menší výkon.", true);
+            case "short_trim": shortTrim = value; Mixture(at); break;
+            case "long_trim": longTrim = value; break;
+            case "loop_state": loop = value; break;
+            case "emergency_mode":
+                if (value == 1 && rpm > 0) Raise(at, "emergency_mode", Say.It("Engine emergency mode"), Say.It("The control unit reports emergency mode, the engine may have less power."), true);
                 break;
-            case "kontrolka_motoru":
+            case "engine_lamp":
                 // With the engine standing the unit reports 3, the test of the lamp.
-                if (value == 2 && rpm > 0) Raise(at, "kontrolka_blika", "Bliká kontrolka motoru", "Blikání znamená silné vynechávání, které ničí katalyzátor. Uber plyn a jeď zlehka.", true);
+                if (value == 2 && rpm > 0) Raise(at, "lamp_blinking", Say.It("The engine lamp is blinking"), Say.It("Blinking means heavy misfires, which destroy the catalyst. Ease off the throttle and drive gently."), true);
                 break;
         }
     }
@@ -110,17 +112,17 @@ public sealed class DriveAlerts
                 low = false;
                 dips.Enqueue(at);
                 while (at - dips.Peek() > Minute) dips.Dequeue();
-                if (dips.Count >= 2) Raise(at, "skoro_zhasina", "Motor skoro zhasíná", $"Otáčky za minutu {dips.Count}× spadly pod {NearlyStalled:0} a zase se zvedly. Zkontroluj zanesenou klapku, falešný vzduch v sání a svíčky s kabely.", false);
+                if (dips.Count >= 2) Raise(at, "nearly_stalls", Say.It("The engine nearly stalls"), Say.With($"Within a minute the engine speed fell {dips.Count}× below {NearlyStalled:0} and rose again. Check for a dirty throttle, false air in the intake and the spark plugs with their leads."), false);
             }
             if (settled && coolantRead && topCoolant < Warm && at - started.Value > TimeSpan.FromMinutes(20) && movedLast is { } moved && at - moved < Minute)
-                Raise(at, "studeny", "Motor se neohřál", $"Po 20 minutách jízdy má motor nejvýš {topCoolant:0} °C. Termostat může zůstávat otevřený, nech ho zkontrolovat.", false);
+                Raise(at, "stays_cold", Say.It("The engine did not warm up"), Say.With($"After 20 minutes of driving the engine has at most {topCoolant:0} °C. The thermostat may be staying open, have it checked."), false);
         }
         else
         {
             low = false;
             // Turning the key off silences the unit; a zero while rolling means the engine died by itself.
             if (rpm > 0 && speed > 10 && movedLast is { } m && at - m < TimeSpan.FromSeconds(3))
-                Raise(at, "zhasl", "Motor zhasl za jízdy", $"Motor se zastavil při {speed:0} km/h.", true);
+                Raise(at, "died", Say.It("The engine died while driving"), Say.With($"The engine stopped at {speed:0} km/h."), true);
         }
         rpm = value;
     }
@@ -129,9 +131,9 @@ public sealed class DriveAlerts
     {
         var sum = shortTrim + longTrim;
         // The correction means something only while the front sensor steers the mixture.
-        if (Lasts("smes", at, rpm > 0 && loop == 2 && Math.Abs(sum) > Trim, TimeSpan.FromSeconds(20)))
-            Raise(at, "smes", sum > 0 ? "Směs je moc chudá" : "Směs je moc bohatá", $"Jednotka už {TimeSpan.FromSeconds(20).TotalSeconds:0} s upravuje palivo o {sum.ToString("+0;-0", Czech)} %. "
-                + (sum > 0 ? "Může to být falešný vzduch, netěsný výfuk před sondou nebo málo paliva." : "Může to být moc paliva nebo vadná sonda."), false);
+        if (Lasts("mixture", at, rpm > 0 && loop == 2 && Math.Abs(sum) > Trim, TimeSpan.FromSeconds(20)))
+            Raise(at, "mixture", sum > 0 ? Say.It("The mixture is too lean") : Say.It("The mixture is too rich"), Say.With($"For {TimeSpan.FromSeconds(20).TotalSeconds:0} s the control unit has been correcting the fuel by {sum.ToString("+0;-0", Say.Culture)} %. ")
+                + (sum > 0 ? Say.It("It may be false air, an exhaust leak before the sensor or too little fuel.") : Say.It("It may be too much fuel or a faulty sensor.")), false);
     }
 
     /// <summary>Misfires while the throttle closes are left out: every drive has some and they say nothing.</summary>
@@ -141,7 +143,7 @@ public sealed class DriveAlerts
         misfires.Enqueue((m.At, m.Count));
         while (m.At - misfires.Peek().At > Minute) misfires.Dequeue();
         if (misfires.Sum(x => x.Count) is var count and >= MisfiresAMinute)
-            Raise(m.At, "vynechava", "Motor vynechává", $"Za poslední minutu motor vynechal {count}×, a ne při ubrání plynu. Naposledy válec {m.Cylinder}. Jeď zlehka. {Advice.ForCode("P0300")}", true);
+            Raise(m.At, "misfiring", Say.It("The engine misfires"), Say.With($"In the last minute the engine misfired {count}×, and not on a closing throttle. Last in cylinder {m.Cylinder}. Drive gently. {Advice.ForCode("P0300")}"), true);
     }
 
     /// <summary>Fault codes the unit holds now. Of those it held before nobody has to be told again.</summary>
@@ -149,39 +151,48 @@ public sealed class DriveAlerts
     {
         // A code first waits and then is stored; it is one trouble.
         List<string> now = [.. stored.Union(waiting)];
-        foreach (var code in now) Standing(at, "kod:" + code, $"Nová chyba {code}", Advice.After($"Řídicí jednotka si uložila novou chybu {code}.", Advice.ForCode(code) ?? "Neznám ji, pošli záznam z jízdy k rozboru."));
-        lasting.RemoveWhere(l => l.StartsWith("kod:") && !now.Contains(l[4..]));
+        foreach (var code in now) Standing(OfCode(at, code));
+        lasting.RemoveWhere(l => l.StartsWith("code:") && !now.Contains(l["code:".Length..]));
     }
+
+    static Alert OfCode(TimeSpan at, string code) => new(at, "code:" + code, Say.With($"New fault {code}"),
+        Advice.After(Say.With($"The control unit has stored a new fault {code}."), Advice.ForCode(code) ?? Say.It("It is not known here, send the recording of the drive for analysis.")), false);
 
     /// <summary>The unit's own tests with the limits it gives itself.</summary>
     public void SelfTests(TimeSpan at, JsonArray tests)
     {
         foreach (var test in tests.OfType<JsonObject>())
-        {
-            var signed = Convert.ToInt32((string)test["jednotka"]!, 16) >= 0x80;
-            int Number(string key) => (int)test[key]! is var raw && signed ? (short)raw : raw;
-            var (value, low, high) = (Number("hodnota"), Number("minimum"), Number("maximum"));
-            var (monitor, id) = ((string)test["monitor"]!, $"test:{test["monitor"]}/{test["test"]}");
-            // All zeros stand for a test that has not run.
-            if (value == 0 && low == 0 && high == 0 || value >= low && value <= high) { lasting.Remove(id); continue; }
-            Standing(at, id, $"Neprošel test: {Tested(monitor)}", Advice.After($"Vlastní test auta ({Tested(monitor)}) vyšel {value}, povoleno je {low} až {high}.", Advice.ForTest(monitor)));
-        }
+            if (OfTest(at, test) is { } failed) Standing(failed); else lasting.Remove(IdOf(test));
+    }
+
+    static string IdOf(JsonObject test) => $"test:{test["monitor"]}/{test["test"]}";
+
+    /// <summary>Null when the test passed.</summary>
+    static Alert? OfTest(TimeSpan at, JsonObject test)
+    {
+        var signed = Convert.ToInt32((string)test["unit"]!, 16) >= 0x80;
+        int Number(string key) => (int)test[key]! is var raw && signed ? (short)raw : raw;
+        var (value, low, high) = (Number("value"), Number("minimum"), Number("maximum"));
+        var monitor = (string)test["monitor"]!;
+        // All zeros stand for a test that has not run.
+        return value == 0 && low == 0 && high == 0 || value >= low && value <= high ? null
+            : new(at, IdOf(test), Say.With($"Test failed: {Tested(monitor)}"), Advice.After(Say.With($"The car's own test ({Tested(monitor)}) gave {value}, allowed is {low} to {high}."), Advice.ForTest(monitor)), false);
     }
 
     /// <summary>Names of the monitors as OBD (SAE J1979) numbers them.</summary>
     static string Tested(string monitor) => monitor switch
     {
-        "01" => "přední sonda", "02" => "zadní sonda", "21" => "katalyzátor", "41" => "topení přední sondy", "42" => "topení zadní sondy",
-        "39" or "3A" or "3B" or "3C" or "3D" => "odvětrání nádrže", "81" => "palivová soustava",
-        "A1" => "vynechávání", "A2" or "A3" or "A4" or "A5" => $"vynechávání válce {monitor[1] - '1'}", _ => $"číslo {monitor}",
+        "01" => Say.It("front sensor"), "02" => Say.It("rear sensor"), "21" => Say.It("catalyst"), "41" => Say.It("front sensor heater"), "42" => Say.It("rear sensor heater"),
+        "39" or "3A" or "3B" or "3C" or "3D" => Say.It("tank ventilation"), "81" => Say.It("fuel system"),
+        "A1" => Say.It("misfires"), "A2" or "A3" or "A4" or "A5" => Say.With($"misfires of cylinder {monitor[1] - '1'}"), _ => Say.With($"number {monitor}"),
     };
 
-    void Standing(TimeSpan at, string id, string title, string text)
+    void Standing(Alert alert)
     {
-        var news = lasting.Add(id);
+        var news = lasting.Add(alert.Id);
         // The very first reading of a car only learns what is there.
-        if (known is null || !news || known.Contains(id)) return;
-        Raise(at, id, title, text, false);
+        if (known is null || !news || known.Contains(alert.Id)) return;
+        Raise(alert);
     }
 
     /// <summary>From now on everything not yet seen is news.</summary>
@@ -196,19 +207,35 @@ public sealed class DriveAlerts
         return at - (since.TryGetValue(what, out var from) ? from : since[what] = at) >= limit;
     }
 
-    void Raise(TimeSpan at, string id, string title, string text, bool urgent)
+    void Raise(TimeSpan at, string id, string title, string text, bool urgent) => Raise(new(at, id, title, text, urgent));
+
+    void Raise(Alert alert)
     {
-        if (!raised.Add(id)) return;
-        var alert = new Alert(at, id, title, text, urgent);
+        if (!raised.Add(alert.Id)) return;
         lock (alerts) alerts.Add(alert);
         Raised?.Invoke(alert);
     }
 
     public JsonArray ToJson() => new([.. All.Select(a => (JsonNode)new JsonObject
     {
-        ["cas_s"] = Math.Round(a.At.TotalSeconds, 1), ["co"] = a.Id, ["nadpis"] = a.Title, ["text"] = a.Text, ["hned"] = a.Urgent,
+        ["at_s"] = Math.Round(a.At.TotalSeconds, 1), ["what"] = a.Id, ["title"] = a.Title, ["text"] = a.Text, ["urgent"] = a.Urgent,
     })]);
 
-    public static List<Alert> FromJson(JsonNode? saved) => saved is not JsonArray all ? [] :
-        [.. all.OfType<JsonObject>().Select(a => new Alert(TimeSpan.FromSeconds((double)a["cas_s"]!), (string)a["co"]!, (string)a["nadpis"]!, (string)a["text"]!, (bool)a["hned"]!))];
+    /// <summary>What a recording was warned about. Said in another language then, it is put together again from the values.</summary>
+    /// <param name="again">Warnings the values of the recording give now.</param>
+    public static List<Alert> Told(JsonNode? info, IReadOnlyList<Alert> again)
+    {
+        var told = FromJson(info?["warnings"]);
+        return DriveSummary.SaidIn(info) == Say.Language ? told : [.. told.Select(a => (again.FirstOrDefault(b => b.Id == a.Id) ?? Again(a)) is { } same ? same with { At = a.At } : a)];
+
+        Alert? Again(Alert a)
+        {
+            if (a.Id.StartsWith("code:")) return OfCode(a.At, a.Id["code:".Length..]);
+            if (a.Id == IdleVacuum.Trouble) return Regex.Matches(a.Text, @"(\d+) kPa") is [var now, var normal] ? OfVacuum(a.At, (double.Parse(normal.Groups[1].Value), double.Parse(now.Groups[1].Value))) : null;
+            return DriveSummary.States(info).SelectMany(s => s["mode_06"] as JsonArray ?? []).OfType<JsonObject>().Where(t => IdOf(t) == a.Id).Select(t => OfTest(a.At, t)).FirstOrDefault(t => t is not null);
+        }
+    }
+
+    static List<Alert> FromJson(JsonNode? saved) => saved is not JsonArray all ? [] :
+        [.. all.OfType<JsonObject>().Select(a => new Alert(TimeSpan.FromSeconds((double)a["at_s"]!), (string)a["what"]!, (string)a["title"]!, (string)a["text"]!, (bool)a["urgent"]!))];
 }

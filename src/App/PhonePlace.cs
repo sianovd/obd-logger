@@ -31,8 +31,8 @@ sealed class PhonePlace : Java.Lang.Object, ILocationListener
 
     public void OnLocationChanged(Location location)
     {
-        if (location.HasSpeed) Tell?.Invoke("rychlost_gps", location.Speed * 3.6, "km/h", "");
-        if (location.HasAltitude) Tell?.Invoke("vyska_gps", location.Altitude, "m", "");
+        if (location.HasSpeed) Tell?.Invoke("gps_speed", location.Speed * 3.6, "km/h", "");
+        if (location.HasAltitude) Tell?.Invoke("gps_altitude", location.Altitude, "m", "");
         last = new(location.Latitude, location.Longitude, location.Accuracy, DateTimeOffset.FromUnixTimeMilliseconds(location.Time));
     }
     public void OnProviderDisabled(string provider) { }

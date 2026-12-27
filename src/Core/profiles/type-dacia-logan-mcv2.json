@@ -1,0 +1,17 @@
+{
+  "kind": "type",
+  "name": "Dacia Logan MCV II",
+  "sources": ["Haynes: brake fluid, chassis check, brake limits.", "kolesa.ru and zr.ru (Logan I): gearbox oil, engine mounts, bushings."],
+  "upkeep": [
+    { "id": "brake_fluid", "name": "Brake fluid", "every_km": 120000, "every_months": 48, "note": "ADAC gives 2 years as usual." },
+    { "id": "engine_mounts", "every_km": 150000, "every_months": 120 },
+    { "id": "fuel_pump", "every_km": 120000 },
+    { "id": "gearbox_oil", "name": "Gearbox oil", "area": "Gearbox and drive", "every_km": 80000, "note": "The manufacturer prescribes no change, garages recommend it after 60,000 to 80,000 km." },
+    { "id": "clutch_cable", "name": "Clutch cable", "area": "Gearbox and drive", "note": "You can tell by a stiff pedal and poor gear changes." },
+    { "id": "control_arms", "more": "On this car the ball joint is changed with the whole arm." },
+    { "id": "stabilizer", "more": "On older Logans they are among the first to go." },
+    { "id": "rear_axle", "every_km": 200000 },
+    { "id": "brake_discs", "more": "The smallest allowed thickness is 19.8 mm." },
+    { "id": "brake_drums", "more": "The limit of the drums is 229.5 mm." }
+  ]
+}

@@ -7,14 +7,14 @@ namespace ObdLogger.App;
 /// <summary>Keeps a service book of each car and says when something is due.</summary>
 static class ServiceBook
 {
-    public const string OpenExtra = "udrzba";
-    const string Channel = "udrzba", Place = "place";
+    public const string OpenExtra = "service-book";
+    const string Channel = "service-book", Place = "place";
     static readonly Lock Gate = new();
     static readonly Dictionary<string, Maintenance> books = [];
 
     public static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
-    static string File(CarProfile car) => "udrzba" + CarStore.Suffix(car);
-    static string PathIn(Context c, CarProfile car) => Path.Combine(c.FilesDir!.AbsolutePath, File(car) + ".json");
+    static string File(CarProfile car) => "service-book" + CarStore.Suffix(car);
+    static string PathIn(Context c, CarProfile car) => Former.PathOf(c.FilesDir!.AbsolutePath, File(car) + ".json");
 
     public static T Read<T>(Context c, CarProfile car, Func<Maintenance, T> read) { lock (Gate) return read(Load(c, car)); }
 
@@ -24,13 +24,20 @@ static class ServiceBook
         {
             var book = Load(c, car);
             change(book);
-            var json = book.ToJson().ToJsonString(new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-            // A write cut short must not take the whole book with it.
-            System.IO.File.WriteAllText(PathIn(c, car) + ".new", json);
-            System.IO.File.Move(PathIn(c, car) + ".new", PathIn(c, car), true);
+            var json = Save(c, car, book);
             // The visible copy is a convenience; the shared folder may not be allowed yet.
             try { new Downloads(c).WriteInfo(CopyName(c, car), json); } catch (Exception) { }
         }
+    }
+
+    static string Save(Context c, CarProfile car, Maintenance book)
+    {
+        var json = book.ToJson().ToJsonString(new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        var path = Path.Combine(c.FilesDir!.AbsolutePath, File(car) + ".json");
+        // A write cut short must not take the whole book with it.
+        System.IO.File.WriteAllText(path + ".new", json);
+        System.IO.File.Move(path + ".new", path, true);
+        return json;
     }
 
     /// <summary>After a new installation Android hides the older copy, so each installation names its own.</summary>
@@ -47,7 +54,12 @@ static class ServiceBook
     static Maintenance Load(Context c, CarProfile car)
     {
         if (books.TryGetValue(car.Id, out var known)) return known;
-        return books[car.Id] = System.IO.File.Exists(PathIn(c, car)) ? Maintenance.FromJson(car, System.IO.File.ReadAllText(PathIn(c, car))) : Maintenance.New(car);
+        var path = PathIn(c, car);
+        if (!System.IO.File.Exists(path)) return books[car.Id] = Maintenance.New(car);
+        var book = Maintenance.FromJson(car, System.IO.File.ReadAllText(path));
+        // One found under its former name is written under the present one; the former file stays where it is.
+        if (Path.GetFileName(path) != File(car) + ".json") Save(c, car, book);
+        return books[car.Id] = book;
     }
 
     /// <summary>The shown car and those the owner already wrote something about; the rest stays quiet.</summary>
@@ -78,11 +90,12 @@ static class ServiceBook
     static void Tell(Context c, CarProfile car, int number, List<CareState> news)
     {
         var manager = (NotificationManager)c.GetSystemService(Context.NotificationService)!;
-        manager.CreateNotificationChannel(new NotificationChannel(Channel, "Údržba auta", NotificationImportance.Default));
+        var channel = RecordingService.ChannelId(manager, Channel);
+        manager.CreateNotificationChannel(new NotificationChannel(channel, Say.It("Car upkeep"), NotificationImportance.Default));
         var open = PendingIntent.GetActivity(c, number, new Intent(c, typeof(MainActivity)).PutExtra(OpenExtra, car.Id), PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
-        var text = string.Join('\n', news.Select(s => $"{s.Care.Name}: {s.Text}"));
-        manager.Notify(number, new Notification.Builder(c, Channel).SetContentTitle(news.Count == 1 ? $"{car.Name}: {news[0].Care.Name}" : $"{car.Name}, k řešení: {news.Count}")!
-            .SetContentText(news.Count == 1 ? news[0].Text : string.Join(", ", news.Select(s => s.Care.Name)))!
+        var text = string.Join('\n', news.Select(s => $"{s.Care.Title}: {s.Text}"));
+        manager.Notify(number, new Notification.Builder(c, channel).SetContentTitle(news.Count == 1 ? $"{car.Title}: {news[0].Care.Title}" : Say.With($"{car.Title}, to deal with: {news.Count}"))!
+            .SetContentText(news.Count == 1 ? news[0].Text : string.Join(", ", news.Select(s => s.Care.Title)))!
             .SetStyle(new Notification.BigTextStyle().BigText(text))!.SetSmallIcon(Android.Resource.Drawable.StatSysWarning)!
             .SetContentIntent(open)!.SetAutoCancel(true)!.Build());
     }

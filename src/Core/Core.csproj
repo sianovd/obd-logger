@@ -11,8 +11,10 @@
   <ItemGroup>
     <!-- Every file here is part of a car profile; adding one needs no change of the project. -->
     <!-- The owner's own version of a file, kept out of the repository, takes the place of the shared one. -->
-    <OwnProfile Include="../../soukrome/profiles/*" />
+    <OwnProfile Include="../../private/profiles/*" />
     <EmbeddedResource Include="profiles/*" Exclude="@(OwnProfile->'profiles/%(Filename)%(Extension)')" LogicalName="profiles/%(Filename)%(Extension)" />
     <EmbeddedResource Include="@(OwnProfile)" LogicalName="profiles/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="languages/*" LogicalName="languages/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="former-names.tsv" LogicalName="former-names.tsv" />
   </ItemGroup>
 </Project>

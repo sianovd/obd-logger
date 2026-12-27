@@ -20,8 +20,8 @@ public sealed class History
         lock (series)
         {
             end = Math.Max(end, (float)at);
-            if (name == "poznamka") { marks.Add((float)at); return; }
-            if (name.StartsWith("vynechani_valec_"))
+            if (name == "note") { marks.Add((float)at); return; }
+            if (name.StartsWith("misfires_cylinder_"))
             {
                 if (counters.TryGetValue(name, out var before) && value > before) misfires.Add((float)at);
                 counters[name] = value;
@@ -89,6 +89,7 @@ public sealed class History
     {
         var history = new History();
         var summary = new DriveSummary();
+        var names = new Dictionary<string, string>();
         reader.ReadLine();
         while (reader.ReadLine() is { } line)
         {
@@ -96,8 +97,9 @@ public sealed class History
             if (c.Length < 10 || c[8] != "ok" || !double.TryParse(c[6], NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
                 || !double.TryParse(c[2], NumberStyles.Float, CultureInfo.InvariantCulture, out var at)) continue;
             var time = TimeSpan.FromMilliseconds(at);
-            history.Add(c[5], at / 1000, value);
-            if (c[5] == "poznamka") summary.Mark(time); else summary.Value(c[5], time, value);
+            if (!names.TryGetValue(c[5], out var name)) names[c[5]] = name = Former.Of(c[5]);
+            history.Add(name, at / 1000, value);
+            if (name == "note") summary.Mark(time); else summary.Value(name, time, value);
         }
         return (history, summary);
     }

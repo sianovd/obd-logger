@@ -1,0 +1,8 @@
+{
+  "kind": "car",
+  "name": "Dacia Logan",
+  "parts": ["make-dacia", "type-dacia-logan-mcv2", "engine-renault-d4f", "equipment-lpg", "equipment-air-conditioning", "equipment-power-steering", "equipment-remote-key", "equipment-agm-battery"],
+  "upkeep": [
+    { "id": "key_battery", "more": "Type CR2016." }
+  ]
+}

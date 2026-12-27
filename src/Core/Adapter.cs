@@ -97,8 +97,8 @@ static class Adapter
     public static string Describe(ElmReply reply) => reply.Status switch
     {
         ReplyStatus.Ok => Convert.ToHexString(reply.Payload),
-        ReplyStatus.Refused => $"odmitnuto, kod {reply.RefusalCode:X2}",
-        ReplyStatus.NoData => "bez odpovedi",
+        ReplyStatus.Refused => $"refused, code {reply.RefusalCode:X2}",
+        ReplyStatus.NoData => "no reply",
         _ => $"{reply.Status} {reply.Raw}",
     };
 

@@ -1,0 +1,20 @@
+{
+  "kind": "equipment",
+  "name": "LPG",
+  "fuel": ["petrol", "LPG"],
+  "sources": ["Landi Renzo Omegas 4.12 and 4.13: valve clearance, tank.", "idgarages.com and roulez-serein.fr: LPG filters.", "Letter from Renault to the ministry of 9 August 2023: yearly check."],
+  "upkeep": [
+    { "id": "lpg_gas_filter", "name": "LPG gas phase filter", "every_km": 30000, "note": "Sources give 20,000 to 30,000 km." },
+    { "id": "lpg_liquid_filter", "name": "LPG liquid phase filter", "every_km": 60000, "note": "It is at the reducer. A clogged one causes jerking and stalling on gas." },
+    { "id": "lpg_leak_check", "name": "Check LPG for leaks", "every_months": 12, "note": "According to a letter from Renault CZ to the ministry from 2023, yearly check papers are not issued for factory LPG. Have it checked for leaks all the same." },
+    { "id": "spark_plugs", "more": "On LPG they are changed sooner than on petrol. The maker of the LPG system even recommends 20,000 km." },
+    { "id": "valve_clearance", "more": "On LPG it gets smaller. Without adjustment a valve can burn." },
+    { "id": "fuel_pump", "more": "Do not drive with petrol under a quarter of the tank, it harms the pump even when running on gas." },
+    { "id": "lpg_tank", "name": "LPG tank", "area": "LPG", "every_months": 120, "note": "Find the date of manufacture on its label. The maker of the LPG system gives a life of 10 years. Renault writes that the rules for conversions do not apply to factory LPG, but does not mention changing the tank. Ask before the technical inspection." },
+    { "id": "lpg_reducer", "name": "LPG reducer", "area": "LPG", "note": "You can tell by jerking, stalling and a smell of gas." },
+    { "id": "lpg_injectors", "name": "LPG injectors", "area": "LPG", "note": "You can tell by misfires only on gas." },
+    { "id": "lpg_hoses", "name": "LPG hoses", "area": "LPG", "note": "Checked for leaks and cracks." },
+    { "id": "tyre_sealant", "name": "Tyre repair sealant", "area": "Wheels", "every_months": 60, "note": "The car has no spare wheel. If you carry a repair kit, the date is on the bottle." },
+    { "id": "door_seals", "more": "Water from a leaking tailgate runs down to the valve of the LPG tank." }
+  ]
+}

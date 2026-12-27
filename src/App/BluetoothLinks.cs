@@ -33,7 +33,7 @@ static class BluetoothLinks
         try { return await ClassicLink.OpenAsync(device, ConnectTimeout, ct, device.BondState == Bond.Bonded); }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
-            throw new LinkLostException($"{device.Name}: {e.Message}; parovani: {pairing}", e);
+            throw new LinkLostException(Say.With($"{device.Name}: {e.Message}; pairing: {pairing}"), e);
         }
     }
 }
@@ -132,7 +132,7 @@ sealed class LowEnergyLink : BluetoothGattCallback, ILink
     public override void OnConnectionStateChange(BluetoothGatt? g, [GeneratedEnum] GattStatus status, [GeneratedEnum] ProfileState state)
     {
         if (state == ProfileState.Connected && status == GattStatus.Success) g!.DiscoverServices();
-        else if (state == ProfileState.Disconnected) Fail("spojeni se ukoncilo");
+        else if (state == ProfileState.Disconnected) Fail(Say.It("the connection ended"));
     }
 
     public override void OnServicesDiscovered(BluetoothGatt? g, [GeneratedEnum] GattStatus status)
@@ -150,12 +150,12 @@ sealed class LowEnergyLink : BluetoothGattCallback, ILink
                 ? BluetoothGattDescriptor.EnableNotificationValue! : BluetoothGattDescriptor.EnableIndicationValue!]);
             if (g.WriteDescriptor(descriptor)) return;
         }
-        Fail("zarizeni nema znamou sluzbu adapteru");
+        Fail(Say.It("the device has no known adapter service"));
     }
 
     public override void OnDescriptorWrite(BluetoothGatt? g, BluetoothGattDescriptor? d, [GeneratedEnum] GattStatus status)
     {
-        if (status == GattStatus.Success) ready.TrySetResult(); else Fail($"adapter odmitl odber dat ({status})");
+        if (status == GattStatus.Success) ready.TrySetResult(); else Fail(Say.With($"the adapter refused to send data ({status})"));
     }
 
     public override void OnCharacteristicChanged(BluetoothGatt? g, BluetoothGattCharacteristic? c)
@@ -166,7 +166,7 @@ sealed class LowEnergyLink : BluetoothGattCallback, ILink
     public override void OnCharacteristicWrite(BluetoothGatt? g, BluetoothGattCharacteristic? c, [GeneratedEnum] GattStatus status)
     {
         if (status == GattStatus.Success) written?.TrySetResult();
-        else written?.TrySetException(new IOException($"zapis selhal ({status})"));
+        else written?.TrySetException(new IOException(Say.With($"writing failed ({status})")));
     }
 
     public async Task WriteAsync(byte[] data)
@@ -176,7 +176,7 @@ sealed class LowEnergyLink : BluetoothGattCallback, ILink
         {
             written = new(TaskCreationOptions.RunContinuationsAsynchronously);
             output!.SetValue(piece);
-            if (!gatt!.WriteCharacteristic(output)) throw new IOException("zapis nebyl prijat");
+            if (!gatt!.WriteCharacteristic(output)) throw new IOException(Say.It("the write was not accepted"));
             await written.Task;
         }
     }
@@ -193,7 +193,7 @@ sealed class LowEnergyLink : BluetoothGattCallback, ILink
 
     void Close()
     {
-        Fail("zavreno");
+        Fail(Say.It("closed"));
         try { gatt?.Disconnect(); gatt?.Close(); } catch (Exception) { }
         gatt = null;
     }

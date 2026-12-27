@@ -70,7 +70,7 @@ public static class Signals
         return found;
     }
 
-    public const string Done = "hotovo", Waits = "ceka";
+    public const string Done = "done", Waits = "waiting";
 
     /// <summary>Which of its slow self-tests the unit has already finished since the ignition came on.</summary>
     /// <param name="has">Tests this car has.</param>
@@ -78,7 +78,7 @@ public static class Signals
     public static System.Text.Json.Nodes.JsonObject TestsOfDrive(byte has, byte waits)
     {
         var tests = new System.Text.Json.Nodes.JsonObject();
-        foreach (var (bit, name) in new[] { (0, "katalyzator"), (5, "sondy"), (6, "topeni_sond") })
+        foreach (var (bit, name) in new[] { (0, "catalyst"), (5, "sensors"), (6, "sensor_heaters") })
             if ((has >> bit & 1) == 1) tests[name] = (waits >> bit & 1) == 0 ? Done : Waits;
         return tests;
     }

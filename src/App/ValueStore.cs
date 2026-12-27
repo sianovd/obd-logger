@@ -8,9 +8,9 @@ static class ValueStore
 {
     static readonly Dictionary<string, Dictionary<string, Checked>> results = [];
 
-    public static string File(CarProfile car) => "hodnoty-auta" + CarStore.Suffix(car);
-    static string Prefix(CarProfile car) => $"cist{CarStore.Suffix(car)}_";
-    static string PathIn(Context c, CarProfile car) => Path.Combine(c.FilesDir!.AbsolutePath, File(car) + ".json");
+    public static string File(CarProfile car) => "car-values" + CarStore.Suffix(car);
+    static string Prefix(CarProfile car) => $"read{CarStore.Suffix(car)}_";
+    static string PathIn(Context c, CarProfile car) => Former.PathOf(c.FilesDir!.AbsolutePath, File(car) + ".json");
 
     public static IReadOnlyDictionary<string, Checked> Results(Context c, CarProfile car)
     {
@@ -28,9 +28,16 @@ static class ValueStore
         var all = new Dictionary<string, Checked>(Results(c, car));
         foreach (var (id, value) in found) all[id] = value;
         var json = CarCheck.ToJson(car, all, DateTime.Now).ToJsonString(new() { WriteIndented = true });
-        System.IO.File.WriteAllText(PathIn(c, car), json);
+        System.IO.File.WriteAllText(Path.Combine(c.FilesDir!.AbsolutePath, File(car) + ".json"), json);
         lock (results) results[car.Id] = all;
         new Downloads(c).WriteInfo(File(car), json);
+    }
+
+    /// <summary>The visible copy to be sent; one made before is under its former name.</summary>
+    public static string Copy(Context c, CarProfile car)
+    {
+        new Downloads(c).WriteInfo(File(car), Former.Json(JsonNode.Parse(System.IO.File.ReadAllText(PathIn(c, car))))!.ToJsonString(new() { WriteIndented = true }));
+        return File(car);
     }
 
     public static Dictionary<string, bool> Decisions(Context c, CarProfile car) =>

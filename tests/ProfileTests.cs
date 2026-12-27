@@ -10,7 +10,7 @@ public class ProfileTests
     [Fact]
     public void Every_car_is_complete_and_can_be_read_safely()
     {
-        Assert.Equal(["Dacia Logan", "Lada 2112", "Jiné auto"], Profiles.Cars.Select(c => c.Name));
+        Assert.Equal(["Dacia Logan", "Lada 2112", "Other car"], Profiles.Cars.Select(c => c.Name));
         foreach (var car in Profiles.Cars)
         {
             Assert.NotNull(car.Find(CarProfile.EngineSpeed));
@@ -36,23 +36,23 @@ public class ProfileTests
         Assert.Equal(7, Lada.Find("010E")!.Decode([0x8E])!.Value, 3);
         Assert.Equal(29.63, Dacia.Find("010E")!.Decode([0x8E])!.Value, 2);
         // Both have oil, each at its own distance and with its own note.
-        var (d, l) = (Dacia.Cares.Single(c => c.Id == "olej"), Lada.Cares.Single(c => c.Id == "olej"));
+        var (d, l) = (Dacia.Cares.Single(c => c.Id == "oil"), Lada.Cares.Single(c => c.Id == "oil"));
         Assert.Equal((15000, 12, 10000, 12), (d.Km!.Value, d.Months!.Value, l.Km!.Value, l.Months!.Value));
-        Assert.DoesNotContain("3,5 l", d.Note);
-        Assert.Contains("3,5 l", l.Note);
+        Assert.DoesNotContain("3.5 l", d.Note);
+        Assert.Contains("3.5 l", l.Note);
     }
 
     [Fact]
     public void Equipment_and_engine_decide_what_a_car_has()
     {
-        foreach (var id in new[] { "reduktor", "klimatizace", "posilovac", "baterie_klice", "vule_ventilu" })
+        foreach (var id in new[] { "lpg_reducer", "air_conditioning", "power_steering", "key_battery", "valve_clearance" })
         {
             Assert.Contains(Dacia.Cares, c => c.Id == id);
             Assert.DoesNotContain(Lada.Cares, c => c.Id == id);
         }
-        Assert.Contains(Lada.Cares, c => c.Id == "zapalovaci_modul");
+        Assert.Contains(Lada.Cares, c => c.Id == "ignition_module");
         Assert.DoesNotContain(Lada.Values, v => v.IsMakers);
-        Assert.Contains(Lada.Standard, s => s.Name == "prutok_vzduchu");
+        Assert.Contains(Lada.Standard, s => s.Name == "air_flow");
         Assert.True(Dacia.AgmBattery);
         Assert.False(Lada.AgmBattery);
     }
@@ -69,14 +69,14 @@ public class ProfileTests
     [Fact]
     public void A_car_without_a_history_says_what_is_not_known()
     {
-        var book = Maintenance.FromJson(Lada, """{"co_hlidat":[],"zapisy":[],"stav_km":{},"upozorneno":{},"start_V":null,"vynechani":null,"predpoved_den":null,"predpoved_C":null}""");
+        var book = Maintenance.FromJson(Lada, """{"watched_things":[],"entries":[],"mileage":{},"told":{},"start_V":null,"misfires":null,"forecast_day":null,"forecast_C":null}""");
         var day = new DateOnly(2026, 12, 27);
         CareState Of(string id) => book.StateOf(book.Cares.First(c => c.Id == id), day);
         Assert.Null(book.MileageOn(day));
-        Assert.Equal(Need.Now, Of("rozvody").Need);
+        Assert.Equal(Need.Now, Of("timing_belt").Need);
         // Nobody knows how far it went, so nobody can say the part is still young.
-        Assert.Equal(Need.Look, Of("spojka").Need);
-        Assert.Contains("Nevím", Of("spojka").Text);
+        Assert.Equal(Need.Look, Of("clutch").Need);
+        Assert.Contains("not known", Of("clutch").Text);
     }
 
     static Garage Both(CarProfile expected, Dictionary<string, string>? prints = null) =>
@@ -134,16 +134,16 @@ public class OtherCarTests : RecordingTest
         var (store, recording, car) = await Run(OldLada(), 12, All(Cars.Dacia));
         Assert.Equal(Cars.Lada, recording.Car);
         var info = JsonNode.Parse(store.Json)!;
-        Assert.Equal("Lada 2112", (string)info["auto"]!);
-        Assert.Equal("benzin", (string)info["palivo"]!);
-        Assert.Equal(["P0335", "P0102", "P0300", "P1301"], info["stav_na_zacatku"]!["chyby_ulozene"]!["kody"]!.AsArray().Select(c => (string)c!));
-        Assert.Equal("P0335", (string)info["stav_na_zacatku"]!["freeze_frame"]!["02"]!["kod"]!);
-        Assert.Null(info["poznamka_predstih"]);
-        Assert.Contains(Of(store, "otacky"), r => r[8] == "ok" && r[6] == "3000");
+        Assert.Equal("Lada 2112", (string)info["car"]!);
+        Assert.Equal("petrol", (string)info["fuel"]!);
+        Assert.Equal(["P0335", "P0102", "P0300", "P1301"], info["state_at_start"]!["codes_stored"]!["codes"]!.AsArray().Select(c => (string)c!));
+        Assert.Equal("P0335", (string)info["state_at_start"]!["freeze_frame"]!["02"]!["code"]!);
+        Assert.Null(info["note_ignition_advance"]);
+        Assert.Contains(Of(store, "engine_speed"), r => r[8] == "ok" && r[6] == "3000");
         // Nothing of Renault's is asked, and one request brings one value.
         Assert.DoesNotContain(car.Received, c => c.StartsWith("22") || c == "2180" || c.StartsWith("06"));
         Assert.DoesNotContain(car.Received, c => c.StartsWith("01") && c.Length > 5);
-        Assert.DoesNotContain(recording.Summary.Lines(), l => l.Contains("benzín"));
+        Assert.DoesNotContain(recording.Summary.Lines(), l => l.Contains("petrol"));
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public class OtherCarTests : RecordingTest
     {
         var (store, recording, car) = await Run(new FakeCar { Protocol = protocol }, 6, All(Profiles.Unknown));
         Assert.True(recording.Car!.Foreign);
-        Assert.Contains(Of(store, "otacky"), r => r[8] == "ok");
+        Assert.Contains(Of(store, "engine_speed"), r => r[8] == "ok");
         Assert.DoesNotContain(car.Received, c => c.StartsWith("22"));
     }
 
@@ -187,8 +187,8 @@ public class OtherCarTests : RecordingTest
         car.OnFast = n => n == 20 ? FakeCar.Trouble.Unplugged : FakeCar.Trouble.None;
         var (store, recording, _) = await Run(car, 12, All(Cars.Lada));
         Assert.Equal(2, car.Connections);
-        var gap = store.Rows.FindIndex(r => r[8] == "disconnected" && r[5] == "spojeni");
-        Assert.Contains(store.Rows.Skip(gap), r => r[5] == "otacky" && r[8] == "ok");
+        var gap = store.Rows.FindIndex(r => r[8] == "disconnected" && r[5] == "connection");
+        Assert.Contains(store.Rows.Skip(gap), r => r[5] == "engine_speed" && r[8] == "ok");
         Assert.DoesNotContain(car.Received, c => c == "ATSP6");
     }
 

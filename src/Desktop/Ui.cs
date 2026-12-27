@@ -19,7 +19,6 @@ interface IPage
 /// <summary>Colours and the few building blocks all pages share; the same look as on the phone.</summary>
 static class Ui
 {
-    public static readonly CultureInfo Czech = CultureInfo.GetCultureInfo("cs-CZ");
     public static readonly SolidColorBrush Page = Brush("#0B0B0B"), CardFill = Brush("#191919"), Raised = Brush("#303030"), Ink = Brush("#EFEFEF"),
         Soft = Brush("#A6A6A6"), Grid = Brush("#303030"), Blue = Brush("#338CED"), Orange = Brush("#E76624"), Critical = Brush("#DC3C3D"),
         Go = Brush("#1F7A3D"), Halt = Brush("#B3261E"), Mark = Brush("#FBB315"), Press = Brush("#1F66B8");
@@ -126,7 +125,7 @@ static class Ui
 
     public static void Show(this UIElement view, bool yes) => view.Visibility = yes ? Visibility.Visible : Visibility.Collapsed;
 
-    public static void Say(string text) => MessageBox.Show(Application.Current.MainWindow, text, MainWindow.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+    public static void Tell(string text) => MessageBox.Show(Application.Current.MainWindow, text, MainWindow.Name, MessageBoxButton.OK, MessageBoxImage.Information);
     public static bool Ask(string text) => MessageBox.Show(Application.Current.MainWindow, text, MainWindow.Name, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int what, ref int value, int size);

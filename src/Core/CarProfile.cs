@@ -5,59 +5,61 @@ using System.Text.Json.Serialization;
 namespace ObdLogger;
 
 /// <summary>One file in the folder profiles: what cars of one make, type, engine or equipment have in common.</summary>
-/// <param name="Kind">spolecne, znacka, typ, motor, vybava or auto. A later kind has the last word.</param>
+/// <param name="Kind">common, make, type, engine, equipment or car. A later kind has the last word.</param>
 /// <param name="Parts">Only in a car: the other layers it is made of.</param>
 /// <param name="Protocols">Numbers the adapter knows them by: 6 is CAN, 3 to 5 the older K-Line, 0 lets the adapter search.</param>
 /// <param name="Foreign">A car nobody set up: it is recorded, but keeps no service book.</param>
 sealed record Layer(
-    [property: JsonPropertyName("druh")] string Kind,
-    [property: JsonPropertyName("nazev")] string Name,
-    [property: JsonPropertyName("casti")] string[]? Parts = null,
-    [property: JsonPropertyName("cizi")] bool Foreign = false,
-    [property: JsonPropertyName("spojeni")] string[]? Protocols = null,
-    [property: JsonPropertyName("dotaz_na_jednotku")] string? IdentRequest = null,
-    [property: JsonPropertyName("hodnoty")] string? Values = null,
-    [property: JsonPropertyName("vysvetlivky")] Dictionary<string, string>? Remarks = null,
-    [property: JsonPropertyName("palivo")] string[]? Fuels = null,
-    [property: JsonPropertyName("baterie")] string? Battery = null,
-    [property: JsonPropertyName("prvni_registrace")] DateOnly? Registered = null,
-    [property: JsonPropertyName("zdroje")] string[]? Sources = null,
-    [property: JsonPropertyName("udrzba")] LayerCare[]? Upkeep = null,
-    [property: JsonPropertyName("zapisy")] LayerEntry[]? Entries = null,
-    [property: JsonPropertyName("stav_km")] Dictionary<string, double>? Mileage = null);
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("parts")] string[]? Parts = null,
+    [property: JsonPropertyName("foreign")] bool Foreign = false,
+    [property: JsonPropertyName("protocols")] string[]? Protocols = null,
+    [property: JsonPropertyName("ident_request")] string? IdentRequest = null,
+    [property: JsonPropertyName("values")] string? Values = null,
+    [property: JsonPropertyName("remarks")] Dictionary<string, string>? Remarks = null,
+    [property: JsonPropertyName("fuel")] string[]? Fuels = null,
+    [property: JsonPropertyName("battery")] string? Battery = null,
+    [property: JsonPropertyName("first_registration")] DateOnly? Registered = null,
+    [property: JsonPropertyName("sources")] string[]? Sources = null,
+    [property: JsonPropertyName("upkeep")] LayerCare[]? Upkeep = null,
+    [property: JsonPropertyName("entries")] LayerEntry[]? Entries = null,
+    [property: JsonPropertyName("mileage")] Dictionary<string, double>? Mileage = null);
 
 /// <summary>A thing to look after. A field that is missing keeps what an earlier layer said.</summary>
 /// <param name="More">Added to the note of the earlier layers instead of replacing it.</param>
 /// <param name="Drop">This car does not have it.</param>
 sealed record LayerCare(
     [property: JsonPropertyName("id")] string Id,
-    [property: JsonPropertyName("nazev")] string? Name = null,
-    [property: JsonPropertyName("misto")] string? Area = null,
-    [property: JsonPropertyName("po_km")] int? Km = null,
-    [property: JsonPropertyName("po_mesicich")] int? Months = null,
-    [property: JsonPropertyName("poznamka")] string? Note = null,
-    [property: JsonPropertyName("k_tomu")] string? More = null,
-    [property: JsonPropertyName("bez_zapisu_hned")] bool? MissingIsDue = null,
-    [property: JsonPropertyName("vynechat")] bool Drop = false);
+    [property: JsonPropertyName("name")] string? Name = null,
+    [property: JsonPropertyName("area")] string? Area = null,
+    [property: JsonPropertyName("every_km")] int? Km = null,
+    [property: JsonPropertyName("every_months")] int? Months = null,
+    [property: JsonPropertyName("note")] string? Note = null,
+    [property: JsonPropertyName("more")] string? More = null,
+    [property: JsonPropertyName("due_without_entry")] bool? MissingIsDue = null,
+    [property: JsonPropertyName("skip")] bool Drop = false);
 
 sealed record LayerEntry(
-    [property: JsonPropertyName("co")] string Care,
-    [property: JsonPropertyName("datum")] string Date,
+    [property: JsonPropertyName("what")] string Care,
+    [property: JsonPropertyName("date")] string Date,
     [property: JsonPropertyName("km")] double? Km,
     [property: JsonPropertyName("text")] string Text,
-    [property: JsonPropertyName("jen_kontrola")] bool Checked = false);
+    [property: JsonPropertyName("checked_only")] bool Checked = false);
 
 /// <summary>Everything known about one car, put together from its layers.</summary>
 public sealed class CarProfile
 {
     /// <summary>Everything else in a recording hangs on it.</summary>
     public const string EngineSpeed = "010C";
-    static readonly string[] Order = ["spolecne", "znacka", "typ", "motor", "vybava", "auto"];
+    static readonly string[] Order = ["common", "make", "type", "engine", "equipment", "car"];
 
     readonly Dictionary<string, CarValue> byId;
 
     public string Id { get; }
     public string Name { get; }
+    /// <summary>The name in the language of the owner.</summary>
+    public string Title => Say.It(Name);
     public bool Foreign { get; }
     /// <summary>Names of the layers, from what all cars share to the car itself.</summary>
     public IReadOnlyList<string> Layers { get; }
@@ -84,7 +86,7 @@ public sealed class CarProfile
         Foreign = car.Foreign;
         // The sort is stable, so equipment keeps the order in which the car lists it.
         var layers = new[] { Profiles.Common }.Concat(car.Parts ?? []).Append(id)
-            .Select(n => files.TryGetValue(n, out var l) ? l : throw new InvalidDataException($"Profil {id}: chybi soubor {n}.json."))
+            .Select(n => files.TryGetValue(n, out var l) ? l : throw new InvalidDataException($"Profile {id}: the file {n}.json is missing."))
             .OrderBy(l => Array.IndexOf(Order, l.Kind)).ToList();
         Layers = [.. layers.Select(l => l.Name)];
         T? Last<T>(Func<Layer, T?> of) where T : class => layers.Select(of).LastOrDefault(v => v is not null);
@@ -124,11 +126,11 @@ public sealed class CarProfile
         {
             var at = cares.FindIndex(k => k.Id == c.Id);
             if (c.Drop) { if (at >= 0) cares.RemoveAt(at); continue; }
-            var known = at >= 0 ? cares[at] : new Care(c.Id, c.Name ?? throw new InvalidDataException($"Udrzba {c.Id} nema nazev."), null, null, "");
+            var known = at >= 0 ? cares[at] : new Care(c.Id, c.Name ?? throw new InvalidDataException($"The upkeep {c.Id} has no name."), null, null, "");
             var merged = known with
             {
                 Name = c.Name ?? known.Name, Area = c.Area ?? known.Area, Km = c.Km ?? known.Km, Months = c.Months ?? known.Months,
-                MissingIsDue = c.MissingIsDue ?? known.MissingIsDue, Note = $"{c.Note ?? known.Note} {c.More}".Trim(),
+                MissingIsDue = c.MissingIsDue ?? known.MissingIsDue, Note = $"{c.Note ?? known.Note}\n{c.More}".Trim(),
             };
             if (at >= 0) cares[at] = merged; else cares.Add(merged);
         }
@@ -141,7 +143,7 @@ public sealed class CarProfile
 /// <summary>The cars the application knows. A new one is a new file in the folder profiles, no code.</summary>
 public static class Profiles
 {
-    internal const string Common = "vsechna-auta";
+    internal const string Common = "all-cars";
     const string Folder = "profiles/";
     static readonly JsonSerializerOptions Strict = new() { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, ReadCommentHandling = JsonCommentHandling.Skip };
     static readonly string[] Files = [.. typeof(Profiles).Assembly.GetManifestResourceNames().Where(n => n.StartsWith(Folder)).Select(n => n[Folder.Length..]).Order(StringComparer.Ordinal)];
@@ -153,7 +155,7 @@ public static class Profiles
     public static CarProfile Unknown => Cars.First(c => c.Foreign);
     public static CarProfile? Find(string? id) => Cars.FirstOrDefault(c => c.Id == id);
 
-    internal static List<CarValue> Table(string file) => Tables.TryGetValue(file, out var t) ? t : throw new InvalidDataException($"Chybi soubor {file}.");
+    internal static List<CarValue> Table(string file) => Tables.TryGetValue(file, out var t) ? t : throw new InvalidDataException($"The file {file} is missing.");
     /// <summary>What any of the cars may be asked for.</summary>
     internal static IEnumerable<CarValue> AllValues => Tables.Values.SelectMany(t => t);
 
@@ -166,9 +168,9 @@ public static class Profiles
         {
             using var reader = Open(file);
             try { layers[file[..^5]] = JsonSerializer.Deserialize<Layer>(reader.ReadToEnd(), Strict)!; }
-            catch (JsonException e) { throw new InvalidDataException($"Profil {file}: {e.Message}", e); }
+            catch (JsonException e) { throw new InvalidDataException($"Profile {file}: {e.Message}", e); }
         }
-        return [.. layers.Where(l => l.Value.Kind == "auto").Select(l => new CarProfile(l.Key, layers)).OrderBy(c => c.Foreign)];
+        return [.. layers.Where(l => l.Value.Kind == "car").Select(l => new CarProfile(l.Key, layers)).OrderBy(c => c.Foreign)];
     }
 
     static List<CarValue> Read(string file)
@@ -182,10 +184,10 @@ public static class Profiles
             var states = c[10].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(s => s.Split('=')).ToDictionary(s => int.Parse(s[0]), s => s[1]);
             double Number(string s) => double.Parse(s, CultureInfo.InvariantCulture);
             var reading = c[13].Split(' ');
-            values.Add(new(c[0], c[1], c[2], c[3], int.Parse(c[4]), int.Parse(c[5]), c[6] == "1", Number(c[7]), Number(c[8]), c[9] == "cist", c[9] == "nikdy", states)
+            values.Add(new(c[0], c[1], c[2], c[3], int.Parse(c[4]), int.Parse(c[5]), c[6] == "1", Number(c[7]), Number(c[8]), c[9] == "read", c[9] == "never", states)
             {
                 Key = c[11], ReplyLength = c[12] == "" ? null : int.Parse(c[12]), Turn = reading.Length > 1 ? int.Parse(reading[1]) : 0,
-                Speed = reading[0] switch { "rychle" => Speed.Fast, "stredne" => Speed.Medium, "pomalu" => Speed.Slow, "" => Speed.Extra, var other => throw new InvalidDataException($"{file}: {c[0]} ma neznamou rychlost {other}.") },
+                Speed = reading[0] switch { "fast" => Speed.Fast, "medium" => Speed.Medium, "slow" => Speed.Slow, "" => Speed.Extra, var other => throw new InvalidDataException($"{file}: {c[0]} has an unknown speed {other}.") },
             });
         }
         return values;

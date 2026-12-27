@@ -49,10 +49,10 @@ public sealed class BatteryWatch
             LowestAtStart = dip.Count > 0 ? dip.Min() : null;
             starts.Add(start = new JsonObject
             {
-                ["cas_s"] = Math.Round(at.TotalSeconds, 1),
-                ["pred_startem_V"] = Median([.. standing.Where(v => at - v.At > Before).Select(v => v.Volts)]),
-                ["nejmene_pri_startu_V"] = LowestAtStart,
-                ["pocet_mereni"] = dip.Count,
+                ["at_s"] = Math.Round(at.TotalSeconds, 1),
+                ["before_start_V"] = Median([.. standing.Where(v => at - v.At > Before).Select(v => v.Volts)]),
+                ["lowest_at_start_V"] = LowestAtStart,
+                ["readings"] = dip.Count,
             });
         }
         else if (rpm == 0) stood = true;
@@ -77,18 +77,18 @@ public sealed class BatteryWatch
         else if (at - startedAt <= After && start is not null)
         {
             LowestAtStart = Math.Min(LowestAtStart ?? volts, volts);
-            start["nejmene_pri_startu_V"] = LowestAtStart;
+            start["lowest_at_start_V"] = LowestAtStart;
         }
         else if (at - startedAt > Settling) charging.Add(volts);
     }
 
     public JsonObject Summary() => new()
     {
-        ["starty"] = starts.DeepClone(),
-        ["klid_vypnute_zapalovani_V"] = Resting,
-        ["dobijeni_V"] = Charging,
-        ["po_zhasnuti_V"] = afterStop,
-        ["poznamka"] = "Meri adapter v zasuvce, ne primo na baterii. Starty a po zhasnuti: zapnute zapalovani.",
+        ["starts"] = starts.DeepClone(),
+        ["resting_ignition_off_V"] = Resting,
+        ["charging_V"] = Charging,
+        ["after_stop_V"] = afterStop,
+        ["note"] = "Measured by the adapter in its socket, not at the battery. Starts and after the stop: ignition on.",
     };
 
     static double? Median(List<double> values) => values.Count == 0 ? null : values.Order().ElementAt(values.Count / 2);

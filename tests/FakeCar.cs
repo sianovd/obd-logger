@@ -30,7 +30,7 @@ sealed class FakeCar
 
     public enum Trouble { None, Unplugged, VoltageDip, Garbage, Truncated, NoData, Silent }
 
-    public Task<ILink> Connect(CancellationToken _) { Connections++; if (!Connects) throw new LinkLostException("Adaptér neodpovídá."); return Task.FromResult<ILink>(new FakeLink(this)); }
+    public Task<ILink> Connect(CancellationToken _) { Connections++; if (!Connects) throw new LinkLostException("The adapter does not reply."); return Task.FromResult<ILink>(new FakeLink(this)); }
 
     static readonly Dictionary<string, byte[]> Values = new()
     {
